@@ -95,7 +95,7 @@
                     <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span></label>
             </div>
         </div>
-        <p class="list-footer" th:text="#{steps.maxChars(200)}">Högst 200 tecken.</p>
+        <p class="list-footer" th:text="#{editPet.descriptionFooter(200)}">Skriv gärna sådant som gör att man känner igen djuret. Högst 200 tecken.</p>
 
         <!-- ===== Contact: no switches, as in the setup ===== -->
         <h2 class="list-title" th:text="#{steps.aboutYou}">Dina kontaktuppgifter</h2>
