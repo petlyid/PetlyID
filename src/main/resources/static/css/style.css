@@ -770,7 +770,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 /* Granska rows read like iOS Settings: the title in black, the detail in grey below it */
 .steps .link-row .row-label { order: 0; margin: 0; font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--ink); }
 .steps .link-row .row-value { font-size: .9rem; line-height: 1.35; color: var(--muted); }
-.steps .link-row.hero-row .row-value.strong { order: 0; font-size: 1.2rem; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.steps .link-row.hero-row .row-value.strong { order: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.2; color: var(--ink); } /* 28px */
 .steps .link-row.hero-row .row-label { font-size: .9rem; color: var(--muted); }
 .steps .link-row .chip { font-weight: 500; }
 /* 40px from the page heading (or its lead text) to the first card or section header */
