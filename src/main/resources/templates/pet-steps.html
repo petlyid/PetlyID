@@ -141,7 +141,7 @@
 
     <!-- ===== 5: review: one row per part, tap a row (the pen) to change it ===== -->
     <th:block th:if="${step == lastStep}">
-        <div class="list-group plain">
+        <div class="list-group">
             <a class="list-row link-row hero-row" th:href="@{/pets/{c}/steps/1(c=${pet.code})}">
                 <span class="row-pic pet-picture" th:classappend="${pet.background.cssClass}">
                     <img th:if="${photoVersion != null}" class="pet-photo" alt="" th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
