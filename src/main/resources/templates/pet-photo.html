@@ -181,9 +181,10 @@
                     undo();
                     return;
                 }
-                // Unsent text in the page's other form would be lost: ask first (js/unsaved-changes.js)
-                if (window.petlyLeaveGuard) window.petlyLeaveGuard.confirm(function () { form.submit(); }, undo);
-                else form.submit();
+                // Keep what the owner has typed or picked but not saved yet: it is filled in
+                // again when the page comes back (js/unsaved-changes.js)
+                if (window.petlyLeaveGuard) window.petlyLeaveGuard.keepForReload();
+                form.submit();
             });
         });
         // Back from the next page (bfcache): make the form usable again
