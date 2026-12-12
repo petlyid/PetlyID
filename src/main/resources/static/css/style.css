@@ -753,9 +753,13 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .row-main .row-label { margin-bottom: 2px; }
 
 /* Legend under the contact switches: the real switch, small, on and off */
-.switch-legend { display: flex; flex-wrap: nowrap; gap: 1rem; margin-top: .6rem; padding: 0; list-style: none; white-space: nowrap; }
+.switch-legend {
+  display: inline-flex; flex-wrap: nowrap; align-items: center; gap: .9rem; margin-top: .65rem; padding: .45rem .8rem;
+  list-style: none; white-space: nowrap; background: #f4f4f5; border-radius: 999px; font-size: .78rem; color: var(--muted);
+}
+.switch-legend li + li { padding-left: .9rem; border-left: 1px solid #dcdce0; }
 .switch-legend li { display: flex; align-items: center; gap: .4rem; }
-.switch-track.mini { width: 26px; height: 16px; flex: none; }
-.switch-track.mini::after { top: 2px; left: 2px; width: 12px; height: 12px; }
+.switch-track.mini { width: 24px; height: 14px; flex: none; }
+.switch-track.mini::after { top: 2px; left: 2px; width: 10px; height: 10px; box-shadow: 0 1px 1px rgba(31, 31, 35, .2); }
 .switch-track.mini.on { background: var(--teal); box-shadow: none; }
 .switch-track.mini.on::after { transform: translateX(10px); }
