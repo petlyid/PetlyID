@@ -14,7 +14,7 @@
     <div class="heading-with-info">
         <h2 th:text="#{editPet.photoHeading}">Foto på djurets sida</h2>
         <details class="info-tip">
-            <summary th:attr="aria-label=#{editPet.photoInfo}"><span aria-hidden="true">i</span></summary>
+            <summary th:attr="aria-label=#{editPet.photoInfo}"><svg th:replace="~{fragments :: icon-info}"></svg></summary>
             <p class="hint">
                 <span class="photo-plain-hint" th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF, upp till 1 MB.</span>
                 <span class="photo-auto-hint" hidden th:text="#{editPet.photoAutoHint}">Fotot sparas direkt när du har valt det.</span>
@@ -73,7 +73,7 @@
         <p class="photo-status" role="status"
            th:text="${photoVersion != null} ? #{steps.tapToChange} : #{steps.tapToChoose}">Tryck på bilden för att välja ett foto</p>
         <details class="info-tip">
-            <summary th:attr="aria-label=#{editPet.photoInfo}"><span aria-hidden="true">i</span></summary>
+            <summary th:attr="aria-label=#{editPet.photoInfo}"><svg th:replace="~{fragments :: icon-info}"></svg></summary>
             <p class="hint">
                 <span class="photo-plain-hint" th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF, upp till 1 MB.</span>
                 <span class="photo-auto-hint" hidden th:text="#{editPet.photoAutoHint}">Fotot sparas direkt när du har valt det.</span>
@@ -96,6 +96,20 @@
 
 <th:block th:fragment="script">
 <script th:src="@{/js/shrink-photo.js}"></script>
+<script>
+    // Background colour: tapping a colour paints the pet's picture at once, so the owner sees
+    // what it does before saving. The radio's data-bg is the colour's class (bg-pink, bg-rose ...).
+    document.querySelectorAll('input[data-bg]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            document.querySelectorAll('.photo-section .pet-picture').forEach(function (picture) {
+                document.querySelectorAll('input[data-bg]').forEach(function (r) {
+                    picture.classList.remove(r.dataset.bg);
+                });
+                picture.classList.add(radio.dataset.bg);
+            });
+        });
+    });
+</script>
 <script>
     // Send the photo as soon as it is chosen: show it right away, say it is being saved and
     // block a second upload while the first is on its way. Big photos are first shrunk in the
