@@ -104,13 +104,13 @@ class PictureBackgroundTest {
         });
     }
 
-    /** Without a photo the colour is behind the cartoon; with one it is a frame around the photo. */
+    /** The colour dots and their hint are offered with and without a photo. */
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void hintSaysWhereTheColourShows() throws Exception {
         mvc.perform(get("/pets/BELLA234/steps/2"))
                 .andExpect(content().string(containsString("data-bg=\"bg-rose\"")))
-                .andExpect(content().string(containsString("Syns bakom figuren.")));
+                .andExpect(content().string(containsString("Färgen syns bakom bilden.")));
 
         petService.setPhoto("BELLA234", users.findByEmailIgnoreCase("owner@test.se").orElseThrow(), tinyJpeg());
         em.flush();
@@ -118,7 +118,7 @@ class PictureBackgroundTest {
         for (String page : new String[] {"/pets/BELLA234/steps/2", "/pets/BELLA234/edit"}) {
             mvc.perform(get(page))
                     .andExpect(content().string(containsString("data-bg=\"bg-rose\"")))
-                    .andExpect(content().string(containsString("Syns som en ram runt fotot.")));
+                    .andExpect(content().string(containsString("Färgen syns bakom bilden.")));
         }
     }
 
