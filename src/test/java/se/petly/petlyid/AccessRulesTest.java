@@ -70,7 +70,7 @@ class AccessRulesTest {
     void visitorSeesActivatePageForNewTag() throws Exception {
         mvc.perform(get("/t/FREE2345"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("inte aktiverad än")));
+                .andExpect(content().string(containsString("Aktivera din nya bricka")));
     }
 
     @Test
