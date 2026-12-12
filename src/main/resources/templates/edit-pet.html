@@ -83,7 +83,7 @@
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactAddress}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
         <h3 class="sub-heading" th:text="#{steps.secondContact}">Extra kontaktperson</h3>
-        <p class="hint" th:text="#{steps.secondContactHint}">Någon mer att ringa om du inte svarar. Visas på djurets sida.</p>
+        <p class="hint" th:text="#{steps.secondContactHint}">Om du vill lägga till en ytterligare kontaktperson för djuret.</p>
         <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{secondContactName}" maxlength="100" autocomplete="off">
             <span class="field-error" th:if="${#fields.hasErrors('secondContactName')}" th:errors="*{secondContactName}"></span>
         </label>
