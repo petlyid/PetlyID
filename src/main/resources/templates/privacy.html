@@ -72,6 +72,10 @@
         <h2 th:text="#{privacy.archiveHeading}">När Petly ID blir ett arkiv</h2>
         <p th:text="#{privacy.archiveText1}">Ungefär ett år efter starten.</p>
         <p th:text="#{privacy.archiveText2}">Kopian visar precis det som djurets sida visade.</p>
+        <p th:text="#{privacy.archiveText3}">Vi informerar dig via e-post några veckor innan flytten.</p>
+        <p th:text="#{privacy.archiveText4}">Om du vill att en arkiverad djursida ska tas bort.</p>
+        <p th:text="#{privacy.archiveText5}">Syftet med flytten.</p>
+        <p th:text="#{privacy.archiveTransfer}">GitHub är ett amerikanskt företag.</p>
     </section>
 
     <section class="section">
@@ -79,8 +83,8 @@
         <p th:utext="#{privacy.rightsCopy}">Du har rätt att få en kopia.</p>
         <p th:text="#{privacy.rightsSelf}">Du kan själv ändra dina djurs uppgifter.</p>
         <p th:text="#{privacy.rightsMore}">Du har också rätt att få fel rättade.</p>
-        <p><th:block th:text="#{privacy.complain}">Tycker du att vi hanterar dina uppgifter fel kan du anmäla det till Integritetsskyddsmyndigheten,</th:block>
-            <a href="https://www.imy.se">IMY (imy.se)</a>.</p>
+        <!--/* The text has the link to imy.se in it, so utext */-->
+        <p th:utext="#{privacy.complain}">Om du anser att vi behandlar dina personuppgifter felaktigt.</p>
     </section>
 
     <p class="muted small" th:text="#{privacy.updated}">Senast uppdaterad 12 december 2026.</p>
