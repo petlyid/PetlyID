@@ -27,12 +27,16 @@
             </select>
             <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{editPet.speciesError}">Välj ett av alternativen</span>
         </label>
+        <label class="species-other-edit"><th:block th:text="#{steps.speciesOther}">Vilket djur?</th:block> <span class="hint" th:text="#{steps.speciesOtherHint}">Visas i stället för ”Annat”</span>
+            <input th:field="*{speciesOther}" maxlength="40" autocomplete="off" th:placeholder="#{steps.speciesOtherPlaceholder}">
+            <span class="field-error" th:if="${#fields.hasErrors('speciesOther')}" th:errors="*{speciesOther}"></span>
+        </label>
         <label><th:block th:text="#{editPet.breed}">Ras eller typ</th:block> <span class="hint" th:text="#{editPet.breedHint}">Till exempel labrador</span>
             <input th:field="*{breed}" maxlength="100">
             <span class="field-error" th:if="${#fields.hasErrors('breed')}" th:errors="*{breed}"></span>
         </label>
         <label><th:block th:text="#{editPet.description}">Beskrivning</th:block>
-            <textarea th:field="*{description}" rows="4" maxlength="2000"
+            <textarea th:field="*{description}" rows="4" maxlength="200"
                       th:placeholder="#{editPet.descriptionPlaceholder}"></textarea>
             <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
         </label>
@@ -59,27 +63,33 @@
         <h2 th:text="#{editPet.contact}">Kontakt</h2>
         <p class="hint" th:text="#{editPet.contactRequired}">Fyll i minst telefonnummer eller e-post.</p>
         <p class="hint" th:text="#{editPet.contactHint}">Bocka ur ”Visa på djurets sida” för att hålla en uppgift privat.</p>
-        <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{contactName}" maxlength="100">
+        <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{contactName}" maxlength="100" autocomplete="name">
             <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactName}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
-        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{contactPhone}" type="tel" maxlength="50">
+        <label><th:block th:text="#{editPet.phone}">Telefon</th:block><span class="req" aria-hidden="true">*</span> <input th:field="*{contactPhone}" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}">
             <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span>
+            <span class="field-error" id="contact-required" role="alert" th:if="${#fields.hasErrors('phoneGiven')}" th:errors="*{phoneGiven}">Fyll i ditt telefonnummer</span>
         </label>
-        <label class="check"><input type="checkbox" th:field="*{showContactPhone}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
+        <p class="hint" th:text="#{editPet.phoneAlwaysShown}">Telefonnumret visas alltid på djurets sida.</p>
         <label><th:block th:text="#{editPet.email}">E-post</th:block>
-            <input th:field="*{contactEmail}" type="email" maxlength="255">
+            <input th:field="*{contactEmail}" type="email" inputmode="email" maxlength="255" autocomplete="email">
             <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
-        <p class="field-error" id="contact-required" role="alert" th:if="${#fields.hasErrors('phoneOrEmailGiven')}" th:errors="*{phoneOrEmailGiven}">Fyll i telefonnummer eller e-post</p>
         <label><th:block th:text="#{editPet.address}">Adress</th:block> <span class="hint" th:text="#{editPet.optional}">Frivilligt</span>
             <textarea th:field="*{contactAddress}" rows="2" maxlength="300" autocomplete="street-address"></textarea>
             <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactAddress}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
-        <p class="notice error" th:if="*{noContactShown}" th:text="#{editPet.noContact}">
-            Både din telefon och din e-post är dolda.</p>
+        <h3 class="sub-heading" th:text="#{steps.secondContact}">Extra kontaktperson</h3>
+        <p class="hint" th:text="#{steps.secondContactHint}">Om du vill lägga till en ytterligare kontaktperson för djuret.</p>
+        <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{secondContactName}" maxlength="100" autocomplete="off">
+            <span class="field-error" th:if="${#fields.hasErrors('secondContactName')}" th:errors="*{secondContactName}"></span>
+        </label>
+        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{secondContactPhone}" type="tel" inputmode="tel" maxlength="20" autocomplete="off" pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}">
+            <span class="field-error" th:if="${#fields.hasErrors('secondContactPhone')}" th:errors="*{secondContactPhone}"></span>
+        </label>
     </div>
 
     <div class="form-actions">
@@ -91,123 +101,10 @@
     </div>
 </form>
 
-<!-- The photo has its own forms: a file upload can't share the form above.
-     The CSRF token is also in the URL, so a too-big upload still gets a friendly message
-     (the server may refuse to read the body, and with it the hidden token field).
-     With JavaScript the photo is sent as soon as it is chosen (the script at the bottom);
-     without it the owner chooses a file and presses the upload button. -->
+<!-- The photo has its own forms (a file upload can't share the form above): pet-photo.html -->
 <div class="card photo-card" id="photo">
-<section class="section">
-    <h2 th:text="#{editPet.photoHeading}">Foto på djurets sida</h2>
-    <p class="notice error" th:if="${param.photoExpired != null}" th:text="#{editPet.photoExpired}">
-        Sidan hade varit öppen för länge, så fotot sparades inte. Välj det igen.</p>
-    <p class="notice success" th:if="${photoMessage}" th:text="${photoMessage}"></p>
-    <p class="notice error" th:if="${photoError}" th:text="${photoError}"></p>
-    <div class="photo-row">
-        <div class="pet-picture" th:classappend="${pet.background.cssClass}">
-            <img th:if="${photoVersion != null}" class="pet-photo" th:alt="#{editPet.photoAlt(${pet.petName} ?: #{editPet.yourPet})}"
-                 th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
-            <img th:unless="${photoVersion != null}" class="character" alt=""
-                 th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
-            <span class="photo-spinner" aria-hidden="true"></span>
-        </div>
-        <p class="muted small photo-status" role="status"
-           th:text="${photoVersion != null} ? #{editPet.photoShown} : #{editPet.noPhoto}">Inget foto än.</p>
-    </div>
-    <form th:action="@{/pets/{c}/photo(c=${pet.code},_csrf=${_csrf.token})}" method="post"
-          enctype="multipart/form-data" class="photo-upload"
-          th:attr="data-uploading=#{editPet.photoUploading}">
-        <p class="hint">
-            <span class="photo-plain-hint" th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF, upp till 1 MB.</span>
-            <span class="photo-auto-hint" hidden th:text="#{editPet.photoAutoHint}">Fotot sparas direkt när du har valt det.</span>
-        </p>
-        <span class="field-error photo-too-big" hidden th:text="#{photo.tooBig(${maxUploadMb})}"></span>
-        <div class="photo-buttons">
-            <label class="button file-button">
-                <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" required class="visually-hidden"
-                       th:attr="data-max-bytes=${maxUploadMb * 1024 * 1024}">
-                <span th:text="${photoVersion != null} ? #{editPet.replacePhoto} : #{editPet.choosePhoto}">Välj foto</span>
-            </label>
-            <button type="submit" class="secondary photo-send" th:text="#{editPet.uploadPhoto}">Ladda upp foto</button>
-            <button th:if="${photoVersion != null}" type="submit" class="secondary" form="remove-photo" th:text="#{editPet.removePhoto}">Ta bort foto</button>
-        </div>
-    </form>
-    <form id="remove-photo" th:if="${photoVersion != null}" th:action="@{/pets/{c}/photo/remove(c=${pet.code})}" method="post" hidden></form>
-</section>
+    <section th:replace="~{pet-photo :: section('edit')}"></section>
 </div>
-<script th:src="@{/js/shrink-photo.js}"></script>
-<script>
-    // Send the photo as soon as it is chosen: show it right away, say it is being saved and
-    // block a second upload while the first is on its way. Big photos are first shrunk in the
-    // browser (js/shrink-photo.js) so they fit the upload limit and send quickly; a file that is
-    // still too big is refused here instead of uploading megabytes first, and the server checks
-    // too. Without JavaScript the upload button below the file field does the job.
-    document.querySelectorAll('.photo-upload').forEach(function (form) {
-        var input = form.querySelector('input[type=file]');
-        var tooBigMessage = form.querySelector('.photo-too-big');
-        var card = form.closest('.photo-card');
-        var picture = card.querySelector('.pet-picture');
-        var status = card.querySelector('.photo-status');
-        var sending = false;
-
-        form.classList.add('auto');
-        form.querySelector('.photo-send').hidden = true;
-        form.querySelector('.photo-plain-hint').hidden = true;
-        form.querySelector('.photo-auto-hint').hidden = false;
-
-        input.addEventListener('change', function () {
-            var file = input.files[0];
-            if (!file || sending) return;
-            var maxBytes = Number(input.dataset.maxBytes);
-            tooBigMessage.hidden = true;
-
-            sending = true;
-            var preview = picture.querySelector('img');
-            var before = { className: preview.className, src: preview.src };
-            preview.className = 'pet-photo';
-            preview.src = URL.createObjectURL(file);
-            picture.classList.add('uploading');
-            var statusBefore = status.textContent;
-            status.textContent = form.dataset.uploading;
-            var controls = form.querySelectorAll('button, .file-button');
-            controls.forEach(function (el) {
-                el.classList.add('busy');
-                if (el.tagName === 'BUTTON') el.disabled = true;
-            });
-
-            var shrink = window.petlyShrinkPhoto ? window.petlyShrinkPhoto(file, maxBytes) : Promise.resolve(file);
-            shrink.then(function (photo) {
-                if (photo !== file) {
-                    try {
-                        var files = new DataTransfer();
-                        files.items.add(photo);
-                        input.files = files.files;
-                    } catch (e) {
-                        photo = file; // old browser: can't swap the file, so send the original
-                    }
-                }
-                if (photo.size > maxBytes) {
-                    // Still too big (or the browser couldn't shrink it): undo and say so
-                    tooBigMessage.hidden = false;
-                    input.value = '';
-                    preview.className = before.className;
-                    preview.src = before.src;
-                    picture.classList.remove('uploading');
-                    status.textContent = statusBefore;
-                    controls.forEach(function (el) {
-                        el.classList.remove('busy');
-                        if (el.tagName === 'BUTTON') el.disabled = false;
-                    });
-                    sending = false;
-                    return;
-                }
-                form.submit();
-            });
-        });
-        // Back from the next page (bfcache): make the form usable again
-        window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
-    });
-</script>
-<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{pet-photo :: script}"></script>
 </body>
 </html>

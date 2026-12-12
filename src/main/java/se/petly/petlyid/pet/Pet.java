@@ -49,6 +49,9 @@ public class Pet implements Persistable<String> {
     @Column(length = 20)
     private Species species;
 
+    /** The owner's own name for the animal when species is OTHER ("Marsvin"); null otherwise. */
+    private String speciesOther;
+
     /** Behind the photo or cartoon. Null in the database means the default, PINK. */
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
@@ -63,6 +66,10 @@ public class Pet implements Persistable<String> {
     private String contactPhone;
     private String contactEmail;
     private String contactAddress;
+
+    /** An optional second person to call (name and phone), shown on the pet's page when filled in. */
+    private String secondContactName;
+    private String secondContactPhone;
 
     /** Whether each contact detail is shown on the public tag page and in the static archive. */
     @Column(nullable = false)
@@ -139,6 +146,7 @@ public class Pet implements Persistable<String> {
         owner = null;
         petName = null;
         species = null;
+        speciesOther = null;
         breed = null;
         description = null;
         background = null;
@@ -146,6 +154,8 @@ public class Pet implements Persistable<String> {
         contactPhone = null;
         contactEmail = null;
         contactAddress = null;
+        secondContactName = null;
+        secondContactPhone = null;
         showContactName = true;
         showContactPhone = true;
         showContactEmail = false;
@@ -177,9 +187,15 @@ public class Pet implements Persistable<String> {
     public String getPublicContactEmail() { return showContactEmail ? contactEmail : null; }
     public String getPublicContactAddress() { return showContactAddress ? contactAddress : null; }
 
+    /** The second contact person shown on the pet's page ("Erik, 070-…"), or null if none. */
+    public String getSecondContactSummary() {
+        if (secondContactPhone == null) return null;
+        return secondContactName == null ? secondContactPhone : secondContactName + ", " + secondContactPhone;
+    }
+
     /** True if a finder can see at least one way to reach the owner. */
     public boolean hasPublicContact() {
-        return getPublicContactPhone() != null || getPublicContactEmail() != null;
+        return getPublicContactPhone() != null || getPublicContactEmail() != null || secondContactPhone != null;
     }
 
     public String getCode() { return code; }
@@ -193,6 +209,13 @@ public class Pet implements Persistable<String> {
     public PictureBackground getBackground() { return background == null ? PictureBackground.PINK : background; }
     public void setBackground(PictureBackground background) { this.background = background; }
     public void setSpecies(Species species) { this.species = species; }
+    public String getSpeciesOther() { return speciesOther; }
+    public void setSpeciesOther(String speciesOther) { this.speciesOther = speciesOther; }
+
+    /** The owner's own name for the animal, shown instead of "Annat", or null if they gave none. */
+    public String getCustomSpecies() {
+        return species == Species.OTHER && speciesOther != null && !speciesOther.isBlank() ? speciesOther : null;
+    }
     public String getBreed() { return breed; }
     public void setBreed(String breed) { this.breed = breed; }
     public String getDescription() { return description; }
@@ -207,6 +230,10 @@ public class Pet implements Persistable<String> {
     public void setShowContactName(boolean showContactName) { this.showContactName = showContactName; }
     public boolean isShowContactPhone() { return showContactPhone; }
     public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
+    public String getSecondContactName() { return secondContactName; }
+    public void setSecondContactName(String secondContactName) { this.secondContactName = secondContactName; }
+    public String getSecondContactPhone() { return secondContactPhone; }
+    public void setSecondContactPhone(String secondContactPhone) { this.secondContactPhone = secondContactPhone; }
     public String getContactAddress() { return contactAddress; }
     public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
     public boolean isShowContactAddress() { return showContactAddress; }

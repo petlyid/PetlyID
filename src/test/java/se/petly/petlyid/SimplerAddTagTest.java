@@ -88,7 +88,7 @@ class SimplerAddTagTest {
     @Test
     void nameAndActivateInOneStep() throws Exception {
         mvc.perform(post("/my/claim/FREE2345").with(csrf()).with(user("anna@test.se").roles("OWNER"))
-                        .param("petName", "  Bella ").param("species", "DOG"))
+                        .param("petName", "  Bella ").param("species", "DOG").param("contactPhone", "070-000 00 00"))
                 .andExpect(redirectedUrl("/my/added/FREE2345"));
         Pet pet = pets.findById("FREE2345").orElseThrow();
         assertThat(pet.getOwner().getEmail()).isEqualTo("anna@test.se");
@@ -108,9 +108,9 @@ class SimplerAddTagTest {
     @Test
     void pressingActivateAgainDoesNotRenameThePet() throws Exception {
         mvc.perform(post("/my/claim/FREE2345").with(csrf()).with(user("anna@test.se").roles("OWNER"))
-                .param("petName", "Bella"));
+                .param("petName", "Bella").param("species", "CAT").param("contactPhone", "070-000 00 00"));
         mvc.perform(post("/my/claim/FREE2345").with(csrf()).with(user("anna@test.se").roles("OWNER"))
-                        .param("petName", "Other"))
+                        .param("petName", "Other").param("species", "CAT").param("contactPhone", "070-000 00 00"))
                 .andExpect(redirectedUrl("/my/added/FREE2345"));
         assertThat(pets.findById("FREE2345").orElseThrow().getPetName()).isEqualTo("Bella");
     }
@@ -118,7 +118,7 @@ class SimplerAddTagTest {
     @Test
     void someoneElsesTagIsNotRenamed() throws Exception {
         mvc.perform(post("/my/claim/REX23456").with(csrf()).with(user("anna@test.se").roles("OWNER"))
-                        .param("petName", "Mine"))
+                        .param("petName", "Mine").param("species", "CAT").param("contactPhone", "070-000 00 00"))
                 .andExpect(status().isConflict());
         Pet pet = pets.findById("REX23456").orElseThrow();
         assertThat(pet.getPetName()).isEqualTo("Rex");
@@ -237,13 +237,13 @@ class SimplerAddTagTest {
     @Test
     void bigDoneScreenAfterActivating() throws Exception {
         mvc.perform(post("/my/claim/FREE2345").with(csrf()).with(user("anna@test.se").roles("OWNER"))
-                .param("petName", "Bella"));
+                .param("petName", "Bella").param("species", "CAT").param("contactPhone", "070-000 00 00"));
         mvc.perform(get("/my/added/FREE2345").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("success"))
                 .andExpect(content().string(allOf(
                         containsString("Hurra, Bella är tillagd!"),
-                        containsString("href=\"/pets/FREE2345/edit\">Lägg till uppgifter</a>"),
+                        containsString("href=\"/pets/FREE2345/steps/2\">Lägg till uppgifter</a>"),
                         containsString("href=\"/my/pets\">Till startsidan</a>"))));
     }
 

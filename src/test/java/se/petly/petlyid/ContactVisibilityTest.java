@@ -139,7 +139,8 @@ class ContactVisibilityTest {
         mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(content().string(containsString(PHONE)))
                 .andExpect(content().string(containsString(EMAIL)))
-                .andExpect(content().string(containsString("kan inte nå dig")));
+                // a phone hidden before it became required is shown again at the next save
+                .andExpect(content().string(containsString("Telefonnumret visas alltid på djurets sida")));
     }
 
     // ---------- static archive ----------
@@ -164,18 +165,18 @@ class ContactVisibilityTest {
 
     @Test
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
-    void editPageTicksNameAndPhoneButNotEmailByDefault() throws Exception {
+    void editPageTicksNameButNotEmailByDefaultAndHasNoPhoneSwitch() throws Exception {
         String page = mvc.perform(get("/pets/BELLA234/edit"))
-                .andExpect(content().string(not(containsString("kan inte nå dig"))))
+                .andExpect(content().string(containsString("Telefonnumret visas alltid på djurets sida")))
                 .andReturn().getResponse().getContentAsString();
         assertThat(checkbox(page, "showContactName")).contains("checked");
-        assertThat(checkbox(page, "showContactPhone")).contains("checked");
+        assertThat(page).doesNotContain("name=\"showContactPhone\"");
         assertThat(checkbox(page, "showContactEmail")).doesNotContain("checked");
     }
 
     @Test
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
-    void untickingABoxHidesThatDetail() throws Exception {
+    void untickingABoxHidesThatDetailButThePhoneIsAlwaysShown() throws Exception {
         // a browser sends nothing for an unticked box, only Spring's "_field" marker
         mvc.perform(post("/pets/BELLA234/edit").with(csrf())
                         .param("version", "0").param("petName", "Bella")
@@ -188,10 +189,9 @@ class ContactVisibilityTest {
 
         Pet bella = pets.findById("BELLA234").orElseThrow();
         assertThat(bella.isShowContactName()).isTrue();
-        assertThat(bella.isShowContactPhone()).isFalse();
+        assertThat(bella.isShowContactPhone()).isTrue(); // a hidden phone can't be asked for
         assertThat(bella.isShowContactEmail()).isTrue();
-        assertThat(bella.getContactPhone()).isEqualTo(PHONE); // kept, just not public
-        mvc.perform(get("/t/BELLA234")).andExpect(content().string(not(containsString(PHONE))));
+        mvc.perform(get("/t/BELLA234")).andExpect(content().string(containsString(PHONE)));
     }
 
     // ---------- helpers ----------

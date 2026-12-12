@@ -57,12 +57,85 @@
     </th:block>
 </div>
 
-<!-- Petly ID's contact address (${contactEmail}, from CONTACT_EMAIL), at the bottom of every page.
+<!-- Petly ID's contact address (${contactEmail}, from CONTACT_EMAIL), on the home page, the sign-in page and My pets only.
      The static archive gets it from ArchiveService. Shows nothing when no address is set. -->
 <footer th:fragment="footer" class="site-footer" th:if="${contactEmail}">
     <span th:text="#{footer.contact}">Kontakt</span>
     <a th:href="'mailto:' + ${contactEmail}" th:text="${contactEmail}">petly.id.uf@outlook.com</a>
 </footer>
+
+<!-- Pieces of the step-by-step pet form (claim.html, pet-steps.html) -->
+
+<!-- "Steg 2 av 5 – Foto" bar: back arrow (backHref or null), X to leave the flow, the bar. -->
+<div class="progress" th:fragment="progress(step, lastStep, backHref)">
+    <div class="progress-head">
+        <a th:if="${backHref}" class="back-arrow" th:href="${backHref}" th:attr="aria-label=#{steps.back}" th:title="#{steps.back}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <p class="progress-count" th:text="#{steps.countNamed(${step}, ${lastStep}, #{steps.name__${step}__})}">Steg 4 av 5 – Kontakt</p>
+        <a class="close-x" th:href="@{/my/pets}" th:attr="aria-label=#{steps.close}" th:title="#{steps.close}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    </div>
+    <ol class="progress-bar" th:attr="aria-label=#{steps.progress}">
+        <li th:each="i : ${#numbers.sequence(1, lastStep)}"
+            th:classappend="${i < step} ? 'done' : (${i == step} ? 'current' : '')"
+            th:attr="aria-current=${i == step} ? 'step' : null">
+            <span class="visually-hidden" th:text="#{steps.name__${i}__}">Djuret</span>
+        </li>
+    </ol>
+</div>
+
+<!-- Type of animal as picture tiles (radio buttons). Use inside a form with th:object that has "species". -->
+<fieldset class="species-picker" th:fragment="speciesTiles">
+    <legend class="list-title"><th:block th:text="#{editPet.species}">Typ av djur</th:block><span class="req" aria-hidden="true">*</span></legend>
+    <div class="species-tiles">
+        <label class="species-tile" th:each="s, it : ${speciesOptions}">
+            <input type="radio" th:field="*{species}" th:value="${s}" th:required="${it.first}">
+            <span class="species-pic"><img alt="" th:src="@{/images/pets/{c}.svg(c=${s.character})}"></span>
+            <span class="tile-name" th:text="${s.name() == 'OTHER' and !#strings.isEmpty(form.speciesOther)} ? ${form.speciesOther} : #{${s.messageKey}}" th:attr="data-default=#{${s.messageKey}}">Hund</span>
+        </label>
+    </div>
+    <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{steps.speciesRequired}">Välj vilket slags djur det är</span>
+    <!-- Shown when Annat is picked: the owner names the animal, and that name is shown instead of "Annat". -->
+    <div class="list-group species-other">
+        <div class="list-row">
+            <span class="row-icon"><svg th:replace="~{fragments :: icon-pencil}"></svg></span>
+            <label class="row-main"><span class="row-label" th:text="#{steps.speciesOther}">Vilket djur?</span>
+                <input th:field="*{speciesOther}" maxlength="40" autocomplete="off" enterkeyhint="next"
+                       th:placeholder="#{steps.speciesOtherPlaceholder}" placeholder="Till exempel marsvin"></label>
+        </div>
+    </div>
+    <p class="list-footer species-other" th:text="#{steps.speciesOtherHint}">Det här visas i stället för ”Annat” på djurets sida.</p>
+    <span class="field-error" th:if="${#fields.hasErrors('speciesOther')}" th:errors="*{speciesOther}"></span>
+    <script>
+        (function () { // the Annat tile shows the name as the owner types it
+            var box = document.currentScript.closest('.species-picker');
+            var input = box.querySelector('input[name=speciesOther]');
+            var label = box.querySelector('input[value=OTHER] ~ .tile-name');
+            input.addEventListener('input', function () { label.textContent = input.value.trim() || label.dataset.default; });
+        })();
+    </script>
+</fieldset>
+
+<!-- Small icons for the grouped rows -->
+<svg th:fragment="icon-person" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4 3.9-6.5 7.5-6.5s6.7 2.5 7.5 6.5"/></svg>
+<svg th:fragment="icon-home" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5"/></svg>
+<svg th:fragment="icon-tag" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>
+<svg th:fragment="icon-text" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+<svg th:fragment="icon-camera" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+<svg th:fragment="icon-pencil" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+<svg th:fragment="icon-chevron" class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+
+<!-- Enter in a field moves to the next field (enterkeyhint="next"); in the last one it sends the form. -->
+<script th:fragment="enterNext">
+    document.querySelectorAll('input[enterkeyhint=next]').forEach(function (input) {
+        input.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            var fields = Array.prototype.slice.call(input.form.querySelectorAll('input[type=text], input:not([type]), input[type=tel], input[type=email], textarea'));
+            var next = fields[fields.indexOf(input) + 1];
+            if (next) { e.preventDefault(); next.focus(); }
+        });
+    });
+</script>
 
 <div th:fragment="messages">
     <p class="notice success" th:if="${message}" th:text="${message}"></p>

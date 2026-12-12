@@ -75,7 +75,7 @@ class LanguageTest {
     void tagPageIsInSwedish() throws Exception {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(allOf(
-                        containsString("Hej! Du hittade mig"),
+                        containsString("Hej! Jag heter"),
                         containsString("Hund"))));
     }
 
@@ -85,11 +85,11 @@ class LanguageTest {
                 .andExpect(cookie().value("lang", "en"))
                 .andExpect(content().string(allOf(
                         containsString("<html lang=\"en\""),
-                        containsString("Hi! You found me"),
+                        containsString("Hi! My name is"),
                         containsString("Dog"))));
 
         mvc.perform(get("/t/BELLA234").cookie(new Cookie("lang", "en")))
-                .andExpect(content().string(containsString("Hi! You found me")));
+                .andExpect(content().string(containsString("Hi! My name is")));
     }
 
     @Test

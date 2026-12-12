@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<!-- A new tag's only step: name the pet and activate. Contact, photo and the rest come on
-     the edit page right after. -->
+<!-- A new tag's only step: name, species and phone, then activate. It is step 1 of the
+     step-by-step form (pet-steps.html); photo and the rest come after the done screen. -->
 <head th:replace="~{fragments :: head(#{claim.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
@@ -12,28 +12,45 @@
     <a class="button secondary block" th:href="@{/my/pets}" th:text="#{editPet.myPets}">Mina djur</a>
 </main>
 
-<form class="card simple" th:unless="${takenByOther}" th:action="@{/my/claim/{c}(c=${pet.code})}"
+<form class="card steps" th:unless="${takenByOther}" th:action="@{/my/claim/{c}(c=${pet.code})}"
       th:object="${form}" method="post">
+    <div th:replace="~{fragments :: progress(1, ${lastStep}, null)}"></div>
     <div class="page-head">
         <h1 th:text="#{claim.heading}">Vad heter ditt djur?</h1>
-        <p class="lead small" th:text="#{claim.text}">Din nya bricka är redo att aktiveras.</p>
     </div>
-    <label><th:block th:text="#{editPet.name}">Namn</th:block>
-        <input th:field="*{petName}" required maxlength="100" autocomplete="off" autofocus
-               th:attr="aria-invalid=${#fields.hasErrors('petName')} ? 'true' : null">
-        <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span>
-    </label>
-    <label><th:block th:text="#{editPet.species}">Djurslag</th:block>
-        <select th:field="*{species}">
-            <option value="" th:text="#{editPet.choose}">Välj…</option>
-            <option th:each="s : ${speciesOptions}" th:value="${s}" th:text="#{${s.messageKey}}">Hund</option>
-        </select>
-        <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{editPet.speciesError}">Välj ett av alternativen</span>
-    </label>
-    <button type="submit" class="block big" th:text="#{claim.confirm}">Aktivera brickan</button>
-    <p class="muted small" th:text="#{claim.next}">Sedan lägger du till kontaktuppgifter och ett foto.</p>
-    <a class="button secondary block" th:href="@{/my/pets}" th:text="#{common.cancel}">Avbryt</a>
+
+    <div class="list-group">
+        <div class="list-row">
+            <span class="row-icon"><svg th:replace="~{fragments :: icon-tag}"></svg></span>
+            <label class="row-main"><span class="row-label"><th:block th:text="#{steps.petName}">Djurets namn</th:block><span class="req" aria-hidden="true">*</span></span>
+                <input th:field="*{petName}" required maxlength="100" autocomplete="off" autofocus enterkeyhint="next"
+                       th:placeholder="#{steps.petNamePlaceholder}"
+                       th:attr="aria-invalid=${#fields.hasErrors('petName')} ? 'true' : null">
+                <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span></label>
+        </div>
+    </div>
+    <div class="list-gap"></div>
+
+    <div th:replace="~{fragments :: speciesTiles}"></div>
+
+    <h2 class="list-title" th:text="#{steps.yourPhone}">Ditt telefonnummer</h2>
+    <div class="list-group">
+        <div class="list-row">
+            <span class="row-icon"><svg th:replace="~{fragments :: icon-phone}"></svg></span>
+            <label class="row-main"><span class="row-label"><th:block th:text="#{steps.mobileNumber}">Telefonnummer</th:block><span class="req" aria-hidden="true">*</span></span>
+                <input th:field="*{contactPhone}" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" enterkeyhint="go"
+                       pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}" placeholder="070-555 12 34"
+                       th:attr="aria-invalid=${#fields.hasErrors('contactPhone')} ? 'true' : null">
+                <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span></label>
+        </div>
+    </div>
+    <p class="list-footer" th:text="#{claim.phoneHint}">Så att den som hittar djuret kan kontakta dig</p>
+
+    <div class="form-actions sticky-actions">
+        <button type="submit" class="block big" th:text="#{claim.confirm}">Aktivera brickan</button>
+        <p class="muted small center" th:text="#{claim.next}">Du kommer kunna lägga till mer information senare.</p>
+    </div>
 </form>
-<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: enterNext}"></script>
 </body>
 </html>

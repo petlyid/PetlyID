@@ -19,6 +19,7 @@ import se.petly.petlyid.user.Role;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -50,12 +51,12 @@ class SpeciesTest {
     }
 
     @Test
-    void editPageOffersTheFiveChoices() throws Exception {
+    void editPageOffersTheFourChoices() throws Exception {
         mvc.perform(get("/pets/BELLA234/edit").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("value=\"DOG\"")))
                 .andExpect(content().string(containsString("value=\"CAT\"")))
-                .andExpect(content().string(containsString("value=\"RABBIT\"")))
+                .andExpect(content().string(not(containsString("RABBIT"))))
                 .andExpect(content().string(containsString("value=\"HORSE\"")))
                 .andExpect(content().string(containsString("value=\"OTHER\"")));
     }
@@ -64,32 +65,49 @@ class SpeciesTest {
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void chosenSpeciesIsSavedAndShownWithItsCharacter() throws Exception {
         mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
-                        .param("petName", "Bella").param("species", "RABBIT").param("version", "0"))
+                        .param("petName", "Bella").param("species", "HORSE").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         em.flush();
         em.clear();
 
-        assertThat(pets.findById("BELLA234").orElseThrow().getSpecies()).isEqualTo(Species.RABBIT);
+        assertThat(pets.findById("BELLA234").orElseThrow().getSpecies()).isEqualTo(Species.HORSE);
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Kanin")))
-                .andExpect(content().string(containsString("/images/pets/rabbit.svg")));
+                .andExpect(content().string(containsString("Häst")))
+                .andExpect(content().string(containsString("/images/pets/horse.svg")));
     }
 
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
-    void otherAndNoSpeciesShowAPawPrint() throws Exception {
+    void noSpeciesShowsAPawPrintAndOtherShowsTheOwnersOwnName() throws Exception {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(containsString("/images/pets/paw.svg")));
 
         mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
-                        .param("petName", "Bella").param("species", "OTHER").param("version", "0"))
+                        .param("petName", "Bella").param("species", "OTHER").param("speciesOther", " Marsvin ")
+                        .param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         em.flush();
         em.clear();
 
         mvc.perform(get("/t/BELLA234"))
-                .andExpect(content().string(containsString("/images/pets/paw.svg")));
+                .andExpect(content().string(containsString("/images/pets/other.svg")))
+                .andExpect(content().string(containsString("Marsvin")))
+                .andExpect(content().string(not(containsString(">Annat<"))));
+    }
+
+    @Test
+    @WithMockUser(username = "anna@test.se", roles = "OWNER")
+    void theOwnNameIsDroppedWhenAnotherSpeciesIsPicked() throws Exception {
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
+                        .param("petName", "Bella").param("species", "DOG").param("speciesOther", "Marsvin")
+                        .param("version", "0"))
+                .andExpect(status().is3xxRedirection());
+        em.flush();
+        em.clear();
+
+        mvc.perform(get("/t/BELLA234"))
+                .andExpect(content().string(not(containsString("Marsvin"))));
     }
 
     @Test

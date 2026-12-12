@@ -53,7 +53,7 @@ public class ArchiveService {
     private final PetPhotoRepository photos;
     private final ITemplateEngine templates;
     private final EntityManager entityManager;
-    /** Shown in the footer of every archive page, so finders can still reach Petly ID. */
+    /** Shown in the footer of the archive home page, so finders can still reach Petly ID. */
     private final String contactEmail;
     /** The privacy page's values, the same as on the live site (see PublicController#privacy). */
     private final String privacyName;

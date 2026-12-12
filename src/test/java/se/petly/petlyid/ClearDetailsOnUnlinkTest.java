@@ -133,7 +133,7 @@ class ClearDetailsOnUnlinkTest {
         commit();
 
         mvc.perform(post("/my/claim/BELLA234").with(csrf()).with(user("bertil@test.se").roles("OWNER"))
-                .param("petName", "Pixel"));
+                .param("petName", "Pixel").param("species", "CAT").param("contactPhone", "070-000 00 00"));
         commit();
 
         mvc.perform(get("/pets/BELLA234/edit").with(user("bertil@test.se").roles("OWNER")))

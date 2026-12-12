@@ -6,6 +6,7 @@
                 publicContactName, publicContactPhone, publicContactEmail, hasPublicContact(),
                 updatedDate, code, character
                 ${photoVersion}: set when the pet has a photo (null = show the species cartoon)
+                secondContactName, secondContactPhone: the optional second person, always public
      Contact details: ONLY use the public... versions. They are null when the owner chose to
      hide the detail. This page is also the static archive page, which anyone can read. -->
 <head th:replace="~{fragments :: head(${pet.petName})}"></head>
@@ -31,10 +32,10 @@
 
     <div>
         <div class="page-head">
-            <p class="eyebrow" th:text="#{tag.eyebrow}">Hej! Du hittade mig</p>
+            <p class="eyebrow" th:text="#{tag.eyebrow}">Hej! Jag heter</p>
             <h1 th:text="${pet.petName}">Bella</h1>
             <p class="lead" th:if="${pet.species != null or pet.breed != null}">
-                <span th:if="${pet.species}" th:text="#{${pet.species.messageKey}}">Hund</span><span
+                <span th:if="${pet.species}" th:text="${pet.customSpecies} ?: #{${pet.species.messageKey}}">Hund</span><span
                     th:if="${pet.species != null and pet.breed != null}"> · </span><span
                     th:text="${pet.breed}">Labrador</span>
             </p>
@@ -42,11 +43,18 @@
 
         <section class="contact">
             <h2 class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>
-                <span th:text="${pet.publicContactName != null} ? #{tag.contactOwnerNamed(${pet.publicContactName})} : #{tag.contactOwner}">Kontakta min ägare, Anna</span></h2>
-            <a class="button block big" th:if="${pet.publicContactPhone}" th:href="'tel:' + ${pet.publicContactPhone}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="#{tag.call(${pet.publicContactPhone})}">Ring 070-123 45 67</span></a>
-            <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}">
-                <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="#{tag.email(${pet.publicContactEmail})}">Mejla anna@example.se</span></a>
+                <!--/* The owner's name goes on the call button; only without a phone shown is it up here */-->
+                <span th:text="${pet.publicContactName != null and pet.publicContactPhone == null} ? #{tag.contactOwnerNamed(${pet.publicContactName})} : #{tag.contactOwner}">Kontakta min ägare</span></h2>
+            <!--/* Call buttons show just "Anna: 070-…" (or the number alone); screen readers hear "Ring Anna, 070-…" */-->
+            <a class="button block big" th:if="${pet.publicContactPhone}" th:href="'tel:' + ${pet.publicContactPhone}"
+               th:attr="aria-label=${pet.publicContactName != null} ? #{tag.callSecond(${pet.publicContactName}, ${pet.publicContactPhone})} : #{tag.call(${pet.publicContactPhone})}">
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.publicContactName != null} ? #{tag.callLabel(${pet.publicContactName}, ${pet.publicContactPhone})} : ${pet.publicContactPhone}">Anna: 070-123 45 67</span></a>
+            <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}"
+               th:aria-label="#{tag.email(${pet.publicContactEmail})}">
+                <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="${pet.publicContactEmail}">anna@example.se</span></a>
+            <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="'tel:' + ${pet.secondContactPhone}"
+               th:attr="aria-label=${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.secondContactName != null} ? #{tag.callLabel(${pet.secondContactName}, ${pet.secondContactPhone})} : ${pet.secondContactPhone}">Erik: 070-765 43 21</span></a>
             <p class="contact-address" th:if="${pet.publicContactAddress}">
                 <span class="hint" th:text="#{tag.address}">Adress</span><br>
                 <span th:text="${pet.publicContactAddress}">Storgatan 1, 123 45 Staden</span></p>
@@ -65,6 +73,5 @@
         </section>
     </div>
 </main>
-<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

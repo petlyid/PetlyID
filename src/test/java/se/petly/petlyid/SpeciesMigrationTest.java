@@ -36,7 +36,8 @@ class SpeciesMigrationTest {
         assertThat(row(jdbc, "DOG00001")).containsEntry("species", "DOG");
         assertThat(row(jdbc, "CAT00001")).containsEntry("species", "CAT").containsEntry("breed", "Ragdoll");
         assertThat(row(jdbc, "HRS00001")).containsEntry("species", "HORSE");
-        assertThat(row(jdbc, "RBT00001")).containsEntry("species", "RABBIT");
+        // Kanin was a choice until V17, which turns it into OTHER named "Kanin"
+        assertThat(row(jdbc, "RBT00001")).containsEntry("species", "OTHER").containsEntry("species_other", "Kanin");
         // Unknown text becomes OTHER; the text moves to the empty breed field...
         assertThat(row(jdbc, "OTH00001")).containsEntry("species", "OTHER").containsEntry("breed", "Parrot");
         // ...but never overwrites a breed the owner already typed.
@@ -50,6 +51,6 @@ class SpeciesMigrationTest {
     }
 
     private static Map<String, Object> row(JdbcTemplate jdbc, String code) {
-        return jdbc.queryForMap("select species, breed from pet where code = ?", code);
+        return jdbc.queryForMap("select species, breed, species_other from pet where code = ?", code);
     }
 }
