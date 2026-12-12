@@ -54,7 +54,7 @@
 </section>
 
 <!--/* Step 2 of the step-by-step form: one big picture; tapping it chooses a photo. */-->
-<section class="photo-section photo-hero-section" th:fragment="hero">
+<section class="photo-section photo-hero-section" th:fragment="hero(from)">
     <p class="notice error" th:if="${param.photoExpired != null}" th:text="#{editPet.photoExpired}">
         Sidan hade varit öppen för länge, så fotot sparades inte. Välj det igen.</p>
     <p class="notice success" th:if="${photoMessage}" th:text="${photoMessage}"></p>
@@ -80,7 +80,7 @@
             </p>
         </details>
     </div>
-    <form th:action="@{/pets/{c}/photo(c=${pet.code},_csrf=${_csrf.token},from='steps')}" method="post"
+    <form th:action="@{/pets/{c}/photo(c=${pet.code},_csrf=${_csrf.token},from=${from})}" method="post"
           enctype="multipart/form-data" class="photo-upload"
           th:attr="data-uploading=#{editPet.photoUploading}">
         <span class="field-error photo-too-big" hidden th:text="#{photo.tooBig(${maxUploadMb})}"></span>
@@ -91,7 +91,7 @@
             <button th:if="${photoVersion != null}" type="submit" class="link" form="remove-photo" th:text="#{editPet.removePhoto}">Ta bort foto</button>
         </div>
     </form>
-    <form id="remove-photo" th:if="${photoVersion != null}" th:action="@{/pets/{c}/photo/remove(c=${pet.code},from='steps')}" method="post" hidden></form>
+    <form id="remove-photo" th:if="${photoVersion != null}" th:action="@{/pets/{c}/photo/remove(c=${pet.code},from=${from})}" method="post" hidden></form>
 </section>
 
 <th:block th:fragment="script">

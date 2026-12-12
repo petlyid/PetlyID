@@ -802,3 +802,10 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .feedback-text { margin: 0 0 .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedback-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .feedback-actions form { margin: 0; }
+
+/* Edit page (edit-pet.html): laid out like the setup, on one page */
+.edit-head-link { font-size: .9rem; font-weight: 600; color: var(--pink-ink); text-decoration: none; padding: .4rem .25rem; }
+.edit-head-link:hover { text-decoration: underline; }
+.edit-pet .photo-card { margin-bottom: .75rem; }
+.edit-pet .dot-picker { margin-bottom: 2.5rem; }
+.edit-pet .species-picker + .list-group { margin-top: 1.25rem; }
