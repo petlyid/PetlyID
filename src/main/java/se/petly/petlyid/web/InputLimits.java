@@ -17,7 +17,7 @@ public final class InputLimits {
     private InputLimits() {
     }
 
-    /** app_user.email, pet.contact_email and login_attempt.email are varchar(255). */
+    /** app_user.email and login_attempt.email are varchar(255). */
     public static final int EMAIL = 255;
 
     public static final int PASSWORD_MIN = 10;

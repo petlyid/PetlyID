@@ -83,8 +83,7 @@ class SecurityHardeningTest {
                         containsString("maxlength=\"100\" id=\"breed\""),
                         containsString("<textarea rows=\"4\" maxlength=\"200\""),
                         containsString("maxlength=\"100\" autocomplete=\"name\" id=\"contactName\""),
-                        containsString("maxlength=\"20\" autocomplete=\"tel\""),
-                        containsString("maxlength=\"255\" autocomplete=\"email\" id=\"contactEmail\""))));
+                        containsString("maxlength=\"20\" autocomplete=\"tel\""))));
     }
 
     // ---------- max lengths: the server (someone can skip the form) ----------

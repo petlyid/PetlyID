@@ -75,7 +75,6 @@ class GdprTest {
         bella.setOwner(anna);
         bella.setPetName("Bella");
         bella.setContactPhone("070-123 45 67");
-        bella.setContactEmail("anna.private@test.se");
         pets.save(bella);
         PetPhoto photo = new PetPhoto("BELLA234");
         photo.replace(new byte[] {7, 7, 7});
@@ -111,7 +110,7 @@ class GdprTest {
         assertThat(files.get("photos/BELLA234.jpg")).containsExactly(7, 7, 7);
 
         String json = new String(files.get("petly-id-data.json"), StandardCharsets.UTF_8);
-        assertThat(json).contains("anna@test.se", "BELLA234", "Bella", "070-123 45 67", "anna.private@test.se");
+        assertThat(json).contains("anna@test.se", "BELLA234", "Bella", "070-123 45 67");
         // never someone else's data, the password hash or the internal id
         assertThat(json).doesNotContain("REXX2345", "Rex", "bertil", "anna-secret-hash", "passwordHash");
     }
@@ -145,7 +144,6 @@ class GdprTest {
         assertThat(bella.getOwner()).isNull();
         assertThat(bella.getPetName()).isNull();
         assertThat(bella.getContactPhone()).isNull();
-        assertThat(bella.getContactEmail()).isNull();
         assertThat(photos.existsById("BELLA234")).isFalse();
     }
 

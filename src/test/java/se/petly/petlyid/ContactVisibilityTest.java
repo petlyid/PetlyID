@@ -44,7 +44,6 @@ class ContactVisibilityTest {
 
     private static final String NAME = "Anna Andersson";
     private static final String PHONE = "0701234567";
-    private static final String EMAIL = "bella-contact@test.se";
 
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
@@ -62,7 +61,6 @@ class ContactVisibilityTest {
         bella.setPetName("Bella");
         bella.setContactName(NAME);
         bella.setContactPhone(PHONE);
-        bella.setContactEmail(EMAIL);
         bella.setOwner(anna);
         pets.save(bella);
         commit();
@@ -73,72 +71,74 @@ class ContactVisibilityTest {
         em.clear();
     }
 
-    private void hide(boolean name, boolean phone, boolean email) {
+    private void hide(boolean name, boolean phone) {
         Pet bella = pets.findById("BELLA234").orElseThrow();
         bella.setShowContactName(!name);
         bella.setShowContactPhone(!phone);
-        bella.setShowContactEmail(!email);
         commit();
     }
 
     // ---------- defaults ----------
 
     @Test
-    void nameAndPhoneAreShownAndEmailHiddenByDefault() throws Exception {
+    void nameAndPhoneAreShownByDefault() throws Exception {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(containsString(NAME)))
-                .andExpect(content().string(containsString("tel:" + PHONE)))
-                .andExpect(content().string(not(containsString(EMAIL))));
+                .andExpect(content().string(containsString("tel:" + PHONE)));
     }
 
     @Test
-    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
-    void emailIsNotInTheArchiveByDefault() throws Exception {
-        assertThat(archivePage("t/BELLA234/index.html")).contains(PHONE).doesNotContain(EMAIL);
-    }
-
-    @Test
-    void existingRowsShowNameAndPhoneButNotEmail() {
+    void existingRowsShowNameAndPhone() {
         // a row written without the new columns, like every tag created before V7
         jdbc.update("insert into pet (code, version, status, contact_phone, created_at, updated_at) "
                 + "values ('OLDROW23', 0, 'ACTIVE', '0708888888', current_timestamp, current_timestamp)");
         Map<String, Object> row = jdbc.queryForMap(
-                "select show_contact_name, show_contact_phone, show_contact_email from pet where code = 'OLDROW23'");
+                "select show_contact_name, show_contact_phone from pet where code = 'OLDROW23'");
         assertThat(row.get("show_contact_name")).isEqualTo(true);
         assertThat(row.get("show_contact_phone")).isEqualTo(true);
-        assertThat(row.get("show_contact_email")).isEqualTo(false);
+    }
+
+    // ---------- no email on pets (V18) ----------
+
+    @Test
+    @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
+    void petsHaveNoEmailAnyMore() throws Exception {
+        assertThat(jdbc.queryForObject("select count(*) from information_schema.columns "
+                + "where table_name = 'pet' and column_name in ('contact_email', 'show_contact_email')", Integer.class))
+                .isZero();
+        mvc.perform(get("/pets/BELLA234/edit"))
+                .andExpect(content().string(not(containsString("contactEmail"))))
+                .andExpect(content().string(not(containsString("type=\"email\""))));
+        mvc.perform(get("/t/BELLA234")).andExpect(content().string(not(containsString("mailto:"))));
     }
 
     // ---------- live tag page ----------
 
     @Test
     void hiddenDetailsAreNotOnTheLivePage() throws Exception {
-        hide(true, true, true);
+        hide(true, true);
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString(NAME))))
                 .andExpect(content().string(not(containsString(PHONE))))
-                .andExpect(content().string(not(containsString(EMAIL))))
-                .andExpect(content().string(containsString("något telefonnummer eller någon e-post här")));
+                .andExpect(content().string(containsString("inte delat något telefonnummer här")));
     }
 
     @Test
     void eachDetailIsHiddenOnItsOwn() throws Exception {
-        hide(false, true, false);
+        hide(false, true);
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(containsString(NAME)))
-                .andExpect(content().string(not(containsString(PHONE))))
-                .andExpect(content().string(containsString("mailto:" + EMAIL)))
-                .andExpect(content().string(not(containsString("har inte delat"))));
+                .andExpect(content().string(not(containsString(PHONE))));
     }
 
     @Test
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
     void ownerStillSeesHiddenDetailsOnTheEditPage() throws Exception {
-        hide(true, true, true);
+        hide(true, true);
         mvc.perform(get("/pets/BELLA234/edit"))
+                .andExpect(content().string(containsString(NAME)))
                 .andExpect(content().string(containsString(PHONE)))
-                .andExpect(content().string(containsString(EMAIL)))
                 // a phone hidden before it became required is shown again at the next save
                 .andExpect(content().string(containsString("Telefonnumret visas alltid på djurets sida")));
     }
@@ -148,30 +148,29 @@ class ContactVisibilityTest {
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void hiddenDetailsAreNotInTheArchive() throws Exception {
-        hide(true, true, true);
+        hide(true, true);
         String page = archivePage("t/BELLA234/index.html");
-        assertThat(page).contains("Bella").doesNotContain(NAME, PHONE, EMAIL);
+        assertThat(page).contains("Bella").doesNotContain(NAME, PHONE);
     }
 
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void shownDetailsAreInTheArchive() throws Exception {
-        hide(false, false, true);
+        hide(false, false);
         String page = archivePage("t/BELLA234/index.html");
-        assertThat(page).contains(NAME, PHONE).doesNotContain(EMAIL);
+        assertThat(page).contains(NAME, PHONE);
     }
 
     // ---------- the edit form ----------
 
     @Test
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
-    void editPageTicksNameButNotEmailByDefaultAndHasNoPhoneSwitch() throws Exception {
+    void editPageTicksNameByDefaultAndHasNoPhoneSwitch() throws Exception {
         String page = mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(content().string(containsString("Telefonnumret visas alltid på djurets sida")))
                 .andReturn().getResponse().getContentAsString();
         assertThat(checkbox(page, "showContactName")).contains("checked");
         assertThat(page).doesNotContain("name=\"showContactPhone\"");
-        assertThat(checkbox(page, "showContactEmail")).doesNotContain("checked");
     }
 
     @Test
@@ -180,17 +179,15 @@ class ContactVisibilityTest {
         // a browser sends nothing for an unticked box, only Spring's "_field" marker
         mvc.perform(post("/pets/BELLA234/edit").with(csrf())
                         .param("version", "0").param("petName", "Bella")
-                        .param("contactName", NAME).param("contactPhone", PHONE).param("contactEmail", EMAIL)
+                        .param("contactName", NAME).param("contactPhone", PHONE)
                         .param("showContactName", "true").param("_showContactName", "on")
-                        .param("_showContactPhone", "on")
-                        .param("showContactEmail", "true").param("_showContactEmail", "on"))
+                        .param("_showContactPhone", "on"))
                 .andExpect(status().is3xxRedirection());
         commit();
 
         Pet bella = pets.findById("BELLA234").orElseThrow();
         assertThat(bella.isShowContactName()).isTrue();
         assertThat(bella.isShowContactPhone()).isTrue(); // a hidden phone can't be asked for
-        assertThat(bella.isShowContactEmail()).isTrue();
         mvc.perform(get("/t/BELLA234")).andExpect(content().string(containsString(PHONE)));
     }
 

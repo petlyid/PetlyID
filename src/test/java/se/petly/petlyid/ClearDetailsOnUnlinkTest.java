@@ -68,8 +68,6 @@ class ClearDetailsOnUnlinkTest {
             pet.setBackground(PictureBackground.PLUM);
             pet.setContactName("Anna");
             pet.setContactPhone("070-123 45 67");
-            pet.setContactEmail("anna@test.se");
-            pet.setShowContactEmail(true);
             pets.save(pet);
             PetPhoto photo = new PetPhoto(code);
             photo.replace(new byte[] {1, 2, 3});
@@ -94,8 +92,6 @@ class ClearDetailsOnUnlinkTest {
         assertThat(pet.getBackground()).isEqualTo(PictureBackground.PINK);
         assertThat(pet.getContactName()).isNull();
         assertThat(pet.getContactPhone()).isNull();
-        assertThat(pet.getContactEmail()).isNull();
-        assertThat(pet.isShowContactEmail()).isFalse();
         assertThat(photos.existsById(code)).isFalse();
     }
 
