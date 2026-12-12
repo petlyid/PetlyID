@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetRepository;
+import se.petly.petlyid.pet.PetService;
 import se.petly.petlyid.pet.PictureBackground;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
@@ -36,6 +37,7 @@ class PictureBackgroundTest {
     @Autowired AppUserRepository users;
     @Autowired PetRepository pets;
     @Autowired EntityManager em;
+    @Autowired PetService petService;
 
     @BeforeEach
     void setUp() {
@@ -100,5 +102,30 @@ class PictureBackgroundTest {
             em.createNativeQuery("update pet set background = 'GOLD' where code = 'BELLA234'").executeUpdate();
             em.flush();
         });
+    }
+
+    /** Without a photo the colour is behind the cartoon; with one it is a frame around the photo. */
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void hintSaysWhereTheColourShows() throws Exception {
+        mvc.perform(get("/pets/BELLA234/steps/2"))
+                .andExpect(content().string(containsString("data-bg=\"bg-rose\"")))
+                .andExpect(content().string(containsString("Syns bakom figuren.")));
+
+        petService.setPhoto("BELLA234", users.findByEmailIgnoreCase("owner@test.se").orElseThrow(), tinyJpeg());
+        em.flush();
+
+        for (String page : new String[] {"/pets/BELLA234/steps/2", "/pets/BELLA234/edit"}) {
+            mvc.perform(get(page))
+                    .andExpect(content().string(containsString("data-bg=\"bg-rose\"")))
+                    .andExpect(content().string(containsString("Syns som en ram runt fotot.")));
+        }
+    }
+
+    private static byte[] tinyJpeg() throws java.io.IOException {
+        var image = new java.awt.image.BufferedImage(400, 400, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "jpg", out);
+        return out.toByteArray();
     }
 }

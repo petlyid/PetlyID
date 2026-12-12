@@ -31,11 +31,12 @@
         <legend class="list-title" th:text="#{editPet.background}">Bakgrund till bilden</legend>
         <div class="dots">
             <label class="dot" th:each="b : ${backgroundOptions}" th:title="#{${b.messageKey}}">
-                <input type="radio" name="background" form="edit-form" th:value="${b}" th:checked="${form.background == b}">
+                <input type="radio" name="background" form="edit-form" th:value="${b}" th:checked="${form.background == b}" th:attr="data-bg=${b.cssClass}">
                 <span class="dot-color" th:classappend="${b.cssClass}" aria-hidden="true"></span>
                 <span class="visually-hidden" th:text="#{${b.messageKey}}">Ljusrosa</span>
             </label>
         </div>
+        <p class="dot-hint" th:text="${photoVersion != null} ? #{editPet.backgroundHintPhoto} : #{editPet.backgroundHint}">Syns bakom figuren.</p>
         <span class="field-error" th:if="${#fields.hasErrors('${form.background}')}" th:text="#{editPet.backgroundError}">Välj en av bakgrunderna</span>
     </fieldset>
 

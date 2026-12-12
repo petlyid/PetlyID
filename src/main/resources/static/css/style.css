@@ -150,6 +150,9 @@ p { margin: 0 0 1rem; }
 .bg-plum { background: var(--plum); }
 .bg-grey { background: #ececee; }
 .pet-picture .pet-photo { width: 100%; height: 100%; object-fit: cover; }
+/* With a photo the chosen colour is a frame around it (padding in %, so it scales with the picture) */
+.pet-picture:has(> .pet-photo) { padding: 4.5%; }
+.pet-picture > .pet-photo { border-radius: 14px; }
 .pet-picture .character { width: 62%; height: auto; }
 
 /* Tag page: picture on top on phones, beside the text on wide screens. */
@@ -572,7 +575,7 @@ legend h2 { margin: 0; }
 .back-arrow:hover { background: var(--pink-soft); color: var(--pink-ink); }
 .back-arrow svg { width: 22px; height: 22px; }
 
-/* A small round "i" that opens a short explanation (a <details>, so no JavaScript needed) */
+/* A small outline "i" icon (like the other icons) that opens a short explanation (a <details>, so no JavaScript needed) */
 /* The "i" sits at the right end of the heading; the text opens below the heading */
 .heading-with-info { position: relative; }
 .heading-with-info h2 {
@@ -580,14 +583,15 @@ legend h2 { margin: 0; }
   font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
 }
 .info-tip > summary {
-  position: absolute; top: -.4rem; right: 0;
+  position: absolute; top: -.55rem; right: -.25rem;
   list-style: none; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
-  border: 1.5px solid var(--line-strong); border-radius: 999px;
-  font: italic 700 .9rem/1 Georgia, serif; color: var(--muted); background: var(--surface);
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  border-radius: 999px; color: var(--muted);
 }
+.info-tip > summary .icon { width: 20px; height: 20px; }
 .info-tip > summary::-webkit-details-marker { display: none; }
-.info-tip[open] > summary, .info-tip > summary:hover { color: var(--pink-ink); border-color: var(--pink-ink); background: var(--pink-soft); }
+.info-tip[open] > summary, .info-tip > summary:hover { color: var(--pink-ink); }
+.info-tip > summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; }
 .info-tip .hint { margin: 0 0 1rem; }
 
 /* ---------- grouped rows with switches (step 4, like iOS Settings) ---------- */
@@ -679,7 +683,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .photo-hero:hover .photo-badge { background: var(--pink-ink); }
 .photo-caption { max-width: 320px; margin: 0 auto; }
 .photo-caption .photo-status { margin: 0; padding: 0 2.25rem; font-size: .9rem; color: var(--muted); }
-.photo-caption .info-tip > summary { top: -.15rem; }
+.photo-caption .info-tip > summary { top: -.3rem; }
 .photo-caption .info-tip .hint { margin: .75rem 0 0; text-align: left; }
 .photo-hero-section .photo-buttons { justify-content: center; margin-top: .25rem; }
 .photo-hero-section .photo-buttons > * { flex: 0 0 auto; }
@@ -805,3 +809,12 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .edit-pet .photo-card { margin-bottom: .75rem; }
 .edit-pet .dot-picker { margin-bottom: 2.5rem; }
 .edit-pet .species-picker + .list-group { margin-top: 1.25rem; }
+
+/* Step 2: the short line under the colour dots, and the circle fading to a new colour */
+.dot-hint { margin: .7rem auto 0; max-width: 300px; font-size: .85rem; color: var(--muted); }
+.photo-section .pet-picture { transition: background-color .25s ease; }
+@media (prefers-reduced-motion: reduce) { .photo-section .pet-picture { transition: none; } }
+
+/* The photo inside the colour frame follows the shape of its picture */
+.photo-hero .pet-picture > .pet-photo, .success-picture .pet-picture > .pet-photo, .row-pic > .pet-photo { border-radius: 50%; }
+.photo-row .pet-picture > .pet-photo, .review-pet .pet-picture > .pet-photo { border-radius: 7px; }
