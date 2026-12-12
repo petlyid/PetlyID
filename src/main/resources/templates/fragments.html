@@ -12,6 +12,13 @@
     <title th:text="${title} + ' · Petly ID'">Petly ID</title>
     <link rel="icon" type="image/svg+xml" th:href="${archive} ? ${root} + 'images/favicon.svg' : @{/images/favicon.svg}">
     <link rel="stylesheet" th:href="${archive} ? ${root} + 'css/style.css' : @{/css/style.css}">
+    <!--/* Our own form error messages instead of the browser's bubble (js/form-errors.js). */-->
+    <th:block th:unless="${archive}">
+    <meta name="form-errors" th:attr="data-required=#{validation.required},data-choose=#{validation.choose},
+          data-email=#{error.email.invalid},data-format=#{validation.format},data-too-short=#{validation.tooShort},
+          data-too-long=#{validation.tooLong},data-range=#{validation.range}">
+    <script defer th:src="@{/js/form-errors.js}"></script>
+    </th:block>
 </head>
 
 <body>
@@ -96,7 +103,7 @@
     <legend class="list-title"><th:block th:text="#{editPet.species}">Typ av djur</th:block><span class="req" aria-hidden="true">*</span></legend>
     <div class="species-tiles">
         <label class="species-tile" th:each="s, it : ${speciesOptions}">
-            <input type="radio" th:field="*{species}" th:value="${s}" th:required="${it.first}">
+            <input type="radio" th:field="*{species}" th:value="${s}" th:required="${it.first}" th:attr="data-required=${it.first} ? #{steps.speciesRequired} : null">
             <span class="species-pic"><img alt="" th:src="@{/images/pets/{c}.svg(c=${s.character})}"></span>
             <span class="tile-name" th:text="${s.name() == 'OTHER' and !#strings.isEmpty(form.speciesOther)} ? ${form.speciesOther} : #{${s.messageKey}}" th:attr="data-default=#{${s.messageKey}}">Hund</span>
         </label>
@@ -107,7 +114,7 @@
         <div class="list-row">
             <span class="row-icon"><svg th:replace="~{fragments :: icon-pencil}"></svg></span>
             <label class="row-main"><span class="row-label" th:text="#{steps.speciesOther}">Vilket djur?</span>
-                <input th:field="*{speciesOther}" maxlength="40" autocomplete="off" enterkeyhint="next"
+                <input th:field="*{speciesOther}" maxlength="28" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next"
                        th:placeholder="#{steps.speciesOtherPlaceholder}" placeholder="Till exempel marsvin"></label>
         </div>
     </div>

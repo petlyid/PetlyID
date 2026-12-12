@@ -1,0 +1,106 @@
+// Our own error messages instead of the browser's bubble ("Please match the requested format.").
+//
+// The browser still checks required, pattern, minlength, type="email" and so on before a form
+// is sent, but instead of its own bubble (in the browser's language, with its own look) the
+// message is written under the field in red, like the errors the server sends back.
+// The texts come from <meta name="form-errors"> in fragments.html (Swedish or English).
+// A field can have its own text:
+//   data-required="..."  when it is left empty (e.g. "Fyll i djurets namn")
+//   title="..."          when it does not match its pattern (e.g. the phone number example)
+// Without JavaScript the browser's bubble is shown, and the server checks everything anyway.
+(function () {
+    var meta = document.querySelector('meta[name=form-errors]');
+    if (!meta) return;
+    var text = meta.dataset;
+    var focusedThisRound = false;
+
+    function messageFor(field) {
+        var v = field.validity;
+        if (v.valueMissing) {
+            return field.dataset.required
+                || (field.type === 'radio' || field.tagName === 'SELECT' ? text.choose : text.required);
+        }
+        if (v.typeMismatch && field.type === 'email') return text.email;
+        if (v.patternMismatch) return field.title || text.format;
+        if (v.tooShort) return text.tooShort.replace('{0}', field.minLength);
+        if (v.tooLong) return text.tooLong.replace('{0}', field.maxLength);
+        if (v.rangeUnderflow || v.rangeOverflow) return text.range.replace('{0}', field.min).replace('{1}', field.max);
+        return field.title || text.format;
+    }
+
+    // Where the message goes: in the field's row (where the server's errors are), under the
+    // password field with its eye button, or under the animal tiles.
+    function boxFor(field) {
+        if (field.type === 'radio') return field.closest('fieldset') || field.parentNode;
+        return field.closest('label.row-main') || field.closest('label') || field.parentNode;
+    }
+
+    function errorFor(field, create) {
+        var box = boxFor(field);
+        var error = box.querySelector('.field-error[data-for="' + field.name + '"]')
+            || box.querySelector(':scope > .field-error');
+        if (!error && create) {
+            error = document.createElement('span');
+            error.className = 'field-error';
+            var anchor = field.type === 'radio' ? box.querySelector('.species-tiles') || field.parentNode
+                : field.closest('.password-field') || field;
+            if (anchor.parentNode === box || box.contains(anchor)) anchor.after(error); else box.append(error);
+        }
+        if (error) {
+            error.dataset.for = field.name;
+            if (!error.id) error.id = 'error-' + field.name;
+        }
+        return error;
+    }
+
+    function show(field) {
+        var error = errorFor(field, true);
+        error.textContent = messageFor(field);
+        error.hidden = false;
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+    }
+
+    function clear(field) {
+        var error = errorFor(field, false);
+        if (error) error.hidden = true;
+        field.removeAttribute('aria-invalid');
+        if (error && field.getAttribute('aria-describedby') === error.id) field.removeAttribute('aria-describedby');
+    }
+
+    // "invalid" fires once for each wrong field when the form is sent. Stop the bubble, write
+    // our message, and move to the first wrong field (the browser no longer does that itself).
+    document.addEventListener('invalid', function (e) {
+        var field = e.target;
+        e.preventDefault();
+        // Every radio button of an unanswered group fires "invalid": show one message, from
+        // the group's required radio (which holds the group's own text).
+        if (field.type === 'radio' && field.form) {
+            field = field.form.querySelector('input[type=radio][name="' + field.name + '"][required]') || field;
+        }
+        show(field);
+        if (!focusedThisRound) {
+            focusedThisRound = true;
+            field.focus();
+            field.scrollIntoView({block: 'center', behavior: 'smooth'});
+            setTimeout(function () { focusedThisRound = false; }, 0);
+        }
+    }, true);
+
+    // The message goes away as soon as the field is right. (validity is read, not
+    // checkValidity(), which would fire "invalid" again.)
+    function recheck(e) {
+        var field = e.target;
+        if (!field.willValidate) return;
+        if (field.type === 'radio') { // the error sits on the group's required radio
+            field = field.form && field.form.querySelector('input[type=radio][name="' + field.name + '"][aria-invalid=true]');
+            if (field && field.validity.valid) clear(field);
+            return;
+        }
+        if (field.getAttribute('aria-invalid') !== 'true') return;
+        if (field.validity.valid) clear(field);
+        else errorFor(field, true).textContent = messageFor(field);
+    }
+    document.addEventListener('input', recheck, true);
+    document.addEventListener('change', recheck, true);
+})();
