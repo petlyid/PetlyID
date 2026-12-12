@@ -15,6 +15,7 @@ public class NewPetForm {
 
     @NotBlank(message = "{error.petName.required}")
     @Size(max = InputLimits.PET_NAME, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.TEXT_PATTERN, message = "{error.lettersOnly}")
     private String petName;
 
     /** Required. An unknown value fails binding and shows a form error. */
@@ -23,6 +24,7 @@ public class NewPetForm {
 
     /** The owner's own name for the animal when they pick Annat. Optional. */
     @Size(max = InputLimits.SPECIES_OTHER, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.TEXT_PATTERN, message = "{error.lettersOnly}")
     private String speciesOther;
 
     @NotBlank(message = "{steps.phoneRequired}")

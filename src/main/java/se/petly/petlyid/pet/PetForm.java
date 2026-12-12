@@ -12,24 +12,28 @@ public class PetForm {
 
     @NotBlank(message = "{error.petName.required}")
     @Size(max = InputLimits.PET_NAME, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.TEXT_PATTERN, message = "{error.lettersOnly}")
     private String petName;
 
     /** Null means "not chosen". An unknown value fails binding and shows a form error. */
     private Species species;
 
     @Size(max = InputLimits.SPECIES_OTHER, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.TEXT_PATTERN, message = "{error.lettersOnly}")
     private String speciesOther;
 
     /** One of the set backgrounds. Null keeps the default; an unknown value fails binding. */
     private PictureBackground background;
 
     @Size(max = InputLimits.BREED, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.TEXT_PATTERN, message = "{error.lettersOnly}")
     private String breed;
 
     @Size(max = InputLimits.DESCRIPTION, message = "{error.tooLong}")
     private String description;
 
     @Size(max = InputLimits.CONTACT_NAME, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.TEXT_PATTERN, message = "{error.lettersOnly}")
     private String contactName;
 
     @Size(max = InputLimits.PHONE, message = "{error.tooLong}")
@@ -38,10 +42,12 @@ public class PetForm {
 
     /** Optional: the owner's home address. */
     @Size(max = InputLimits.ADDRESS, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.ADDRESS_PATTERN, message = "{error.addressChars}")
     private String contactAddress;
 
     /** An optional second person to call. Shown on the pet's page when filled in. */
     @Size(max = InputLimits.CONTACT_NAME, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.TEXT_PATTERN, message = "{error.lettersOnly}")
     private String secondContactName;
 
     @Size(max = InputLimits.PHONE, message = "{error.tooLong}")

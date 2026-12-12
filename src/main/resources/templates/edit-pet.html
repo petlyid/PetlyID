@@ -72,7 +72,7 @@
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-tag}"></svg></span>
                 <label class="row-main"><span class="row-label"><th:block th:text="#{steps.petName}">Djurets namn</th:block><span class="req" aria-hidden="true">*</span></span>
-                    <input th:field="*{petName}" required maxlength="100" autocomplete="off" enterkeyhint="next"
+                    <input th:field="*{petName}" required th:data-required="#{error.petName.required}" maxlength="100" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next"
                            th:attr="aria-invalid=${#fields.hasErrors('petName')} ? 'true' : null">
                     <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span></label>
             </div>
@@ -84,7 +84,7 @@
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-pencil}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{editPet.breed}">Ras eller typ</span>
-                    <input th:field="*{breed}" maxlength="100" autocomplete="off" enterkeyhint="next" th:placeholder="#{steps.breedPlaceholder}">
+                    <input th:field="*{breed}" maxlength="100" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next" th:placeholder="#{steps.breedPlaceholder}">
                     <span class="field-error" th:if="${#fields.hasErrors('breed')}" th:errors="*{breed}"></span></label>
             </div>
             <div class="list-row top">
@@ -103,7 +103,7 @@
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-phone}"></svg></span>
                 <label class="row-main"><span class="row-label"><th:block th:text="#{steps.mobileNumber}">Telefonnummer</th:block><span class="req" aria-hidden="true">*</span></span>
-                    <input th:field="*{contactPhone}" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" enterkeyhint="next"
+                    <input th:field="*{contactPhone}" type="tel" inputmode="tel" required th:data-required="#{steps.phoneRequired}" maxlength="20" autocomplete="tel" enterkeyhint="next"
                            pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}" placeholder="070-555 12 34"
                            th:attr="aria-invalid=${#fields.hasErrors('contactPhone') or #fields.hasErrors('phoneGiven')} ? 'true' : null">
                     <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span>
@@ -112,13 +112,13 @@
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-person}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{steps.yourName}">Ditt namn</span>
-                    <input th:field="*{contactName}" maxlength="100" autocomplete="name" enterkeyhint="next" th:placeholder="#{editPet.optional}">
+                    <input th:field="*{contactName}" maxlength="100" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="name" enterkeyhint="next" th:placeholder="#{editPet.optional}">
                     <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span></label>
             </div>
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-home}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{steps.homeAddress}">Hemadress</span>
-                    <input th:field="*{contactAddress}" maxlength="300" autocomplete="street-address" enterkeyhint="next" th:placeholder="#{editPet.optional}">
+                    <input th:field="*{contactAddress}" maxlength="150" th:pattern="${T(se.petly.petlyid.web.InputLimits).ADDRESS_HTML_PATTERN}" th:title="#{error.addressChars}" autocomplete="street-address" enterkeyhint="next" th:placeholder="#{editPet.optional}">
                     <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span></label>
             </div>
         </div>
@@ -130,7 +130,7 @@
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-person}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{steps.secondName}">Namn</span>
-                    <input th:field="*{secondContactName}" maxlength="100" autocomplete="off" enterkeyhint="next" th:placeholder="#{steps.secondNamePlaceholder}">
+                    <input th:field="*{secondContactName}" maxlength="100" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next" th:placeholder="#{steps.secondNamePlaceholder}">
                     <span class="field-error" th:if="${#fields.hasErrors('secondContactName')}" th:errors="*{secondContactName}"></span></label>
             </div>
             <div class="list-row">

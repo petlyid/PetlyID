@@ -23,7 +23,7 @@
         <div class="list-row">
             <span class="row-icon"><svg th:replace="~{fragments :: icon-tag}"></svg></span>
             <label class="row-main"><span class="row-label"><th:block th:text="#{steps.petName}">Djurets namn</th:block><span class="req" aria-hidden="true">*</span></span>
-                <input th:field="*{petName}" required maxlength="100" autocomplete="off" autofocus enterkeyhint="next"
+                <input th:field="*{petName}" required th:data-required="#{error.petName.required}" maxlength="100" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" autofocus enterkeyhint="next"
                        th:placeholder="#{steps.petNamePlaceholder}"
                        th:attr="aria-invalid=${#fields.hasErrors('petName')} ? 'true' : null">
                 <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span></label>
@@ -38,7 +38,7 @@
         <div class="list-row">
             <span class="row-icon"><svg th:replace="~{fragments :: icon-phone}"></svg></span>
             <label class="row-main"><span class="row-label"><th:block th:text="#{steps.mobileNumber}">Telefonnummer</th:block><span class="req" aria-hidden="true">*</span></span>
-                <input th:field="*{contactPhone}" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" enterkeyhint="go"
+                <input th:field="*{contactPhone}" type="tel" inputmode="tel" required th:data-required="#{steps.phoneRequired}" maxlength="20" autocomplete="tel" enterkeyhint="go"
                        pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}" placeholder="070-555 12 34"
                        th:attr="aria-invalid=${#fields.hasErrors('contactPhone')} ? 'true' : null">
                 <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span></label>

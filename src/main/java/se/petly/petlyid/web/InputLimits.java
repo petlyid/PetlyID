@@ -46,8 +46,22 @@ public final class InputLimits {
      * here; whether a number is required is checked separately.
      */
     public static final String PHONE_PATTERN = "^$|^\\+?(?:[ ()-]*[0-9]){6,15}[ ()-]*$";
-    /** pet.contact_address is varchar(300). */
-    public static final int ADDRESS = 300;
+    /** Every text field on the pet is under 200 characters, except the description (Febo).
+     *  pet.contact_address is varchar(300), which leaves room for addresses saved before. */
+    public static final int ADDRESS = 150;
+    /**
+     * Names and the breed: letters only (å, ä, ö, é and so on included), with spaces, hyphens,
+     * apostrophes, full stops and commas between words, e.g. "Anna-Karin", "O'Brien",
+     * "Blandras, terrier". No digits or other symbols. Empty is allowed here.
+     * The forms use {@link #TEXT_HTML_PATTERN}, the same rule written for the browser.
+     */
+    public static final String TEXT_PATTERN = "^[\\p{L}\\p{M}\\s.,'’-]*$";
+    /** The address: the same as {@link #TEXT_PATTERN} plus digits and / (e.g. "Storgatan 12 B, 123 45 Lund", "Lgh 1102/3"). */
+    public static final String ADDRESS_PATTERN = "^[\\p{L}\\p{M}0-9\\s.,'’/-]*$";
+    /** The same rules for the pattern="..." attribute in the forms. Browsers read it with the
+     *  JavaScript "v" flag, where - and / inside [...] must be escaped. */
+    public static final String TEXT_HTML_PATTERN = "[\\p{L}\\p{M}\\s.,'’\\-]*";
+    public static final String ADDRESS_HTML_PATTERN = "[\\p{L}\\p{M}0-9\\s.,'’\\/\\-]*";
     /** What owners may write in the description (the column, varchar(2000), has room for older, longer ones). */
     public static final int DESCRIPTION = 200;
     /** feedback.message is varchar(2000). */
