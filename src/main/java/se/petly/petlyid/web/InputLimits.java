@@ -32,12 +32,14 @@ public final class InputLimits {
     public static final int CURRENT_PASSWORD_MAX = 100;
     private static final int BCRYPT_MAX_BYTES = 72;
 
-    /** pet.pet_name, pet.breed and pet.contact_name are varchar(100). */
-    public static final int PET_NAME = 100;
-    public static final int BREED = 100;
+    /** Every text field on the pet takes at most 50 characters, except the description (Febo).
+     *  The columns are as wide or wider (pet_name, breed and contact_name are varchar(100),
+     *  species_other varchar(50)), which leaves room for values saved before. */
+    public static final int PET_NAME = 50;
+    public static final int BREED = 50;
     /** The owner's own name for the animal when they pick Annat ("Marsvin"). */
-    public static final int SPECIES_OTHER = 40;
-    public static final int CONTACT_NAME = 100;
+    public static final int SPECIES_OTHER = 50;
+    public static final int CONTACT_NAME = 50;
     /** pet.contact_phone is varchar(50), but a phone number is never longer than this (spaces included). */
     public static final int PHONE = 20;
     /**
@@ -46,9 +48,8 @@ public final class InputLimits {
      * here; whether a number is required is checked separately.
      */
     public static final String PHONE_PATTERN = "^$|^\\+?(?:[ ()-]*[0-9]){6,15}[ ()-]*$";
-    /** Every text field on the pet is under 200 characters, except the description (Febo).
-     *  pet.contact_address is varchar(300), which leaves room for addresses saved before. */
-    public static final int ADDRESS = 150;
+    /** pet.contact_address is varchar(300), which leaves room for addresses saved before. */
+    public static final int ADDRESS = 50;
     /**
      * Names and the breed: letters only (å, ä, ö, é and so on included), with spaces, hyphens,
      * apostrophes, full stops and commas between words, e.g. "Anna-Karin", "O'Brien",

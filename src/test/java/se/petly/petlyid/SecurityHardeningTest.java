@@ -79,13 +79,13 @@ class SecurityHardeningTest {
         String page = mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(field(page, "petName")).contains("maxlength=\"100\"");
-        assertThat(field(page, "breed")).contains("maxlength=\"100\"");
+        assertThat(field(page, "petName")).contains("maxlength=\"50\"");
+        assertThat(field(page, "breed")).contains("maxlength=\"50\"");
         assertThat(field(page, "description")).contains("maxlength=\"200\"");
-        assertThat(field(page, "contactName")).contains("maxlength=\"100\"");
+        assertThat(field(page, "contactName")).contains("maxlength=\"50\"");
         assertThat(field(page, "contactPhone")).contains("maxlength=\"20\"");
-        assertThat(field(page, "contactAddress")).contains("maxlength=\"150\"");
-        assertThat(field(page, "secondContactName")).contains("maxlength=\"100\"");
+        assertThat(field(page, "contactAddress")).contains("maxlength=\"50\"");
+        assertThat(field(page, "secondContactName")).contains("maxlength=\"50\"");
         assertThat(field(page, "secondContactPhone")).contains("maxlength=\"20\"");
     }
 
@@ -103,13 +103,13 @@ class SecurityHardeningTest {
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void tooLongPetFieldsAreRefusedWithAMessage() throws Exception {
         mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("version", "0")
-                        .param("petName", "B".repeat(101))
-                        .param("breed", "x".repeat(101))
+                        .param("petName", "B".repeat(51))
+                        .param("breed", "x".repeat(51))
                         .param("contactPhone", "1".repeat(21))
                         .param("description", "d".repeat(201)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("För långt, högst 100 tecken"),
+                        containsString("För långt, högst 50 tecken"),
                         containsString("För långt, högst 20 tecken"),
                         containsString("För långt, högst 200 tecken"))));
         em.flush();
