@@ -735,8 +735,8 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .steps .link-row.hero-row .row-value.strong { order: 0; font-size: 1.35rem; font-weight: 600; color: var(--ink); }
 .steps .link-row.hero-row .row-label { font-size: .9rem; color: var(--muted); }
 .steps .link-row .chip { font-weight: 500; }
-/* 8px from the heading (or its lead text) to the content in the step flow */
-.card.steps .page-head, .card.simple.steps .page-head { margin-bottom: 8px; }
+/* 40px from the page heading (or its lead text) to the first card or section header */
+.card.steps .page-head, .card.simple.steps .page-head { margin-bottom: 40px; }
 .card.steps .page-head > :last-child { margin-bottom: 0; }
 /* about 8px from a field's label to the text in it */
 .row-main .row-label { margin-bottom: 4px; }
