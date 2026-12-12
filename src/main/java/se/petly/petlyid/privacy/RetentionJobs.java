@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import se.petly.petlyid.feedback.FeedbackRepository;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetPhotoRepository;
 import se.petly.petlyid.pet.PetRepository;
@@ -23,6 +24,8 @@ import java.util.Locale;
  *
  *   - Login attempts: deleted once they are older than the 15-minute rate-limit window.
  *     (Logging in also clears them; this catches attempts nobody follows up.)
+ *   - Contact form messages: the hash of the sender's IP address is cleared after a day
+ *     (it is only needed for the rate limit), and the message is deleted after a year.
  *   - Users an admin removed: the row (email, password hash) is deleted
  *     app.retention.removed-user-days after the removal. Their tags were already cleared
  *     when they were removed. Until then the email can't be used to register again.
@@ -35,19 +38,24 @@ public class RetentionJobs {
 
     static final Duration LOGIN_ATTEMPT_MAX_AGE = Duration.ofMinutes(15);
 
+    static final Duration FEEDBACK_SENDER_MAX_AGE = Duration.ofDays(1);
+    static final Duration FEEDBACK_MAX_AGE = Duration.ofDays(365);
+
     private final LoginAttemptRepository loginAttempts;
+    private final FeedbackRepository feedback;
     private final AppUserRepository users;
     private final PetRepository pets;
     private final PetPhotoRepository photos;
     private final Duration removedUserMaxAge;
 
     public RetentionJobs(LoginAttemptRepository loginAttempts, AppUserRepository users,
-                         PetRepository pets, PetPhotoRepository photos,
+                         PetRepository pets, PetPhotoRepository photos, FeedbackRepository feedback,
                          @Value("${app.retention.removed-user-days:30}") long removedUserDays) {
         this.loginAttempts = loginAttempts;
         this.users = users;
         this.pets = pets;
         this.photos = photos;
+        this.feedback = feedback;
         this.removedUserMaxAge = Duration.ofDays(removedUserDays);
     }
 
@@ -55,6 +63,14 @@ public class RetentionJobs {
     @Scheduled(cron = "0 15 * * * *", zone = "Europe/Stockholm")
     public void deleteOldLoginAttempts() {
         loginAttempts.deleteOlderThan(Instant.now().minus(LOGIN_ATTEMPT_MAX_AGE));
+    }
+
+    /** Every night at 03:15 Swedish time. */
+    @Scheduled(cron = "0 15 3 * * *", zone = "Europe/Stockholm")
+    public void cleanUpFeedback() {
+        Instant now = Instant.now();
+        feedback.clearSenderHashOlderThan(now.minus(FEEDBACK_SENDER_MAX_AGE));
+        feedback.deleteOlderThan(now.minus(FEEDBACK_MAX_AGE));
     }
 
     /** Every night at 03:30 Swedish time. */

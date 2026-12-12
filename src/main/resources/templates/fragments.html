@@ -57,11 +57,18 @@
     </th:block>
 </div>
 
-<!-- Petly ID's contact address (${contactEmail}, from CONTACT_EMAIL), on the home page, the sign-in page and My pets only.
-     The static archive gets it from ArchiveService. Shows nothing when no address is set. -->
-<footer th:fragment="footer" class="site-footer" th:if="${contactEmail}">
+<!-- Footer on the home page, the sign-in page and My pets: a link to the contact form (/contact),
+     so Petly ID's email address isn't shown. The static archive has no forms, so there it shows
+     the contact address (${contactEmail}, from CONTACT_EMAIL; nothing when it is empty) instead. -->
+<footer th:fragment="footer" class="site-footer" th:if="${archive != true or contactEmail != null}">
+    <th:block th:unless="${archive}">
+    <span class="no-dot" th:text="#{footer.question}">Frågor eller feedback?</span>
+    <a th:href="@{/contact}" th:text="#{footer.contactLink}">Kontakta oss</a>
+    </th:block>
+    <th:block th:if="${archive}">
     <span th:text="#{footer.contact}">Kontakt</span>
     <a th:href="'mailto:' + ${contactEmail}" th:text="${contactEmail}">petly.id.uf@outlook.com</a>
+    </th:block>
 </footer>
 
 <!-- Pieces of the step-by-step pet form (claim.html, pet-steps.html) -->

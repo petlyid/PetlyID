@@ -50,6 +50,8 @@ public final class InputLimits {
     public static final int ADDRESS = 300;
     /** What owners may write in the description (the column, varchar(2000), has room for older, longer ones). */
     public static final int DESCRIPTION = 200;
+    /** feedback.message is varchar(2000). */
+    public static final int FEEDBACK_MESSAGE = 2000;
     /** pet.code is varchar(32) (generated codes are 8 characters). */
     public static final int TAG_CODE = 32;
 
