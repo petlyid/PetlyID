@@ -95,7 +95,7 @@ class ConfirmTagActionsTest {
                         containsString("kopplas bort från den här ägaren"),
                         containsString("action=\"/admin/tags/BELLA234/release\""),
                         containsString("name=\"version\" value=\"0\""),
-                        containsString("Bekräfta bortkoppling"),
+                        containsString("Ja, koppla bort"),
                         containsString("Avbryt"))));
         commit();
 

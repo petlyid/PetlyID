@@ -104,7 +104,7 @@ class AdminUsersPageTest {
     void noMatchSaysSo() throws Exception {
         mvc.perform(get("/admin/users").param("q", "nobody"))
                 .andExpect(content().string(allOf(
-                        containsString("Ingen användare matchar"),
+                        containsString("Inga användare hittades"),
                         containsString("Rensa"))));
     }
 

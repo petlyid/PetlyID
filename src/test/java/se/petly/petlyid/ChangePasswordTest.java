@@ -115,7 +115,7 @@ class ChangePasswordTest {
     void mismatchedConfirmationIsRefused() throws Exception {
         mvc.perform(change(OLD, NEW, "something-else-789"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Lösenorden matchar inte")));
+                .andExpect(content().string(containsString("Lösenorden stämmer inte överens")));
 
         assertThat(encoder.matches(OLD, storedHash())).isTrue();
     }

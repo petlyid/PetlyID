@@ -114,7 +114,7 @@ class ConfirmRemoveUserTest {
                 .andExpect(content().string(allOf(
                         containsString("Ta bort anna@test.se?"),
                         containsString("Ägare"),
-                        containsString("kan inte logga in längre"),
+                        containsString("kan inte längre logga in"),
                         containsString("De här 2 brickorna kopplas bort"),
                         containsString("BELLA234"),
                         containsString("Bella"),
@@ -122,7 +122,7 @@ class ConfirmRemoveUserTest {
                         containsString("Rex"),
                         containsString("action=\"/admin/users/" + annaId + "/disable\""),
                         containsString("name=\"version\" value=\"0\""),
-                        containsString("Bekräfta borttagning"),
+                        containsString("Ja, ta bort"),
                         containsString("Avbryt"))));
         commit();
 
@@ -138,8 +138,8 @@ class ConfirmRemoveUserTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("Ta bort bertil@test.se?"),
-                        containsString("Personen har inga brickor."),
-                        not(containsString("kopplas bort från personen")))));
+                        containsString("Användaren har inga brickor."),
+                        not(containsString("kopplas bort från användaren")))));
     }
 
     @Test

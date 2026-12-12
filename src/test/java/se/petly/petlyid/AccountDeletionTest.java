@@ -199,7 +199,7 @@ class AccountDeletionTest {
     void wrongPasswordDeletesNothing() throws Exception {
         mvc.perform(post("/my/delete").with(csrf()).param("password", "not-my-password"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Det är inte ditt lösenord")));
+                .andExpect(content().string(containsString("Fel lösenord")));
         commit();
 
         assertThat(users.findById(annaId)).isPresent();

@@ -121,7 +121,7 @@ class ContactVisibilityTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString(NAME))))
                 .andExpect(content().string(not(containsString(PHONE))))
-                .andExpect(content().string(containsString("inte delat något telefonnummer här")));
+                .andExpect(content().string(containsString("inte lagt till något telefonnummer här")));
     }
 
     @Test

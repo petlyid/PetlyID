@@ -143,7 +143,7 @@ class PetPhotoTest {
     void editPageShrinksBigPhotosInTheBrowserBeforeUploading() throws Exception {
         mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(content().string(containsString("/js/shrink-photo.js")))
-                .andExpect(content().string(containsString("Stora foton görs mindre automatiskt innan de skickas")));
+                .andExpect(content().string(containsString("Stora foton görs mindre automatiskt innan de laddas upp")));
         mvc.perform(get("/js/shrink-photo.js"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("window.petlyShrinkPhoto")));
