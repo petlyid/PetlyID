@@ -558,8 +558,6 @@ legend h2 { margin: 0; }
 .review-list dt { font-size: .8rem; color: var(--muted); }
 .review-list dd { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .1rem 0 .9rem; overflow-wrap: anywhere; }
 .review-list dd:last-child { margin-bottom: 0; }
-.chip.shown { background: var(--green-soft); color: var(--green-ink); }
-.chip.not-shown { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
 .review + .review { margin-top: 0; }
 .card.simple.steps { padding-top: 2rem; }
 .card.simple.steps .page-head { margin-bottom: 2rem; }
@@ -728,8 +726,6 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .steps .list-row:focus-within { background: #fff; }
 .steps .link-row:hover { background: #f7f7fa; }
 .steps .species-tile input:checked + .species-pic { background: var(--pink-soft); }
-.steps .chip.shown { background: transparent; padding-inline: 0; }
-.steps .chip.not-shown { background: transparent; border: 0; padding-inline: 0; }
 /* Granska rows read like iOS Settings: the title in black, the detail in grey below it */
 .steps .link-row .row-label { order: 0; margin: 0; font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--ink); }
 .steps .link-row .row-value { font-size: .9rem; line-height: 1.35; color: var(--muted); }

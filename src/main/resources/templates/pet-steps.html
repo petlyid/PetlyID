@@ -166,11 +166,11 @@
 
         <h2 class="list-title" th:text="#{steps.name4}">Kontakt</h2>
         <div class="list-group">
-            <a th:replace="~{:: reviewRow(${'phone'}, #{steps.mobileNumber}, ${pet.contactPhone}, null, ${pet.showContactPhone})}"></a>
-            <a th:replace="~{:: reviewRow(${'person'}, #{steps.yourName}, ${pet.contactName}, null, ${pet.showContactName})}"></a>
-            <a th:replace="~{:: reviewRow(${'home'}, #{steps.homeAddress}, ${pet.contactAddress}, null, ${pet.showContactAddress})}"></a>
+            <a th:replace="~{:: reviewRow(${'phone'}, #{steps.mobileNumber}, ${pet.contactPhone}, null)}"></a>
+            <a th:replace="~{:: reviewRow(${'person'}, #{steps.yourName}, ${pet.contactName}, null)}"></a>
+            <a th:replace="~{:: reviewRow(${'home'}, #{steps.homeAddress}, ${pet.contactAddress}, null)}"></a>
             <th:block th:if="${pet.secondContactPhone != null}">
-                <a th:replace="~{:: reviewRow(${'person'}, #{steps.secondContact}, ${pet.secondContactName ?: pet.secondContactPhone}, ${pet.secondContactName != null ? pet.secondContactPhone : null}, true)}"></a>
+                <a th:replace="~{:: reviewRow(${'person'}, #{steps.secondContact}, ${pet.secondContactName ?: pet.secondContactPhone}, ${pet.secondContactName != null ? pet.secondContactPhone : null})}"></a>
             </th:block>
         </div>
         <p class="notice error" th:unless="${pet.hasPublicContact()}" th:text="#{steps.noPublicContact}">
@@ -191,15 +191,13 @@
 <script th:replace="~{fragments :: enterNext}"></script>
 
 <th:block th:remove="all">
-<!--/* One contact detail on the review step: icon, label, value, "Visas"/"Dold", and › to step 4 */-->
-<a class="list-row link-row" th:fragment="reviewRow(icon, label, value, value2, shown)" th:if="${value != null}"
+<!--/* One contact detail on the review step: icon, label, value, and › to step 4 */-->
+<a class="list-row link-row" th:fragment="reviewRow(icon, label, value, value2)" th:if="${value != null}"
    th:href="@{/pets/{c}/steps/4(c=${pet.code})}">
     <span class="row-icon"><svg th:replace="~{fragments :: icon-__${icon}__}"></svg></span>
     <span class="row-main"><span class="row-label" th:text="${label}">Telefon</span>
         <span class="row-value" th:text="${value}">070-123 45 67</span>
         <span class="row-value" th:if="${value2 != null}" th:text="${value2}">070-765 43 21</span></span>
-    <span class="chip" th:classappend="${shown} ? 'shown' : 'not-shown'"
-          th:text="${shown} ? #{steps.shown} : #{steps.hidden}">Visas</span>
     <svg th:replace="~{fragments :: icon-chevron}"></svg>
 </a>
 </th:block>
