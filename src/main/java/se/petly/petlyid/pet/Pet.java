@@ -70,13 +70,11 @@ public class Pet implements Persistable<String> {
     private String secondContactName;
     private String secondContactPhone;
 
-    /** Whether each contact detail is shown on the public tag page and in the static archive. */
-    @Column(nullable = false)
-    private boolean showContactName = true;
-    @Column(nullable = false)
-    private boolean showContactPhone = true;
-    @Column(nullable = false)
-    private boolean showContactAddress = false; // the home address is private unless the owner ticks it
+    /**
+     * When the owner reported the pet as lost; null when it isn't lost. While it is set, the
+     * public tag page shows a clear "reported lost" banner to whoever scans the tag.
+     */
+    private Instant lostSince;
 
     @Column(nullable = false)
     private Instant createdAt;
@@ -152,15 +150,42 @@ public class Pet implements Persistable<String> {
         contactAddress = null;
         secondContactName = null;
         secondContactPhone = null;
-        showContactName = true;
-        showContactPhone = true;
-        showContactAddress = false;
+        lostSince = null;
         touch();
     }
 
     /** Marks the pet as changed now (e.g. a new photo), which also raises its version. */
     public void touch() {
         updatedAt = Instant.now();
+    }
+
+    // ---------- lost ----------
+
+    public boolean isLost() {
+        return lostSince != null;
+    }
+
+    /** Reports the pet as lost. Already lost: keeps the original date. */
+    public void markLost() {
+        if (lostSince == null) {
+            lostSince = Instant.now();
+            touch();
+        }
+    }
+
+    /** The pet is home again: the tag page goes back to normal. */
+    public void markFound() {
+        if (lostSince != null) {
+            lostSince = null;
+            touch();
+        }
+    }
+
+    public Instant getLostSince() { return lostSince; }
+
+    /** The day it was reported lost, in Swedish time, for showing on pages. Null when not lost. */
+    public LocalDate getLostDate() {
+        return lostSince == null ? null : lostSince.atZone(ZoneId.of("Europe/Stockholm")).toLocalDate();
     }
 
     /** Which character picture the pages show: the species' own, or a paw print. */
@@ -173,14 +198,6 @@ public class Pet implements Persistable<String> {
         return updatedAt == null ? null : updatedAt.atZone(ZoneId.of("Europe/Stockholm")).toLocalDate();
     }
 
-    // ---------- what the public tag page may show ----------
-    // Public pages (tag.html, and through it the static archive) must use these, never the
-    // plain contact getters, so a detail the owner hid is never rendered.
-
-    public String getPublicContactName() { return showContactName ? contactName : null; }
-    public String getPublicContactPhone() { return showContactPhone ? contactPhone : null; }
-    public String getPublicContactAddress() { return showContactAddress ? contactAddress : null; }
-
     /** The second contact person shown on the pet's page ("Erik, 070-…"), or null if none. */
     public String getSecondContactSummary() {
         if (secondContactPhone == null) return null;
@@ -189,7 +206,7 @@ public class Pet implements Persistable<String> {
 
     /** True if a finder can see at least one way to reach the owner. */
     public boolean hasPublicContact() {
-        return getPublicContactPhone() != null || secondContactPhone != null;
+        return contactPhone != null || secondContactPhone != null;
     }
 
     public String getCode() { return code; }
@@ -218,18 +235,12 @@ public class Pet implements Persistable<String> {
     public void setContactName(String contactName) { this.contactName = contactName; }
     public String getContactPhone() { return contactPhone; }
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
-    public boolean isShowContactName() { return showContactName; }
-    public void setShowContactName(boolean showContactName) { this.showContactName = showContactName; }
-    public boolean isShowContactPhone() { return showContactPhone; }
-    public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
     public String getSecondContactName() { return secondContactName; }
     public void setSecondContactName(String secondContactName) { this.secondContactName = secondContactName; }
     public String getSecondContactPhone() { return secondContactPhone; }
     public void setSecondContactPhone(String secondContactPhone) { this.secondContactPhone = secondContactPhone; }
     public String getContactAddress() { return contactAddress; }
     public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
-    public boolean isShowContactAddress() { return showContactAddress; }
-    public void setShowContactAddress(boolean showContactAddress) { this.showContactAddress = showContactAddress; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

@@ -62,18 +62,10 @@ class ContactAddressTest {
     }
 
     @Test
-    void addressIsSavedButHiddenUnlessTicked() throws Exception {
+    void savedAddressIsShownOnTheTagPage() throws Exception {
         mvc.perform(save().param("contactPhone", "070-123 45 67").param("contactAddress", "Storgatan 1\n123 45 Staden"))
                 .andExpect(redirectedUrl("/pets/BELLA234/edit"));
         assertThat(pets.findById("BELLA234").orElseThrow().getContactAddress()).isEqualTo("Storgatan 1\n123 45 Staden");
-        mvc.perform(get("/t/BELLA234")).andExpect(content().string(not(containsString("Storgatan 1"))));
-    }
-
-    @Test
-    void tickedAddressIsShownOnTheTagPage() throws Exception {
-        mvc.perform(save().param("contactPhone", "070-123 45 67")
-                        .param("contactAddress", "Storgatan 1").param("showContactAddress", "true"))
-                .andExpect(redirectedUrl("/pets/BELLA234/edit"));
         mvc.perform(get("/t/BELLA234")).andExpect(content().string(containsString("Storgatan 1")));
     }
 
@@ -88,9 +80,7 @@ class ContactAddressTest {
     void erasingOwnerDataClearsTheAddress() {
         Pet pet = pets.findById("BELLA234").orElseThrow();
         pet.setContactAddress("Storgatan 1");
-        pet.setShowContactAddress(true);
         pet.eraseOwnerData();
         assertThat(pet.getContactAddress()).isNull();
-        assertThat(pet.isShowContactAddress()).isFalse();
     }
 }

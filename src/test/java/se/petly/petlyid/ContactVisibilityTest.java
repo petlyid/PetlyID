@@ -19,7 +19,6 @@ import se.petly.petlyid.user.Role;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -33,8 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Owners choose which contact details are public. A hidden detail must never reach the
- * live tag page or the static archive (which is fully public on GitHub Pages).
+ * There are no "Visa på djurets sida" switches (Febo): every contact detail the owner fills in
+ * is shown on the live tag page and in the static archive (fully public on GitHub Pages).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -44,6 +43,7 @@ class ContactVisibilityTest {
 
     private static final String NAME = "Anna Andersson";
     private static final String PHONE = "0701234567";
+    private static final String ADDRESS = "Storgatan 1";
 
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
@@ -61,6 +61,7 @@ class ContactVisibilityTest {
         bella.setPetName("Bella");
         bella.setContactName(NAME);
         bella.setContactPhone(PHONE);
+        bella.setContactAddress(ADDRESS);
         bella.setOwner(anna);
         pets.save(bella);
         commit();
@@ -71,31 +72,26 @@ class ContactVisibilityTest {
         em.clear();
     }
 
-    private void hide(boolean name, boolean phone) {
-        Pet bella = pets.findById("BELLA234").orElseThrow();
-        bella.setShowContactName(!name);
-        bella.setShowContactPhone(!phone);
-        commit();
-    }
-
-    // ---------- defaults ----------
-
     @Test
-    void nameAndPhoneAreShownByDefault() throws Exception {
+    void everythingFilledInIsOnTheLivePage() throws Exception {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(containsString(NAME)))
-                .andExpect(content().string(containsString("tel:" + PHONE)));
+                .andExpect(content().string(containsString("tel:" + PHONE)))
+                .andExpect(content().string(containsString(ADDRESS)));
     }
 
     @Test
-    void existingRowsShowNameAndPhone() {
-        // a row written without the new columns, like every tag created before V7
-        jdbc.update("insert into pet (code, version, status, contact_phone, created_at, updated_at) "
-                + "values ('OLDROW23', 0, 'ACTIVE', '0708888888', current_timestamp, current_timestamp)");
-        Map<String, Object> row = jdbc.queryForMap(
-                "select show_contact_name, show_contact_phone from pet where code = 'OLDROW23'");
-        assertThat(row.get("show_contact_name")).isEqualTo(true);
-        assertThat(row.get("show_contact_phone")).isEqualTo(true);
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void everythingFilledInIsInTheArchive() throws Exception {
+        String page = archivePage("t/BELLA234/index.html");
+        assertThat(page).contains(NAME, PHONE, ADDRESS);
+    }
+
+    @Test
+    void theShowColumnsAreGone() {
+        assertThat(jdbc.queryForObject("select count(*) from information_schema.columns "
+                + "where table_name = 'pet' and column_name like 'show_contact_%'", Integer.class))
+                .isZero();
     }
 
     // ---------- no email on pets (V19) ----------
@@ -104,7 +100,7 @@ class ContactVisibilityTest {
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
     void petsHaveNoEmailAnyMore() throws Exception {
         assertThat(jdbc.queryForObject("select count(*) from information_schema.columns "
-                + "where table_name = 'pet' and column_name in ('contact_email', 'show_contact_email')", Integer.class))
+                + "where table_name = 'pet' and column_name = 'contact_email'", Integer.class))
                 .isZero();
         mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(content().string(not(containsString("contactEmail"))))
@@ -112,93 +108,33 @@ class ContactVisibilityTest {
         mvc.perform(get("/t/BELLA234")).andExpect(content().string(not(containsString("mailto:"))));
     }
 
-    // ---------- live tag page ----------
-
-    @Test
-    void hiddenDetailsAreNotOnTheLivePage() throws Exception {
-        hide(true, true);
-        mvc.perform(get("/t/BELLA234"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(not(containsString(NAME))))
-                .andExpect(content().string(not(containsString(PHONE))))
-                .andExpect(content().string(containsString("inte lagt till något telefonnummer här")));
-    }
-
-    @Test
-    void eachDetailIsHiddenOnItsOwn() throws Exception {
-        hide(false, true);
-        mvc.perform(get("/t/BELLA234"))
-                .andExpect(content().string(containsString(NAME)))
-                .andExpect(content().string(not(containsString(PHONE))));
-    }
-
-    @Test
-    @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
-    void ownerStillSeesHiddenDetailsOnTheEditPage() throws Exception {
-        hide(true, true);
-        mvc.perform(get("/pets/BELLA234/edit"))
-                .andExpect(content().string(containsString(NAME)))
-                .andExpect(content().string(containsString(PHONE)))
-                // a phone hidden before it became required is shown again at the next save
-                .andExpect(content().string(containsString("Telefonnumret visas alltid på djurets sida")));
-    }
-
-    // ---------- static archive ----------
-
-    @Test
-    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
-    void hiddenDetailsAreNotInTheArchive() throws Exception {
-        hide(true, true);
-        String page = archivePage("t/BELLA234/index.html");
-        assertThat(page).contains("Bella").doesNotContain(NAME, PHONE);
-    }
-
-    @Test
-    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
-    void shownDetailsAreInTheArchive() throws Exception {
-        hide(false, false);
-        String page = archivePage("t/BELLA234/index.html");
-        assertThat(page).contains(NAME, PHONE);
-    }
-
     // ---------- the edit form ----------
 
     @Test
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
-    void editPageTicksNameByDefaultAndHasNoPhoneSwitch() throws Exception {
-        String page = mvc.perform(get("/pets/BELLA234/edit"))
-                .andExpect(content().string(containsString("Telefonnumret visas alltid på djurets sida")))
-                .andReturn().getResponse().getContentAsString();
-        assertThat(checkbox(page, "showContactName")).contains("checked");
-        assertThat(page).doesNotContain("name=\"showContactPhone\"");
+    void editPageHasNoShowSwitches() throws Exception {
+        mvc.perform(get("/pets/BELLA234/edit"))
+                .andExpect(content().string(not(containsString("showContact"))))
+                .andExpect(content().string(not(containsString("Visa på djurets sida"))))
+                .andExpect(content().string(not(containsString("type=\"checkbox\""))));
     }
 
     @Test
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
-    void untickingABoxHidesThatDetailButThePhoneIsAlwaysShown() throws Exception {
-        // a browser sends nothing for an unticked box, only Spring's "_field" marker
+    void savedDetailsAreShownOnTheTagPage() throws Exception {
         mvc.perform(post("/pets/BELLA234/edit").with(csrf())
                         .param("version", "0").param("petName", "Bella")
-                        .param("contactName", NAME).param("contactPhone", PHONE)
-                        .param("showContactName", "true").param("_showContactName", "on")
-                        .param("_showContactPhone", "on"))
+                        .param("contactName", "Erik").param("contactPhone", "0709999999")
+                        .param("contactAddress", "Lillgatan 2"))
                 .andExpect(status().is3xxRedirection());
         commit();
-
-        Pet bella = pets.findById("BELLA234").orElseThrow();
-        assertThat(bella.isShowContactName()).isTrue();
-        assertThat(bella.isShowContactPhone()).isTrue(); // a hidden phone can't be asked for
-        mvc.perform(get("/t/BELLA234")).andExpect(content().string(containsString(PHONE)));
+        mvc.perform(get("/t/BELLA234"))
+                .andExpect(content().string(containsString("Erik")))
+                .andExpect(content().string(containsString("0709999999")))
+                .andExpect(content().string(containsString("Lillgatan 2")));
     }
 
     // ---------- helpers ----------
-
-    /** The <input> tag of one checkbox on the page. */
-    private static String checkbox(String page, String field) {
-        int at = page.indexOf("name=\"" + field + "\"");
-        assertThat(at).as(field).isPositive();
-        return page.substring(page.lastIndexOf("<input", at), page.indexOf(">", at));
-    }
 
     private String archivePage(String path) throws Exception {
         byte[] bytes = mvc.perform(get("/admin/archive.zip"))

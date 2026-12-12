@@ -23,7 +23,7 @@
 
     <!-- The photo, on step 2: one big picture to tap (its own forms: pet-photo.html) -->
     <div class="photo-card" id="photo" th:if="${step == 2}">
-        <th:block th:insert="~{pet-photo :: hero}"></th:block>
+        <th:block th:insert="~{pet-photo :: hero('steps')}"></th:block>
     </div>
 
     <form id="step-form" th:if="${step < lastStep}" th:action="@{/pets/{c}/steps/{s}(c=${pet.code},s=${step})}"
@@ -58,16 +58,19 @@
         <p class="list-footer" th:text="#{claim.phoneHint}">Så att den som hittar djuret kan kontakta dig</p>
         </th:block>
 
-        <!-- ===== 2: the background behind the photo, as colour dots ===== -->
+        <!-- ===== 2: the background colour, as dots: a ring around the photo, or the colour behind
+             the cartoon when there is no photo. Tapping a dot paints the picture above at once
+             (the script in pet-photo.html). ===== -->
         <fieldset class="dot-picker" th:if="${step == 2}">
-            <legend class="list-title" th:text="#{editPet.background}">Bakgrund till bilden</legend>
+            <legend class="list-title" th:text="#{editPet.background}">Bakgrundsfärg</legend>
             <div class="dots">
                 <label class="dot" th:each="b : ${backgroundOptions}" th:title="#{${b.messageKey}}">
-                    <input type="radio" th:field="*{background}" th:value="${b}">
+                    <input type="radio" th:field="*{background}" th:value="${b}" th:attr="data-bg=${b.cssClass}">
                     <span class="dot-color" th:classappend="${b.cssClass}" aria-hidden="true"></span>
                     <span class="visually-hidden" th:text="#{${b.messageKey}}">Ljusrosa</span>
                 </label>
             </div>
+            <p class="dot-hint" th:text="${photoVersion != null} ? #{editPet.backgroundHintPhoto} : #{editPet.backgroundHint}">Syns bakom figuren.</p>
             <span class="field-error" th:if="${#fields.hasErrors('background')}" th:text="#{editPet.backgroundError}">Välj en av bakgrunderna</span>
         </fieldset>
 
@@ -166,11 +169,11 @@
 
         <h2 class="list-title" th:text="#{steps.name4}">Kontakt</h2>
         <div class="list-group">
-            <a th:replace="~{:: reviewRow(${'phone'}, #{steps.mobileNumber}, ${pet.contactPhone}, null, ${pet.showContactPhone})}"></a>
-            <a th:replace="~{:: reviewRow(${'person'}, #{steps.yourName}, ${pet.contactName}, null, ${pet.showContactName})}"></a>
-            <a th:replace="~{:: reviewRow(${'home'}, #{steps.homeAddress}, ${pet.contactAddress}, null, ${pet.showContactAddress})}"></a>
+            <a th:replace="~{:: reviewRow(${'phone'}, #{steps.mobileNumber}, ${pet.contactPhone}, null)}"></a>
+            <a th:replace="~{:: reviewRow(${'person'}, #{steps.yourName}, ${pet.contactName}, null)}"></a>
+            <a th:replace="~{:: reviewRow(${'home'}, #{steps.homeAddress}, ${pet.contactAddress}, null)}"></a>
             <th:block th:if="${pet.secondContactPhone != null}">
-                <a th:replace="~{:: reviewRow(${'person'}, #{steps.secondContact}, ${pet.secondContactName ?: pet.secondContactPhone}, ${pet.secondContactName != null ? pet.secondContactPhone : null}, true)}"></a>
+                <a th:replace="~{:: reviewRow(${'person'}, #{steps.secondContact}, ${pet.secondContactName ?: pet.secondContactPhone}, ${pet.secondContactName != null ? pet.secondContactPhone : null})}"></a>
             </th:block>
         </div>
         <p class="notice error" th:unless="${pet.hasPublicContact()}" th:text="#{steps.noPublicContact}">
@@ -191,15 +194,13 @@
 <script th:replace="~{fragments :: enterNext}"></script>
 
 <th:block th:remove="all">
-<!--/* One contact detail on the review step: icon, label, value, "Visas"/"Dold", and › to step 4 */-->
-<a class="list-row link-row" th:fragment="reviewRow(icon, label, value, value2, shown)" th:if="${value != null}"
+<!--/* One contact detail on the review step: icon, label, value, and › to step 4 */-->
+<a class="list-row link-row" th:fragment="reviewRow(icon, label, value, value2)" th:if="${value != null}"
    th:href="@{/pets/{c}/steps/4(c=${pet.code})}">
     <span class="row-icon"><svg th:replace="~{fragments :: icon-__${icon}__}"></svg></span>
     <span class="row-main"><span class="row-label" th:text="${label}">Telefon</span>
         <span class="row-value" th:text="${value}">070-123 45 67</span>
         <span class="row-value" th:if="${value2 != null}" th:text="${value2}">070-765 43 21</span></span>
-    <span class="chip" th:classappend="${shown} ? 'shown' : 'not-shown'"
-          th:text="${shown} ? #{steps.shown} : #{steps.hidden}">Visas</span>
     <svg th:replace="~{fragments :: icon-chevron}"></svg>
 </a>
 </th:block>

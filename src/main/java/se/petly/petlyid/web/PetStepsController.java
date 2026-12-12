@@ -109,11 +109,6 @@ public class PetStepsController {
         if (step == 1 && isBlank(form.getContactPhone()) && !result.hasFieldErrors("contactPhone")) {
             result.rejectValue("contactPhone", "steps.phoneRequired");
         }
-        if (step == 4) { // no switches in the flow: what the owner fills in here is shown (Febo)
-            form.setShowContactPhone(true);
-            form.setShowContactName(true);
-            form.setShowContactAddress(true);
-        }
         model.addAllAttributes(result.getModel());
 
         boolean stepHasErrors = result.getFieldErrors().stream()
