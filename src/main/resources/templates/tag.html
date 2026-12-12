@@ -49,8 +49,9 @@
             <a class="button block big" th:if="${pet.publicContactPhone}" th:href="'tel:' + ${pet.publicContactPhone}"
                th:attr="aria-label=${pet.publicContactName != null} ? #{tag.callSecond(${pet.publicContactName}, ${pet.publicContactPhone})} : #{tag.call(${pet.publicContactPhone})}">
                 <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.publicContactName != null} ? #{tag.callLabel(${pet.publicContactName}, ${pet.publicContactPhone})} : ${pet.publicContactPhone}">Anna: 070-123 45 67</span></a>
-            <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}">
-                <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="#{tag.email(${pet.publicContactEmail})}">Mejla anna@example.se</span></a>
+            <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}"
+               th:aria-label="#{tag.email(${pet.publicContactEmail})}">
+                <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="${pet.publicContactEmail}">anna@example.se</span></a>
             <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="'tel:' + ${pet.secondContactPhone}"
                th:attr="aria-label=${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">
                 <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.secondContactName != null} ? #{tag.callLabel(${pet.secondContactName}, ${pet.secondContactPhone})} : ${pet.secondContactPhone}">Erik: 070-765 43 21</span></a>

@@ -86,7 +86,7 @@
 
 <!-- Type of animal as picture tiles (radio buttons). Use inside a form with th:object that has "species". -->
 <fieldset class="species-picker" th:fragment="speciesTiles">
-    <legend class="list-title" th:text="#{editPet.species}">Typ av djur</legend>
+    <legend class="list-title"><th:block th:text="#{editPet.species}">Typ av djur</th:block><span class="req" aria-hidden="true">*</span></legend>
     <div class="species-tiles">
         <label class="species-tile" th:each="s, it : ${speciesOptions}">
             <input type="radio" th:field="*{species}" th:value="${s}" th:required="${it.first}">

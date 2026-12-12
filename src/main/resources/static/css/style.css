@@ -765,3 +765,5 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .switch-track.mini.on::after { transform: translateX(10px); }
 /* the legend pill sits centred under the card */
 .card.steps .switch-legend { display: flex; width: fit-content; margin-left: auto; margin-right: auto; }
+/* required fields in the step flow */
+.req { margin-left: 2px; color: var(--pink-ink); font-weight: 600; }
