@@ -703,7 +703,11 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .link-row { color: var(--ink); text-decoration: none; }
 .link-row:hover { background: var(--card); color: var(--ink); }
 .link-row .chevron { flex: none; width: 18px; height: 18px; color: #a1a1aa; }
-.row-pic { flex: none; width: 56px; border-radius: 12px; }
+.row-pic { flex: none; width: 64px; border-radius: 50%; }
+/* the cartoon stands on its own on Granska: no coloured box behind it */
+.row-pic:has(.character) { background: none; border-radius: 0; overflow: visible; }
+.row-pic .character { width: 100%; }
+.list-row.hero-row { padding-block: .4rem; }
 .row-value.strong { font-weight: 600; font-size: 1.05rem; }
 .row-value.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .list-group + .list-title, .list-group + .species-picker, .notice + .list-title { margin-top: 1.75rem; }
