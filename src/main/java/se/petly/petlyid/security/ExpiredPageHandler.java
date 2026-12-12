@@ -7,6 +7,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.csrf.CsrfException;
+import se.petly.petlyid.web.OwnerController;
 
 import java.io.IOException;
 import java.util.regex.Matcher;
@@ -21,7 +22,7 @@ import java.util.regex.Pattern;
  */
 public class ExpiredPageHandler implements AccessDeniedHandler {
 
-    /** Added to the edit page's address; the page then shows editPet.photoExpired. */
+    /** Added to the address of the page the photo came from (edit page or step 1); the page then shows editPet.photoExpired. */
     public static final String PHOTO_EXPIRED_PARAM = "photoExpired";
 
     private static final Pattern PHOTO_URL = Pattern.compile("^/pets/([A-Za-z0-9]{1,32})/photo$");
@@ -35,7 +36,9 @@ public class ExpiredPageHandler implements AccessDeniedHandler {
             String path = request.getRequestURI().substring(request.getContextPath().length());
             Matcher m = PHOTO_URL.matcher(path);
             if (m.matches()) {
-                response.sendRedirect(request.getContextPath() + "/pets/" + m.group(1) + "/edit?" + PHOTO_EXPIRED_PARAM + "#photo");
+                response.sendRedirect(request.getContextPath()
+                        + OwnerController.photoPage(m.group(1), request.getParameter("from"))
+                        + "?" + PHOTO_EXPIRED_PARAM + "#photo");
                 return;
             }
         }

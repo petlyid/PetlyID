@@ -15,11 +15,11 @@ import se.petly.petlyid.language.LanguageLoginHandler;
 
 /**
  * Who can open which pages:
- *   Visitor (not logged in): home page, scanned tag pages, login, register, privacy
+ *   Visitor (not logged in): home page, scanned tag pages, login, register, privacy, contact form
  *   Owner:  + "My pets", activating tags, editing their own pets and photos (checked in PetService),
  *           changing their own password (/my/password), deleting their own account (/my/delete,
  *           owners only, checked in AccountController)
- *   Admin:  + everything under /admin, and editing every pet
+ *   Admin:  + everything under /admin (including the feedback inbox), and editing every pet
  */
 @Configuration
 @EnableWebSecurity
@@ -33,10 +33,10 @@ public class SecurityConfig {
             // Max 5 login attempts per email per 15 minutes (LoginAttemptService)
             .addFilterBefore(new LoginRateLimitFilter(loginAttempts), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/t/**", "/login", "/register", "/privacy",
+                .requestMatchers("/", "/t/**", "/login", "/register", "/privacy", "/contact",
                                  "/css/**", "/images/**", "/js/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/my/**", "/pets/*/edit", "/pets/*/photo", "/pets/*/photo/remove",
+                .requestMatchers("/my/**", "/pets/*/edit", "/pets/*/steps/*", "/pets/*/photo", "/pets/*/photo/remove",
                                  "/pets/*/lost", "/pets/*/found").hasAnyRole("OWNER", "ADMIN")
                 // Anything not listed above is blocked, so a new URL is closed until it gets a rule
                 .anyRequest().denyAll())

@@ -60,8 +60,6 @@ class StaticArchiveTest {
         bella.setSpecies(Species.DOG);
         bella.setContactName("Anna");
         bella.setContactPhone("0701234567");
-        bella.setContactEmail("bella-contact@test.se");
-        bella.setShowContactEmail(true); // hidden by default; this test needs it shown
         bella.setOwner(anna);
         pets.save(bella);
 
@@ -109,7 +107,7 @@ class StaticArchiveTest {
 
         assertThat(zip).containsKeys(
                 "t/BELLA234/index.html", "t/FREE2345/index.html", "t/OLD23456/index.html",
-                "index.html", "404.html", ".nojekyll", "css/style.css");
+                "index.html", "404.html", ".nojekyll", "privacy/index.html", "css/style.css");
         assertThat(zip.get("css/style.css")).contains(".card");
         // the archive has no scripts: the tag scanner (js/) stays in the live app
         assertThat(zip.keySet()).noneMatch(path -> path.startsWith("js/"));
@@ -120,11 +118,13 @@ class StaticArchiveTest {
 
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
-    void archivePagesShowTheContactAddress() throws Exception {
+    void theContactAddressIsOnTheHomeAndWelcomePagesOnly() throws Exception {
         Map<String, String> files = exportZip();
-        for (String path : List.of("index.html", "404.html", "t/BELLA234/index.html", "t/FREE2345/index.html")) {
+        // 404 is the archive home with a note; FREE2345 is the welcome page for a new tag
+        for (String path : List.of("index.html", "404.html", "t/FREE2345/index.html")) {
             assertThat(files.get(path)).as(path).contains("href=\"mailto:petly.id.uf@outlook.com\"");
         }
+        assertThat(files.get("t/BELLA234/index.html")).doesNotContain("class=\"site-footer\"");
     }
 
     @Test
@@ -132,7 +132,8 @@ class StaticArchiveTest {
     void activatedTagShowsPublicInfoOnly() throws Exception {
         String page = exportZip().get("t/BELLA234/index.html");
 
-        assertThat(page).contains("Bella", "Anna", "0701234567", "bella-contact@test.se", "BELLA234");
+        assertThat(page).contains("Bella", "Anna", "0701234567");
+        assertThat(page).doesNotContain("BELLA234"); // the tag code is never shown
         assertThat(page).doesNotContain("anna-account@test.se"); // the owner's account email is never public
     }
 
@@ -141,7 +142,7 @@ class StaticArchiveTest {
     void unactivatedTagSaysNotInUse() throws Exception {
         String page = exportZip().get("t/FREE2345/index.html");
 
-        assertThat(page).contains("Den här brickan används inte", "FREE2345");
+        assertThat(page).contains("Den här brickan används inte").doesNotContain("FREE2345");
         assertThat(page).doesNotContain("Aktivera", "/my/claim");
     }
 
@@ -160,7 +161,7 @@ class StaticArchiveTest {
         Map<String, String> zip = exportZip();
 
         for (String path : new String[]{"t/BELLA234/index.html", "t/FREE2345/index.html",
-                "t/OLD23456/index.html", "index.html", "404.html"}) {
+                "t/OLD23456/index.html", "index.html", "404.html", "privacy/index.html"}) {
             String page = zip.get(path);
             assertThat(page).as(path).doesNotContain("<script", "<form", "Logga in", "Logga ut", "lang=en",
                     "/login", "/edit", "/admin", "/my/");
@@ -169,6 +170,19 @@ class StaticArchiveTest {
         assertThat(zip.get("t/BELLA234/index.html")).contains("href=\"../../css/style.css\"");
         assertThat(zip.get("t/BELLA234/index.html")).contains("src=\"../../images/pets/dog.svg\"");
         assertThat(zip.get("index.html")).contains("href=\"css/style.css\"");
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void privacyPageIsInTheArchiveAndLinkedFromTheStartPage() throws Exception {
+        Map<String, String> zip = exportZip();
+
+        // same text as the live /privacy page, with links back to the archive root
+        assertThat(zip.get("privacy/index.html"))
+                .contains("Så hanterar vi dina personuppgifter", "href=\"../css/style.css\"");
+        assertThat(zip.get("index.html")).contains("href=\"privacy/index.html\"");
+        // 404.html is served at any depth, so it links from the site root
+        assertThat(zip.get("404.html")).contains("href=\"/privacy/index.html\"");
     }
 
     // ---------- the live site is unchanged ----------
@@ -185,7 +199,8 @@ class StaticArchiveTest {
     @Test
     void liveUnactivatedTagStillOffersActivation() throws Exception {
         mvc.perform(get("/t/FREE2345"))
-                .andExpect(content().string(containsString("Aktivera brickan")));
+                .andExpect(content().string(containsString("Aktivera brickan")))
+                .andExpect(content().string(containsString("/t/FREE2345/setup")));
     }
 
     // ---------- helpers ----------

@@ -3,12 +3,13 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!-- What a VISITOR sees after scanning an activated tag. Design freely.
      Available: ${pet.petName}, species (Species enum: label, character), breed, description,
-                publicContactName, publicContactPhone, publicContactEmail, hasPublicContact(),
+                contactName, contactPhone, contactAddress, hasPublicContact(),
                 updatedDate, code, character
                 lost (isLost()), lostDate: the owner reported the pet lost, and since when
                 ${photoVersion}: set when the pet has a photo (null = show the species cartoon)
-     Contact details: ONLY use the public... versions. They are null when the owner chose to
-     hide the detail. This page is also the static archive page, which anyone can read. -->
+                secondContactName, secondContactPhone: the optional second person, always public
+     Every contact detail the owner filled in is shown (there are no show/hide switches).
+     This page is also the static archive page, which anyone can read. -->
 <head th:replace="~{fragments :: head(${pet.petName})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
@@ -37,10 +38,10 @@
 
     <div>
         <div class="page-head">
-            <p class="eyebrow" th:text="${pet.lost} ? #{tag.eyebrowLost} : #{tag.eyebrow}">Hej! Du hittade mig</p>
+            <p class="eyebrow" th:text="${pet.lost} ? #{tag.eyebrowLost} : #{tag.eyebrow}">Hej! Jag heter</p>
             <h1 th:text="${pet.petName}">Bella</h1>
             <p class="lead" th:if="${pet.species != null or pet.breed != null}">
-                <span th:if="${pet.species}" th:text="#{${pet.species.messageKey}}">Hund</span><span
+                <span th:if="${pet.species}" th:text="${pet.customSpecies} ?: #{${pet.species.messageKey}}">Hund</span><span
                     th:if="${pet.species != null and pet.breed != null}"> · </span><span
                     th:text="${pet.breed}">Labrador</span>
             </p>
@@ -48,11 +49,18 @@
 
         <section class="contact">
             <h2 class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>
-                <span th:text="${pet.publicContactName != null} ? #{tag.contactOwnerNamed(${pet.publicContactName})} : #{tag.contactOwner}">Kontakta min ägare, Anna</span></h2>
-            <a class="button block big" th:if="${pet.publicContactPhone}" th:href="'tel:' + ${pet.publicContactPhone}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="#{tag.call(${pet.publicContactPhone})}">Ring 070-123 45 67</span></a>
-            <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}">
-                <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="#{tag.email(${pet.publicContactEmail})}">Mejla anna@example.se</span></a>
+                <!--/* The owner's name goes on the call button; only without a phone shown is it up here */-->
+                <span th:text="${pet.contactName != null and pet.contactPhone == null} ? #{tag.contactOwnerNamed(${pet.contactName})} : #{tag.contactOwner}">Kontakta min ägare</span></h2>
+            <!--/* Call buttons show just "Anna: 070-…" (or the number alone); screen readers hear "Ring Anna, 070-…" */-->
+            <a class="button block big" th:if="${pet.contactPhone}" th:href="'tel:' + ${pet.contactPhone}"
+               th:attr="aria-label=${pet.contactName != null} ? #{tag.callSecond(${pet.contactName}, ${pet.contactPhone})} : #{tag.call(${pet.contactPhone})}">
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.contactName != null} ? #{tag.callLabel(${pet.contactName}, ${pet.contactPhone})} : ${pet.contactPhone}">Anna: 070-123 45 67</span></a>
+            <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="'tel:' + ${pet.secondContactPhone}"
+               th:attr="aria-label=${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.secondContactName != null} ? #{tag.callLabel(${pet.secondContactName}, ${pet.secondContactPhone})} : ${pet.secondContactPhone}">Erik: 070-765 43 21</span></a>
+            <p class="contact-address" th:if="${pet.contactAddress}">
+                <span class="hint" th:text="#{tag.address}">Adress</span><br>
+                <span th:text="${pet.contactAddress}">Storgatan 1, 123 45 Staden</span></p>
             <p class="muted" th:unless="${pet.hasPublicContact()}" th:text="#{tag.noContact}">Min ägare har inte delat något telefonnummer eller någon e-post här.</p>
         </section>
 
@@ -63,12 +71,10 @@
 
         <section class="footnote">
             <p class="muted small">
-                <th:block th:text="#{common.tagCode(${pet.code})}">Bricka ABCD2345</th:block> ·
                 <th:block th:text="#{tag.updated(${pet.updatedDate})}">uppdaterad 2026-12-07</th:block>
             </p>
         </section>
     </div>
 </main>
-<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

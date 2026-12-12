@@ -17,7 +17,7 @@ public final class InputLimits {
     private InputLimits() {
     }
 
-    /** app_user.email, pet.contact_email and login_attempt.email are varchar(255). */
+    /** app_user.email and login_attempt.email are varchar(255). */
     public static final int EMAIL = 255;
 
     public static final int PASSWORD_MIN = 10;
@@ -35,11 +35,23 @@ public final class InputLimits {
     /** pet.pet_name, pet.breed and pet.contact_name are varchar(100). */
     public static final int PET_NAME = 100;
     public static final int BREED = 100;
+    /** The owner's own name for the animal when they pick Annat ("Marsvin"). */
+    public static final int SPECIES_OTHER = 40;
     public static final int CONTACT_NAME = 100;
-    /** pet.contact_phone is varchar(50). */
-    public static final int PHONE = 50;
-    /** pet.description is varchar(2000). */
-    public static final int DESCRIPTION = 2000;
+    /** pet.contact_phone is varchar(50), but a phone number is never longer than this (spaces included). */
+    public static final int PHONE = 20;
+    /**
+     * A phone number: an optional + and 6 to 15 digits (the international maximum), with spaces,
+     * dashes or brackets between them, e.g. 070-123 45 67 or +46 70 123 45 67. Empty is allowed
+     * here; whether a number is required is checked separately.
+     */
+    public static final String PHONE_PATTERN = "^$|^\\+?(?:[ ()-]*[0-9]){6,15}[ ()-]*$";
+    /** pet.contact_address is varchar(300). */
+    public static final int ADDRESS = 300;
+    /** What owners may write in the description (the column, varchar(2000), has room for older, longer ones). */
+    public static final int DESCRIPTION = 200;
+    /** feedback.message is varchar(2000). */
+    public static final int FEEDBACK_MESSAGE = 2000;
     /** pet.code is varchar(32) (generated codes are 8 characters). */
     public static final int TAG_CODE = 32;
 

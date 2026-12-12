@@ -91,7 +91,7 @@ class MarkLostTest {
 
         // the owner sees it on the edit page and on My pets
         mvc.perform(get("/pets/BELLA234/edit").with(user("anna@test.se").roles("OWNER")))
-                .andExpect(content().string(containsString("Hittat! Ta bort anmälan")));
+                .andExpect(content().string(containsString("aria-checked=\"true\"")));
         mvc.perform(get("/my/pets").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(content().string(containsString("chip lost")));
     }

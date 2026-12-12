@@ -1,7 +1,8 @@
 package se.petly.petlyid.pet;
 
-import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import se.petly.petlyid.web.InputLimits;
 
@@ -16,6 +17,9 @@ public class PetForm {
     /** Null means "not chosen". An unknown value fails binding and shows a form error. */
     private Species species;
 
+    @Size(max = InputLimits.SPECIES_OTHER, message = "{error.tooLong}")
+    private String speciesOther;
+
     /** One of the set backgrounds. Null keeps the default; an unknown value fails binding. */
     private PictureBackground background;
 
@@ -29,16 +33,20 @@ public class PetForm {
     private String contactName;
 
     @Size(max = InputLimits.PHONE, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.PHONE_PATTERN, message = "{error.phone.invalid}")
     private String contactPhone;
 
-    @Email(message = "{error.email.invalid}")
-    @Size(max = InputLimits.EMAIL, message = "{error.tooLong}")
-    private String contactEmail;
+    /** Optional: the owner's home address. */
+    @Size(max = InputLimits.ADDRESS, message = "{error.tooLong}")
+    private String contactAddress;
 
-    /** "Show on the tag page" checkboxes. An unticked box sends nothing, which binds as false. */
-    private boolean showContactName;
-    private boolean showContactPhone;
-    private boolean showContactEmail;
+    /** An optional second person to call. Shown on the pet's page when filled in. */
+    @Size(max = InputLimits.CONTACT_NAME, message = "{error.tooLong}")
+    private String secondContactName;
+
+    @Size(max = InputLimits.PHONE, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.PHONE_PATTERN, message = "{error.phone.invalid}")
+    private String secondContactPhone;
 
     /** The pet's version when the form was shown; sent back in a hidden field. */
     private Long version;
@@ -48,30 +56,30 @@ public class PetForm {
         f.version = pet.getVersion();
         f.petName = pet.getPetName();
         f.species = pet.getSpecies();
+        f.speciesOther = pet.getSpeciesOther();
         f.background = pet.getBackground();
         f.breed = pet.getBreed();
         f.description = pet.getDescription();
         f.contactName = pet.getContactName();
         f.contactPhone = pet.getContactPhone();
-        f.contactEmail = pet.getContactEmail();
-        f.showContactName = pet.isShowContactName();
-        f.showContactPhone = pet.isShowContactPhone();
-        f.showContactEmail = pet.isShowContactEmail();
+        f.contactAddress = pet.getContactAddress();
+        f.secondContactName = pet.getSecondContactName();
+        f.secondContactPhone = pet.getSecondContactPhone();
         return f;
     }
 
     public void applyTo(Pet pet) {
         pet.setPetName(clean(petName));
         pet.setSpecies(species);
+        pet.setSpeciesOther(species == Species.OTHER ? clean(speciesOther) : null);
         pet.setBackground(background);
         pet.setBreed(clean(breed));
         pet.setDescription(clean(description));
         pet.setContactName(clean(contactName));
         pet.setContactPhone(clean(contactPhone));
-        pet.setContactEmail(clean(contactEmail));
-        pet.setShowContactName(showContactName);
-        pet.setShowContactPhone(showContactPhone);
-        pet.setShowContactEmail(showContactEmail);
+        pet.setContactAddress(clean(contactAddress));
+        pet.setSecondContactName(clean(secondContactName));
+        pet.setSecondContactPhone(clean(secondContactPhone));
     }
 
     private static String clean(String s) {
@@ -86,6 +94,8 @@ public class PetForm {
     public void setPetName(String petName) { this.petName = petName; }
     public Species getSpecies() { return species; }
     public void setSpecies(Species species) { this.species = species; }
+    public String getSpeciesOther() { return speciesOther; }
+    public void setSpeciesOther(String speciesOther) { this.speciesOther = speciesOther; }
     public PictureBackground getBackground() { return background; }
     public void setBackground(PictureBackground background) { this.background = background; }
     public String getBreed() { return breed; }
@@ -100,20 +110,19 @@ public class PetForm {
     public void setContactName(String contactName) { this.contactName = contactName; }
     public String getContactPhone() { return contactPhone; }
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
-    public String getContactEmail() { return contactEmail; }
-    public void setContactEmail(String contactEmail) { this.contactEmail = contactEmail; }
-    public boolean isShowContactName() { return showContactName; }
-    public void setShowContactName(boolean showContactName) { this.showContactName = showContactName; }
-    public boolean isShowContactPhone() { return showContactPhone; }
-    public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
-    public boolean isShowContactEmail() { return showContactEmail; }
-    public void setShowContactEmail(boolean showContactEmail) { this.showContactEmail = showContactEmail; }
 
-    /** Contact details were entered, but none that lets a finder reach the owner is shown. */
-    public boolean isNoContactShown() {
-        boolean anyEntered = clean(contactPhone) != null || clean(contactEmail) != null;
-        boolean anyShown = (showContactPhone && clean(contactPhone) != null)
-                || (showContactEmail && clean(contactEmail) != null);
-        return anyEntered && !anyShown;
+    public String getSecondContactName() { return secondContactName; }
+    public void setSecondContactName(String secondContactName) { this.secondContactName = secondContactName; }
+    public String getSecondContactPhone() { return secondContactPhone; }
+    public void setSecondContactPhone(String secondContactPhone) { this.secondContactPhone = secondContactPhone; }
+
+    public String getContactAddress() { return contactAddress; }
+    public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
+
+    /** The owner's phone number is required, so whoever finds the pet can always call.
+     *  Everything filled in is shown on the pet's page. The rest is optional. */
+    @AssertTrue(message = "{error.contact.required}")
+    public boolean isPhoneGiven() {
+        return clean(contactPhone) != null;
     }
 }

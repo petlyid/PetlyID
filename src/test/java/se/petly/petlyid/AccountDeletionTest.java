@@ -79,9 +79,6 @@ class AccountDeletionTest {
         bella.setBackground(PictureBackground.PLUM);
         bella.setContactName("Anna");
         bella.setContactPhone("070-123 45 67");
-        bella.setContactEmail("anna@test.se");
-        bella.setShowContactEmail(true);
-        bella.setShowContactName(false);
         pets.save(bella);
         PetPhoto photo = new PetPhoto("BELLA234");
         photo.replace(new byte[] {1, 2, 3});
@@ -130,7 +127,7 @@ class AccountDeletionTest {
                 .andExpect(content().string(allOf(
                         containsString("Radera ditt konto?"),
                         containsString("Den här brickan nollställs"),
-                        containsString("BELLA234"),
+                        not(containsString("BELLA234")),
                         containsString("Bella"),
                         not(containsString("REXX2345")),
                         containsString("Det går inte att ångra"),
@@ -165,10 +162,7 @@ class AccountDeletionTest {
         assertThat(bella.getDescription()).isNull();
         assertThat(bella.getContactName()).isNull();
         assertThat(bella.getContactPhone()).isNull();
-        assertThat(bella.getContactEmail()).isNull();
         assertThat(bella.getBackground()).isEqualTo(PictureBackground.PINK);
-        assertThat(bella.isShowContactEmail()).isFalse();
-        assertThat(bella.isShowContactName()).isTrue();
 
         // Other people are untouched
         assertThat(users.findByEmailIgnoreCase("bertil@test.se")).isPresent();
@@ -189,12 +183,13 @@ class AccountDeletionTest {
                         not(containsString("Bella")),
                         not(containsString("070-123")))));
 
-        mvc.perform(post("/my/claim/BELLA234").with(csrf()).with(user("bertil@test.se").roles("OWNER")));
+        mvc.perform(post("/my/claim/BELLA234").with(csrf()).with(user("bertil@test.se").roles("OWNER"))
+                .param("petName", "Pixel").param("species", "CAT").param("contactPhone", "070-000 00 00"));
         commit();
         Pet tag = pets.findById("BELLA234").orElseThrow();
         assertThat(tag.getOwner().getEmail()).isEqualTo("bertil@test.se");
-        assertThat(tag.getPetName()).isNull();
-        assertThat(tag.getContactPhone()).isNull();
+        assertThat(tag.getPetName()).isEqualTo("Pixel");
+        assertThat(tag.getContactPhone()).isEqualTo("070-000 00 00"); // the new owner's, none of the old
     }
 
     @Test
@@ -252,7 +247,7 @@ class AccountDeletionTest {
         mvc.perform(get("/privacy"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("Vad vi sparar och varför"),
+                        containsString("Vilka uppgifter sparar vi?"),
                         containsString("Frankfurt"),
                         containsString("petlyid.github.io"),
                         containsString("7 dagar"),

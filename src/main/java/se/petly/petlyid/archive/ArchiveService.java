@@ -36,7 +36,7 @@ import java.util.zip.ZipOutputStream;
  * It is also a backup of all public tag info.
  *
  * Zip layout (GitHub Pages serves /t/CODE from t/CODE/index.html):
- *   index.html, 404.html, .nojekyll, css/..., (images/, fonts/ ...), t/CODE/index.html,
+ *   index.html, 404.html, .nojekyll, privacy/index.html, css/..., (images/, fonts/ ...), t/CODE/index.html,
  *   t/CODE/photo.jpg (only for activated tags with a photo; it sits next to its page, so the
  *   page links to it as plain "photo.jpg" and the addresses stay the same as on the live site)
  *
@@ -53,17 +53,27 @@ public class ArchiveService {
     private final PetPhotoRepository photos;
     private final ITemplateEngine templates;
     private final EntityManager entityManager;
-    /** Shown in the footer of every archive page, so finders can still reach Petly ID. */
+    /** Shown in the footer of the archive home page, so finders can still reach Petly ID. */
     private final String contactEmail;
+    /** The privacy page's values, the same as on the live site (see PublicController#privacy). */
+    private final String privacyName;
+    private final String privacyEmail;
+    private final long removedUserDays;
 
     public ArchiveService(PetRepository pets, PetPhotoRepository photos,
                           ITemplateEngine templates, EntityManager entityManager,
-                          @Value("${app.contact.email:}") String contactEmail) {
+                          @Value("${app.contact.email:}") String contactEmail,
+                          @Value("${app.privacy.name:}") String privacyName,
+                          @Value("${app.privacy.email:}") String privacyEmail,
+                          @Value("${app.retention.removed-user-days:30}") long removedUserDays) {
         this.pets = pets;
         this.photos = photos;
         this.templates = templates;
         this.entityManager = entityManager;
         this.contactEmail = contactEmail.isBlank() ? null : contactEmail.trim();
+        this.privacyName = privacyName.isBlank() ? null : privacyName.trim();
+        this.privacyEmail = privacyEmail.isBlank() ? null : privacyEmail.trim();
+        this.removedUserDays = removedUserDays;
     }
 
     /**
@@ -79,6 +89,12 @@ public class ArchiveService {
         addText(zip, "index.html", render("archive-home", "", Map.of("notFound", false)));
         // 404.html is served for ANY unknown path, at any depth, so it links from the site root
         addText(zip, "404.html", render("archive-home", "/", Map.of("notFound", true)));
+        // the privacy page stays public on the static site, at the same address as in the app
+        Map<String, Object> privacy = new HashMap<>();
+        privacy.put("privacyName", privacyName);
+        privacy.put("privacyEmail", privacyEmail);
+        privacy.put("removedUserDays", removedUserDays);
+        addText(zip, "privacy/index.html", render("privacy", "../", privacy));
         addStaticFiles(zip);
 
         Pageable page = PageRequest.of(0, PAGE_SIZE, Sort.by("code"));

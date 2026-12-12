@@ -20,6 +20,7 @@ import se.petly.petlyid.pet.Species;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
@@ -49,14 +50,14 @@ class ClearDetailsOnUnlinkTest {
     @Autowired PetPhotoRepository photos;
     @Autowired EntityManager em;
 
-    Long annaId;
+    UUID annaId;
 
     @BeforeEach
     void setUp() {
         AppUser anna = users.save(new AppUser("anna@test.se", "{noop}secret-password", Role.OWNER));
         users.save(new AppUser("bertil@test.se", "{noop}secret-password", Role.OWNER));
         users.save(new AppUser("admin@test.se", "{noop}secret-password", Role.ADMIN));
-        annaId = anna.getId();
+        annaId = anna.getPublicId();
         for (String code : new String[] {"BELLA234", "REXX2345"}) {
             Pet pet = new Pet(code);
             pet.setOwner(anna);
@@ -67,8 +68,6 @@ class ClearDetailsOnUnlinkTest {
             pet.setBackground(PictureBackground.PLUM);
             pet.setContactName("Anna");
             pet.setContactPhone("070-123 45 67");
-            pet.setContactEmail("anna@test.se");
-            pet.setShowContactEmail(true);
             pets.save(pet);
             PetPhoto photo = new PetPhoto(code);
             photo.replace(new byte[] {1, 2, 3});
@@ -93,8 +92,6 @@ class ClearDetailsOnUnlinkTest {
         assertThat(pet.getBackground()).isEqualTo(PictureBackground.PINK);
         assertThat(pet.getContactName()).isNull();
         assertThat(pet.getContactPhone()).isNull();
-        assertThat(pet.getContactEmail()).isNull();
-        assertThat(pet.isShowContactEmail()).isFalse();
         assertThat(photos.existsById(code)).isFalse();
     }
 
@@ -105,7 +102,7 @@ class ClearDetailsOnUnlinkTest {
                 .andExpect(redirectedUrl("/admin/users"));
         commit();
 
-        assertThat(users.findById(annaId).orElseThrow().isEnabled()).isFalse(); // row still kept
+        assertThat(users.findByPublicId(annaId).orElseThrow().isEnabled()).isFalse(); // row still kept
         assertErased("BELLA234");
         assertErased("REXX2345");
     }
@@ -131,7 +128,8 @@ class ClearDetailsOnUnlinkTest {
                 .andExpect(redirectedUrl("/admin/users"));
         commit();
 
-        mvc.perform(post("/my/claim/BELLA234").with(csrf()).with(user("bertil@test.se").roles("OWNER")));
+        mvc.perform(post("/my/claim/BELLA234").with(csrf()).with(user("bertil@test.se").roles("OWNER"))
+                .param("petName", "Pixel").param("species", "CAT").param("contactPhone", "070-000 00 00"));
         commit();
 
         mvc.perform(get("/pets/BELLA234/edit").with(user("bertil@test.se").roles("OWNER")))

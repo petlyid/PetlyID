@@ -9,21 +9,23 @@
     <!-- Static archive: the app is gone, so the tag can't be activated any more -->
     <h1 th:text="#{tagUnclaimed.archiveHeading}">Den här brickan används inte</h1>
     <p th:text="#{tagUnclaimed.archiveText}">Den här Petly ID-brickan kopplades aldrig till något djur.</p>
-    <p class="muted small" th:text="#{common.tagCode(${pet.code})}">Bricka ABCD2345</p>
 </main>
 
-<main class="card simple" th:unless="${archive}">
-    <div class="page-head">
-        <h1 th:text="#{tagUnclaimed.heading}">Den här brickan är inte aktiverad än</h1>
-        <p class="lead" th:text="#{tagUnclaimed.lead}">Är det här ditt djurs nya bricka?</p>
+<main class="intro welcome-screen" th:unless="${archive}">
+    <!--/* Whoever scans a new tag is almost always its new owner: greet them and get them started.
+         Finders are helped by the small note at the bottom. */-->
+    <div class="welcome-picture" aria-hidden="true">
+        <img th:src="@{/images/pets/mascot.svg}" alt="">
     </div>
-    <a class="button block big" th:href="@{/my/claim/{c}(c=${pet.code})}" th:text="#{tagUnclaimed.activate}">Aktivera brickan</a>
-    <p class="muted small" th:text="#{tagUnclaimed.loginFirst}">Du får logga in eller skapa ett konto först.</p>
-    <section class="section">
-        <h2 th:text="#{tagUnclaimed.foundHeading}">Har du hittat ett djur?</h2>
-        <p th:text="#{tagUnclaimed.foundText}">Ägaren har inte aktiverat den här brickan än.</p>
-    </section>
-    <p class="muted small" th:text="#{common.tagCode(${pet.code})}">Bricka ABCD2345</p>
+    <p class="eyebrow" th:text="#{tagUnclaimed.eyebrow}">Välkommen till Petly ID!</p>
+    <h1 th:text="#{tagUnclaimed.heading}">Aktivera din nya bricka</h1>
+    <p class="lead" th:text="#{tagUnclaimed.lead}">Det tar bara ett par minuter.</p>
+    <!--/* Visitors go on to "create an account or log in"; logged-in owners straight to naming the pet. */-->
+    <a class="button block big" th:href="@{/t/{c}/setup(c=${pet.code})}" th:text="#{tagUnclaimed.activate}">Aktivera brickan</a>
+    <p class="small finder-note">
+        <strong th:text="#{tagUnclaimed.foundHeading}">Har du hittat ett djur?</strong>
+        <span th:text="#{tagUnclaimed.foundText}">Brickan är inte kopplad till någon ägare än. En veterinär eller ett djurhem i närheten kan läsa av om djuret är chipmärkt.</span>
+    </p>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>
 </body>

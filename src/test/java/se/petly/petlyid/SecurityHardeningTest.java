@@ -17,6 +17,7 @@ import se.petly.petlyid.security.LoginAttemptRepository;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
@@ -75,15 +76,25 @@ class SecurityHardeningTest {
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void editPetFormLimitsEveryTextField() throws Exception {
-        mvc.perform(get("/pets/BELLA234/edit"))
+        String page = mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(allOf(
-                        containsString("maxlength=\"100\" id=\"petName\""),
-                        containsString("maxlength=\"100\" id=\"breed\""),
-                        containsString("<textarea rows=\"4\" maxlength=\"2000\""),
-                        containsString("maxlength=\"100\" id=\"contactName\""),
-                        containsString("maxlength=\"50\" id=\"contactPhone\""),
-                        containsString("maxlength=\"255\" id=\"contactEmail\""))));
+                .andReturn().getResponse().getContentAsString();
+        assertThat(field(page, "petName")).contains("maxlength=\"100\"");
+        assertThat(field(page, "breed")).contains("maxlength=\"100\"");
+        assertThat(field(page, "description")).contains("maxlength=\"200\"");
+        assertThat(field(page, "contactName")).contains("maxlength=\"100\"");
+        assertThat(field(page, "contactPhone")).contains("maxlength=\"20\"");
+        assertThat(field(page, "contactAddress")).contains("maxlength=\"300\"");
+        assertThat(field(page, "secondContactName")).contains("maxlength=\"100\"");
+        assertThat(field(page, "secondContactPhone")).contains("maxlength=\"20\"");
+    }
+
+    /** The whole tag of the input or textarea with this id. */
+    private static String field(String page, String id) {
+        int at = page.indexOf("id=\"" + id + "\"");
+        assertThat(at).as(id).isPositive();
+        int start = Math.max(page.lastIndexOf("<input", at), page.lastIndexOf("<textarea", at));
+        return page.substring(start, page.indexOf(">", at));
     }
 
     // ---------- max lengths: the server (someone can skip the form) ----------
@@ -94,13 +105,13 @@ class SecurityHardeningTest {
         mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("version", "0")
                         .param("petName", "B".repeat(101))
                         .param("breed", "x".repeat(101))
-                        .param("contactPhone", "1".repeat(51))
-                        .param("description", "d".repeat(2001)))
+                        .param("contactPhone", "1".repeat(21))
+                        .param("description", "d".repeat(201)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("För långt, högst 100 tecken"),
-                        containsString("För långt, högst 50 tecken"),
-                        containsString("För långt, högst 2000 tecken"))));
+                        containsString("För långt, högst 20 tecken"),
+                        containsString("För långt, högst 200 tecken"))));
         em.flush();
         em.clear();
         assertThat(pets.findById("BELLA234").orElseThrow().getPetName()).isEqualTo("Bella");
@@ -109,9 +120,9 @@ class SecurityHardeningTest {
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void lineBreaksCountAsOneCharacterLikeInTheBrowser() throws Exception {
-        // 1000 lines of one letter: 1999 characters in the browser, 2998 if \r\n counted as 2
-        String text = String.join("\r\n", java.util.Collections.nCopies(1000, "a"));
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("version", "0")
+        // 100 lines of one letter: 199 characters in the browser, 298 if \r\n counted as 2
+        String text = String.join("\r\n", java.util.Collections.nCopies(100, "a"));
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf()).param("version", "0")
                         .param("petName", "Bella").param("description", text))
                 .andExpect(status().is3xxRedirection());
     }
@@ -202,7 +213,7 @@ class SecurityHardeningTest {
         mvc.perform(get("/admin").session(secondAdmin)).andExpect(status().isOk());
 
         MockHttpSession boss = logIn("boss@test.se");
-        mvc.perform(post("/admin/users/" + second.getId() + "/role").session(boss).with(csrf())
+        mvc.perform(post("/admin/users/" + second.getPublicId() + "/role").session(boss).with(csrf())
                         .param("role", "OWNER").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
 
@@ -215,7 +226,7 @@ class SecurityHardeningTest {
     void resettingAPasswordSignsTheUserOut() throws Exception {
         MockHttpSession anna = logIn("anna@test.se");
         MockHttpSession boss = logIn("boss@test.se");
-        Long annaId = users.findByEmailIgnoreCase("anna@test.se").orElseThrow().getId();
+        UUID annaId = users.findByEmailIgnoreCase("anna@test.se").orElseThrow().getPublicId();
 
         mvc.perform(post("/admin/users/" + annaId + "/reset-password").session(boss).with(csrf())
                         .param("version", "0"))

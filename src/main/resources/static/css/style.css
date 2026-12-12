@@ -3,7 +3,8 @@
    big titles and plenty of space. Pink for the main action. Made for phones first.
    Change colours, font and corners here, in the variables, and every page follows.
    Contrast (WCAG AA, checked): text on --bg/--surface 16:1, --muted 6.3:1,
-   --ink on --pink 9.5:1, --pink-ink on --pink-soft 7.5:1, --danger on white 6.6:1,
+   --ink on --pink 9.5:1, --pink-ink on --pink-soft 7.5:1, --green-ink on --green-soft 5.6:1,
+   --danger on white 6.6:1,
    field borders (--line-strong) 3.6:1. Never put white text on --pink. */
 
 @font-face { font-family: "Poppins"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/poppins-400.woff2") format("woff2"); }
@@ -30,6 +31,10 @@
   --rose: #db5a87;         /* small icons, link underlines */
   --plum: #3b2433;         /* dark pet tiles on My pets */
   --plum-text: #e4d5dd;    /* secondary text on --plum */
+
+  --green-soft: #e3f3e8;   /* "done" notices (saved, activated); pink notices are info */
+  --green-ink: #1e6b3c;    /* text on --green-soft */
+  --teal: #118f5a;         /* switches that are on (chosen by Febo) */
 
   --danger: #b42318;
   --danger-soft: #fdecea;
@@ -181,13 +186,19 @@ p { margin: 0 0 1rem; }
 .profile:has(.edit-pen) .lost-banner { padding-right: 4rem; }
 @media (min-width: 820px) { .profile .lost-banner { margin-bottom: 0; } }
 
-/* Edit page: the lost/found group */
-.lost-panel.is-lost { background: var(--danger-soft); }
-.lost-panel.is-lost h2 { display: flex; align-items: center; gap: .5rem; color: var(--danger); }
-.lost-panel.is-lost h2 .icon { width: 22px; height: 22px; flex: none; }
-.lost-panel { scroll-margin-top: 5.5rem; } /* opened at #lost: clear of the sticky top bar */
-.lost-panel .notice { margin-bottom: 1rem; }
-.lost-panel button { margin-top: .5rem; }
+/* Edit page: the "Lost" row with a switch */
+.lost-form { margin-bottom: 1.5rem; }
+.lost-form .notice { margin-bottom: 1rem; }
+.lost-form .lost-detail { color: var(--danger); }
+.list-row .row-icon.lost { color: var(--danger); }
+/* The lost switch is a button (role="switch"), drawn like the other switches */
+.switch-button { min-height: 0; padding: 0; background: none; border: 0; border-radius: 999px; }
+.switch-button:hover { background: none; }
+.switch-button[aria-checked="true"] .switch-track { background: var(--teal); box-shadow: none; }
+.switch-button[aria-checked="true"] .switch-track::after { transform: translateX(18px); }
+.switch-button:focus-visible { outline: none; }
+.switch-button:focus-visible .switch-track { outline: 3px solid var(--ink); outline-offset: 2px; }
+.lost-form { scroll-margin-top: 5.5rem; } /* opened at #lost: clear of the sticky top bar */
 
 /* My pets: "Lost" on the tile (white on --danger is 6.6:1) */
 .chip.lost {
@@ -233,7 +244,7 @@ select {
 .field label { margin-bottom: 0; }
 /* A checkbox with its text on one line, e.g. "Show on the tag page" under a contact field */
 .check { display: flex; align-items: center; gap: .5rem; margin-top: -.5rem; font-weight: 400; }
-.check input { width: auto; min-height: 0; margin: 0; }
+.check input { width: auto; min-height: 0; margin: 0; accent-color: var(--green-ink); } /* green ticks, like the done notices */
 
 /* File inputs: a small grey button, not a main action. */
 input[type=file] { min-height: 0; padding: .25rem 0; border: 0; background: transparent; font-size: .875rem; color: var(--muted); }
@@ -344,6 +355,7 @@ button.link:hover { background: none; color: var(--pink-ink); }
 /* ---------- messages ---------- */
 .notice { padding: .75rem 1rem; border-radius: var(--radius-sm); background: var(--pink-soft); color: var(--pink-ink); font-weight: 500; }
 .notice.error { background: var(--danger-soft); color: var(--danger); }
+.notice.success { background: var(--green-soft); color: var(--green-ink); }
 .field-error { display: block; margin-top: .3rem; font-weight: 400; font-size: .85rem; color: var(--danger); }
 .tip { padding: 1.25rem; margin-bottom: 1.5rem; border-radius: var(--radius); background: var(--card); font-size: .9rem; }
 .chip { display: inline-block; white-space: nowrap; padding: .15rem .6rem; border-radius: 999px; background: var(--pink-soft); color: var(--pink-ink); font-size: .8rem; font-weight: 600; }
@@ -356,9 +368,9 @@ button.link:hover { background: none; color: var(--pink-ink); }
   border-radius: var(--radius); background: var(--pink); color: var(--ink);
 }
 .pet-tile:nth-child(4n+2), .pet-tile:nth-child(4n+3) { background: var(--plum); color: #ffffff; }
-.pet-tile:nth-child(4n+2) .code, .pet-tile:nth-child(4n+3) .code { color: var(--plum-text); }
+.pet-tile:nth-child(4n+2) .species, .pet-tile:nth-child(4n+3) .species { color: var(--plum-text); }
 .pet-tile strong { font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
-.pet-tile .code { font-size: .8rem; color: var(--ink-soft); }
+.pet-tile .species { font-size: .9rem; color: var(--ink-soft); }
 .pet-tile .tile-links { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; margin-top: auto; }
 .pet-tile .tile-links a { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .8rem .25rem .65rem; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .85rem; font-weight: 600; text-decoration: none; }
 .pet-tile .tile-links a:hover { background: var(--pink-soft); color: var(--pink-ink); }
@@ -461,6 +473,7 @@ body:has(.tabbar) { padding-bottom: 4.5rem; }
   text-align: center; font-size: .875rem; color: var(--muted); overflow-wrap: anywhere;
 }
 .site-footer span::after { content: " ·"; }
+.site-footer span.no-dot::after { content: none; }
 .site-footer a { color: var(--muted); }
 .site-footer a:hover { color: var(--pink-ink); }
 @media print { .site-footer { display: none; } }
@@ -535,3 +548,294 @@ legend h2 { margin: 0; }
 .scan-error { margin: 0 0 1rem; font-size: .9rem; }
 .or-line { display: flex; align-items: center; gap: .75rem; margin: 1rem 0; color: var(--muted); font-size: .9rem; }
 .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* ---------- big "done" screens (success.html) ---------- */
+.success-screen { padding-top: clamp(2rem, 8vh, 5rem); }
+.success-picture { position: relative; width: 168px; margin: 0 auto 2rem; }
+.success-picture .pet-picture { border-radius: 50%; }
+.success-check {
+  position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--green-soft); border: 4px solid var(--bg);
+  animation: success-pop .45s cubic-bezier(.2, 1.4, .4, 1) .15s both;
+}
+.success-check svg { width: 26px; height: 26px; fill: none; stroke: var(--green-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.success-screen .button + .button { margin-top: .75rem; }
+@keyframes success-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .success-check { animation: none; } }
+.contact-address { margin: 1rem 0 0; white-space: pre-line; }
+
+/* ---------- step-by-step form (pet-steps.html): progress bar and review ---------- */
+.progress { margin: 0 .5rem 1.75rem; }
+.progress-head { display: flex; align-items: center; gap: .5rem; min-height: 40px; margin-bottom: .6rem; }
+.progress-count { margin: 0; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--pink-ink); }
+.progress-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .375rem; margin: 0; padding: 0; list-style: none; }
+.progress-bar li::before {
+  content: ""; display: block; height: 6px;
+  border-radius: 999px; background: var(--line);
+}
+.progress-bar li.done::before, .progress-bar li.current::before { background: var(--pink); }
+.steps .photo-card { margin-bottom: 1.5rem; }
+.steps .photo-card .section { margin-bottom: 0; }
+.steps .form-actions { margin-top: 0; }
+
+.review-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.review-head h2 { margin: 0; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.review-head a { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; font-weight: 500; text-decoration: none; }
+.review-head a:hover { text-decoration: underline; }
+.review-pet { display: flex; align-items: center; gap: 1rem; }
+.review-pet .pet-picture { width: 96px; flex: none; border-radius: var(--radius-sm); }
+.review-pet p { margin: 0; }
+.review-name { font-size: 1.25rem; font-weight: 700; }
+.review-text { margin: 0; white-space: pre-line; }
+.review-list { margin: 0; }
+.review-list dt { font-size: .8rem; color: var(--muted); }
+.review-list dd { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .1rem 0 .9rem; overflow-wrap: anywhere; }
+.review-list dd:last-child { margin-bottom: 0; }
+.review + .review { margin-top: 0; }
+.card.simple.steps { padding-top: 2rem; }
+.card.simple.steps .page-head { margin-bottom: 2rem; }
+.check.check-first { margin-top: 0; margin-bottom: 1.5rem; }
+.panel .sub-heading { margin: 2rem 0 .25rem; font-size: 1rem; font-weight: 600; }
+
+/* Back arrow beside "Steg 3 av 5 – Om djuret" */
+.back-arrow {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: 40px; height: 40px; margin-left: -.6rem; border-radius: 999px; color: var(--ink);
+}
+.back-arrow:hover { background: var(--pink-soft); color: var(--pink-ink); }
+.back-arrow svg { width: 22px; height: 22px; }
+
+/* A small round "i" that opens a short explanation (a <details>, so no JavaScript needed) */
+/* The "i" sits at the right end of the heading; the text opens below the heading */
+.heading-with-info { position: relative; }
+.heading-with-info h2 {
+  margin: 0 0 .75rem; padding-right: 2.5rem;
+  font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.info-tip > summary {
+  position: absolute; top: -.4rem; right: 0;
+  list-style: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border: 1.5px solid var(--line-strong); border-radius: 999px;
+  font: italic 700 .9rem/1 Georgia, serif; color: var(--muted); background: var(--surface);
+}
+.info-tip > summary::-webkit-details-marker { display: none; }
+.info-tip[open] > summary, .info-tip > summary:hover { color: var(--pink-ink); border-color: var(--pink-ink); background: var(--pink-soft); }
+.info-tip .hint { margin: 0 0 1rem; }
+
+/* ---------- grouped rows with switches (step 4, like iOS Settings) ---------- */
+.list-title { margin: 0 0 .5rem .25rem; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.list-group { margin: 0 0 .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.list-footer { margin: 0 .25rem 2rem; font-size: .8rem; color: var(--muted); }
+.list-row { --row-h: 68px; display: flex; align-items: center; gap: .85rem; min-height: var(--row-h); padding: .75rem 1rem; }
+.list-row.hero-row { min-height: calc(var(--row-h) * 1.168); } /* the pet row on Granska: 1.168 times a normal row */
+.list-row + .list-row { border-top: 1px solid var(--line); }
+.list-row:focus-within { background: #fcfcfd; }
+.row-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--pink-soft); color: var(--pink-ink); }
+.row-icon .icon { display: block; width: 18px; height: 18px; }
+.row-main { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0; font-weight: 400; }
+.row-label { font-size: .8rem; font-weight: 500; line-height: 1.3; color: var(--muted); margin-bottom: .15rem; }
+.row-value { font-size: 1rem; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.row-main input { min-height: 30px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 1rem; }
+.row-main input:focus-visible { outline: none; box-shadow: 0 2px 0 var(--ink); }
+.row-main input::placeholder { color: #a1a1aa; }
+/* The switch: a real checkbox on top of a drawn track, so it works without JavaScript */
+.switch { position: relative; flex: none; margin: 0; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.switch-track {
+  display: block; position: relative; width: 46px; height: 28px; border-radius: 999px;
+  background: var(--line); box-shadow: inset 0 0 0 1px rgba(31, 31, 35, .08); transition: background .2s;
+}
+.switch-track::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(31, 31, 35, .2), 0 2px 6px rgba(31, 31, 35, .08); transition: transform .2s;
+}
+/* On: deep teal, the opposite of the pink on the colour wheel (white knob 4.8:1 contrast) */
+.switch input:checked ~ .switch-track { background: var(--teal); box-shadow: none; }
+.switch input:checked ~ .switch-track::after { transform: translateX(18px); }
+.switch input:focus-visible ~ .switch-track { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .switch-track, .switch-track::after { transition: none; } }
+
+/* ---------- the step-by-step form as a focused task (claim.html, pet-steps.html) ---------- */
+/* No bottom menu while filling in the steps: the X at the top leaves the flow */
+body:has(main.steps, form.steps) .tabbar { display: none; }
+body:has(main.steps, form.steps) { padding-bottom: 0; }
+.progress-head .progress-count { flex: 1; }
+.close-x {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: 40px; height: 40px; margin-right: -.6rem; border-radius: 999px; color: var(--muted);
+}
+.close-x:hover { background: var(--card); color: var(--ink); }
+.close-x svg { width: 20px; height: 20px; }
+.card.steps { padding-bottom: 0; }
+.list-gap { height: 1.5rem; }
+.center { text-align: center; }
+
+/* Next (and Skip) stay at the bottom of the screen, within thumb reach */
+.sticky-actions {
+  position: sticky; bottom: 0; z-index: 10;
+  margin: 1.5rem -1rem 0; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--bg) 1.25rem);
+}
+.sticky-actions .block:last-child, .sticky-actions p:last-child { margin-bottom: 0; }
+.sticky-actions p { margin: .25rem 0 0; }
+
+/* Type of animal as picture tiles */
+.species-picker { margin: 0 0 1.5rem; padding: 0; border: 0; min-width: 0; }
+.species-picker legend { padding: 0; }
+.species-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
+.species-tile { position: relative; margin: 0; text-align: center; font-size: .8rem; font-weight: 500; cursor: pointer; }
+.species-tile input { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; min-height: 0; }
+.species-pic {
+  display: grid; place-items: center; aspect-ratio: 1; margin-bottom: .35rem;
+  background: var(--card); border: 2px solid transparent; border-radius: var(--radius-sm); transition: background .15s;
+}
+.species-pic img { width: 70%; height: auto; }
+.species-tile input:checked + .species-pic { background: var(--pink-soft); border-color: var(--pink-ink); }
+.species-tile input:checked ~ span:last-child { color: var(--pink-ink); font-weight: 600; }
+/* "Vilket djur?" appears only when Annat is picked */
+.species-picker .species-other { display: none; }
+.species-picker:has(input[value=OTHER]:checked) .species-other { display: block; }
+.species-picker .list-group.species-other { margin-top: 1rem; }
+.species-tile .tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.species-tile input:focus-visible + .species-pic { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* Step 2: the photo is the big thing, the background colours are dots under it */
+.photo-hero-section { margin-bottom: 1.25rem; text-align: center; }
+.photo-hero { position: relative; display: block; width: min(240px, 70%); margin: 0 auto .75rem; cursor: pointer; }
+.photo-hero .pet-picture { position: relative; border-radius: 50%; box-shadow: 0 0 0 6px var(--surface), 0 0 0 7px var(--line); }
+.photo-badge {
+  position: absolute; right: 4%; bottom: 4%; display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 50%; background: var(--ink); color: #fff; box-shadow: 0 2px 6px rgba(31, 31, 35, .25);
+}
+.photo-badge .icon { width: 22px; height: 22px; }
+.photo-hero:hover .photo-badge { background: var(--pink-ink); }
+.photo-caption { max-width: 320px; margin: 0 auto; }
+.photo-caption .photo-status { margin: 0; padding: 0 2.25rem; font-size: .9rem; color: var(--muted); }
+.photo-caption .info-tip > summary { top: -.15rem; }
+.photo-caption .info-tip .hint { margin: .75rem 0 0; text-align: left; }
+.photo-hero-section .photo-buttons { justify-content: center; margin-top: .25rem; }
+.photo-hero-section .photo-buttons > * { flex: 0 0 auto; }
+.photo-hero-section .notice { margin-bottom: 1rem; text-align: left; }
+
+.dot-picker { margin: 0 0 .5rem; padding: 0; border: 0; min-width: 0; text-align: center; }
+.dot-picker legend { width: 100%; padding: 0; margin: 0 0 .6rem; text-align: center; }
+.dots { display: flex; justify-content: center; gap: .9rem; }
+.dot { position: relative; margin: 0; cursor: pointer; }
+.dot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; min-height: 0; cursor: pointer; }
+.dot-color { display: block; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(31, 31, 35, .12); }
+.dot input:checked + .dot-color { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+.dot input:focus-visible + .dot-color { outline: 3px solid var(--ink); outline-offset: 5px; }
+
+/* Grouped rows: extras for the form steps and the review */
+.list-row.top { align-items: flex-start; }
+.row-main textarea { min-height: 96px; margin: 0; padding: .25rem 0 0; border: 0; border-radius: 0; background: transparent; resize: vertical; font-size: 1rem; }
+.row-main textarea:focus-visible { outline: none; box-shadow: 0 2px 0 var(--ink); }
+.row-main input:invalid:not(:placeholder-shown) { box-shadow: 0 2px 0 var(--danger); }
+.link-row { color: var(--ink); text-decoration: none; }
+.link-row:hover { background: var(--card); color: var(--ink); }
+.link-row .chevron { flex: none; width: 18px; height: 18px; color: #a1a1aa; }
+.row-pic { flex: none; width: 64px; border-radius: 50%; }
+/* the cartoon stands on its own on Granska: no coloured box behind it */
+.row-pic:has(.character) { background: none; border-radius: 0; overflow: visible; }
+.row-pic .character { width: 100%; }
+.list-row.hero-row { padding-block: .4rem; }
+.row-value.strong { font-weight: 600; font-size: 1.05rem; }
+.row-value.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.list-group + .list-title, .list-group + .species-picker, .notice + .list-title { margin-top: 1.75rem; }
+.species-picker .list-footer.species-other { margin-bottom: .5rem; }
+
+/* ---------- step pages in the iOS Settings style: white cards with rounder corners,
+   dividers that start after the icon, solid icon squares ---------- */
+.steps .list-group { border-radius: 20px; } /* on the white page the cards keep their thin border */
+.steps .list-group + .list-group { margin-top: 1.75rem; }
+.steps .list-row + .list-row { border-top: 0; position: relative; }
+.steps .list-row + .list-row::before { /* inset divider, as in iOS */
+  content: ""; position: absolute; top: 0; right: 0; left: calc(1rem + 24px + .85rem);
+  border-top: 1px solid #e3e3e8;
+}
+.steps .row-icon { width: 24px; background: none; color: #8e8e93; } /* plain grey symbol, no box */
+.steps .row-icon .icon { width: 22px; height: 22px; }
+.steps .list-row:focus-within { background: #fff; }
+.steps .link-row:hover { background: #f7f7fa; }
+.steps .species-tile input:checked + .species-pic { background: var(--pink-soft); }
+/* Granska rows read like iOS Settings: the title in black, the detail in grey below it */
+.steps .link-row .row-label { order: 0; margin: 0; font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--ink); }
+.steps .link-row .row-value { font-size: .9rem; line-height: 1.35; color: var(--muted); }
+.steps .link-row.hero-row .row-value.strong { order: 0; font-size: 1.35rem; font-weight: 600; color: var(--ink); }
+.steps .link-row.hero-row .row-label { font-size: .9rem; color: var(--muted); }
+.steps .link-row .chip { font-weight: 500; }
+/* 40px from the page heading (or its lead text) to the first card or section header */
+.card.steps .page-head, .card.simple.steps .page-head { margin-bottom: 40px; }
+.card.steps .page-head > :last-child { margin-bottom: 0; }
+/* about 8px from a field's label to the text in it */
+.row-main .row-label { margin-bottom: 4px; }
+.row-main input { min-height: 0; height: auto; line-height: 1.35; padding: 0 0 2px; }
+.row-main textarea { padding-top: 0; line-height: 1.35; }
+/* Like iOS: on phones the cards reach to 16px from the screen edge, with the text inside
+   16px in, and a tight gap from a row's label to its text. */
+@media (max-width: 600px) {
+  .card.steps, .card.simple.steps { padding-left: 16px; padding-right: 16px; }
+  .card.steps .page-head { padding: 0 4px; }
+  .card.steps .progress { margin-left: 4px; margin-right: 4px; }
+  .card.steps .list-title, .card.steps .list-footer { margin-left: 16px; margin-right: 16px; }
+}
+.row-main .row-label { margin-bottom: 2px; }
+
+/* Legend under the contact switches: the real switch, small, on and off */
+.switch-legend {
+  display: inline-flex; flex-wrap: nowrap; align-items: center; gap: .9rem; margin-top: .65rem; padding: .45rem .8rem;
+  list-style: none; white-space: nowrap; background: #f4f4f5; border-radius: 999px; font-size: .78rem; color: var(--muted);
+}
+.switch-legend li + li { padding-left: .9rem; border-left: 1px solid #dcdce0; }
+.switch-legend li { display: flex; align-items: center; gap: .4rem; }
+.switch-track.mini { width: 24px; height: 14px; flex: none; }
+.switch-track.mini::after { top: 2px; left: 2px; width: 10px; height: 10px; box-shadow: 0 1px 1px rgba(31, 31, 35, .2); }
+.switch-track.mini.on { background: var(--teal); box-shadow: none; }
+.switch-track.mini.on::after { transform: translateX(10px); }
+/* the legend pill sits centred under the card */
+.card.steps .switch-legend { display: flex; width: fit-content; margin-left: auto; margin-right: auto; }
+/* required fields in the step flow */
+.req { margin-left: 2px; color: var(--pink-ink); font-weight: 600; }
+/* ---------- welcome screen for a scanned new tag (tag-unclaimed.html) ---------- */
+/* Fills the screen so the contact line sits just above the bottom edge. The finder note
+   sits at the bottom, right above it; the rest is centred in the space above.
+   58px is the top bar, 80px the footer. */
+.welcome-screen {
+  min-height: calc(100vh - 58px - 80px); min-height: calc(100svh - 58px - 80px);
+  display: flex; flex-direction: column;
+  padding-top: 2rem; padding-bottom: .5rem;
+}
+.welcome-screen .welcome-picture { margin-top: auto; }
+.welcome-picture {
+  display: grid; place-items: center; width: 148px; height: 148px; margin: 0 auto 1.75rem;
+  background: var(--pink-soft); border-radius: 50%;
+}
+.welcome-picture img { width: 62%; height: auto; }
+.welcome-screen h1 { margin-top: 0; }
+.welcome-screen .lead { margin-bottom: 2.25rem; }
+/* For someone who found a pet: there, but quiet */
+.finder-note { margin: auto 0 0; padding-top: 2.5rem; color: var(--muted); }
+.finder-note strong { display: block; color: var(--ink-soft); font-weight: 600; }
+
+/* ---------- Contact form (/contact) ---------- */
+/* The honeypot field: off screen, so people never see it, but bots filling in every field do */
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.contact-form .hint { font-weight: 400; color: var(--muted); }
+
+/* ---------- Feedback inbox (/admin/feedback) ---------- */
+.feedback-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.feedback-item { padding: 1rem 1.1rem; border-radius: var(--radius-sm); background: var(--surface, #fff); border: 1px solid var(--line, #e5e5ea); }
+.feedback-item.unread { border-color: var(--pink-ink); box-shadow: inset 3px 0 0 var(--pink-ink); }
+.feedback-meta { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; font-size: .85rem; color: var(--muted); margin-bottom: .4rem; }
+.feedback-text { margin: 0 0 .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.feedback-actions form { margin: 0; }
+
+/* Edit page (edit-pet.html): laid out like the setup, on one page */
+.edit-head-link { font-size: .9rem; font-weight: 600; color: var(--pink-ink); text-decoration: none; padding: .4rem .25rem; }
+.edit-head-link:hover { text-decoration: underline; }
+.edit-pet .photo-card { margin-bottom: .75rem; }
+.edit-pet .dot-picker { margin-bottom: 2.5rem; }
+.edit-pet .species-picker + .list-group { margin-top: 1.25rem; }

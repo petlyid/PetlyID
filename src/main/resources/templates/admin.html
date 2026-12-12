@@ -74,6 +74,12 @@
     <h2 class="section-gap" th:text="#{admin.users}">Användare</h2>
     <p class="muted" th:text="${userCount == 1} ? #{admin.userCountOne} : #{admin.userCount(${userCount})}">3 användare</p>
     <a class="button secondary" th:href="@{/admin/users}" th:text="#{admin.manageUsers}">Hantera användare</a>
+
+    <!-- ================= FEEDBACK ================= -->
+    <!--/* Messages from the contact form (/contact) */-->
+    <h2 class="section-gap" th:text="#{feedback.title}">Feedback</h2>
+    <p class="muted" th:text="${feedbackUnread == 0} ? #{feedback.noUnread} : (${feedbackUnread == 1} ? #{feedback.unreadOne} : #{feedback.unreadCount(${feedbackUnread})})">2 olästa meddelanden</p>
+    <a class="button secondary" th:href="@{/admin/feedback}" th:text="#{feedback.open}">Öppna inkorgen</a>
 </main>
 <script>
     // Close an open "More" menu when you click outside it or press Escape.
@@ -90,6 +96,5 @@
         });
     });
 </script>
-<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>
