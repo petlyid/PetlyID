@@ -109,7 +109,7 @@ class StaticArchiveTest {
 
         assertThat(zip).containsKeys(
                 "t/BELLA234/index.html", "t/FREE2345/index.html", "t/OLD23456/index.html",
-                "index.html", "404.html", ".nojekyll", "css/style.css");
+                "index.html", "404.html", ".nojekyll", "privacy/index.html", "css/style.css");
         assertThat(zip.get("css/style.css")).contains(".card");
         // the archive has no scripts: the tag scanner (js/) stays in the live app
         assertThat(zip.keySet()).noneMatch(path -> path.startsWith("js/"));
@@ -161,7 +161,7 @@ class StaticArchiveTest {
         Map<String, String> zip = exportZip();
 
         for (String path : new String[]{"t/BELLA234/index.html", "t/FREE2345/index.html",
-                "t/OLD23456/index.html", "index.html", "404.html"}) {
+                "t/OLD23456/index.html", "index.html", "404.html", "privacy/index.html"}) {
             String page = zip.get(path);
             assertThat(page).as(path).doesNotContain("<script", "<form", "Logga in", "Logga ut", "lang=en",
                     "/login", "/edit", "/admin", "/my/");
@@ -170,6 +170,19 @@ class StaticArchiveTest {
         assertThat(zip.get("t/BELLA234/index.html")).contains("href=\"../../css/style.css\"");
         assertThat(zip.get("t/BELLA234/index.html")).contains("src=\"../../images/pets/dog.svg\"");
         assertThat(zip.get("index.html")).contains("href=\"css/style.css\"");
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void privacyPageIsInTheArchiveAndLinkedFromTheStartPage() throws Exception {
+        Map<String, String> zip = exportZip();
+
+        // same text as the live /privacy page, with links back to the archive root
+        assertThat(zip.get("privacy/index.html"))
+                .contains("Så hanterar vi dina personuppgifter", "href=\"../css/style.css\"");
+        assertThat(zip.get("index.html")).contains("href=\"privacy/index.html\"");
+        // 404.html is served at any depth, so it links from the site root
+        assertThat(zip.get("404.html")).contains("href=\"/privacy/index.html\"");
     }
 
     // ---------- the live site is unchanged ----------
