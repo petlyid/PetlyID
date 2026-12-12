@@ -111,7 +111,7 @@ class TextOnlyFieldsTest {
                 .andReturn().getResponse().getContentAsString();
         for (String id : new String[]{"petName", "breed", "speciesOther", "contactName", "secondContactName", "contactAddress"}) {
             String tag = field(page, id);
-            assertThat(maxlength(tag)).as(id).isEqualTo(40);
+            assertThat(maxlength(tag)).as(id).isEqualTo(id.equals("petName") || id.equals("speciesOther") ? 28 : 40);
             assertThat(tag).as(id).contains("pattern=\"[\\p{L}");
         }
         assertThat(field(page, "description")).doesNotContain("pattern=");

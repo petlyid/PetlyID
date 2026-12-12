@@ -35,10 +35,11 @@ public final class InputLimits {
     /** Every text field on the pet takes at most 40 characters, except the description (Febo).
      *  The columns are as wide or wider (pet_name, breed and contact_name are varchar(100),
      *  species_other varchar(40)), which leaves room for values saved before. */
-    public static final int PET_NAME = 40;
+    /** The pet's name and the owner's own name for the animal are shorter: at most 28 characters (Febo). */
+    public static final int PET_NAME = 28;
     public static final int BREED = 40;
     /** The owner's own name for the animal when they pick Annat ("Marsvin"). */
-    public static final int SPECIES_OTHER = 40;
+    public static final int SPECIES_OTHER = 28;
     public static final int CONTACT_NAME = 40;
     /** pet.contact_phone is varchar(50), but a phone number is never longer than this (spaces included). */
     public static final int PHONE = 20;

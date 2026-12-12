@@ -72,7 +72,7 @@
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-tag}"></svg></span>
                 <label class="row-main"><span class="row-label"><th:block th:text="#{steps.petName}">Djurets namn</th:block><span class="req" aria-hidden="true">*</span></span>
-                    <input th:field="*{petName}" required th:data-required="#{error.petName.required}" maxlength="40" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next"
+                    <input th:field="*{petName}" required th:data-required="#{error.petName.required}" maxlength="28" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next"
                            th:attr="aria-invalid=${#fields.hasErrors('petName')} ? 'true' : null">
                     <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span></label>
             </div>
