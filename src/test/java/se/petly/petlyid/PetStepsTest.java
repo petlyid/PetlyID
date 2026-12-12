@@ -165,12 +165,12 @@ class PetStepsTest {
     }
 
     @Test
-    void optionalStepsCanBeSkipped() throws Exception {
+    void optionalStepsHaveOneButtonThatWorksWhenEmpty() throws Exception {
         for (int i = 2; i <= 4; i++) {
             mvc.perform(get("/pets/BELLA234/steps/" + i).with(user("anna@test.se").roles("OWNER")))
-                    .andExpect(content().string(allOf(
-                            containsString("Hoppa över"),
-                            containsString("href=\"/pets/BELLA234/steps/" + (i + 1) + "\""))));
+                    .andExpect(content().string(not(containsString("Hoppa över"))));
+            mvc.perform(step(i))
+                    .andExpect(redirectedUrl("/pets/BELLA234/steps/" + (i + 1)));
         }
     }
 

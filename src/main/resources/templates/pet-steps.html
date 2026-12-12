@@ -180,14 +180,12 @@
             Den som hittar djuret ser inget sätt att nå dig.</p>
     </th:block>
 
-    <!-- Next and Skip, fixed to the bottom of the screen. Back is the arrow at the top. -->
+    <!-- One button, fixed to the bottom of the screen. Empty optional fields are fine, so no Skip. Back is the arrow at the top. -->
     <div class="form-actions sticky-actions">
         <button th:if="${step < lastStep}" type="submit" form="step-form" class="block big"
                 th:text="${step == lastStep - 1} ? #{steps.toReview} : #{steps.next}">Nästa</button>
         <a th:if="${step == lastStep}" class="button block big" th:href="@{/pets/{c}/steps/done(c=${pet.code})}"
            th:text="#{steps.finish}">Klar</a>
-        <a th:if="${step > 1 and step < lastStep}" class="button secondary block"
-           th:href="@{/pets/{c}/steps/{s}(c=${pet.code},s=${step + 1})}" th:text="#{steps.skip}">Hoppa över</a>
     </div>
 </main>
 <th:block th:if="${step == 2}"><script th:replace="~{pet-photo :: script}"></script></th:block>
