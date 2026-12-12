@@ -439,6 +439,7 @@ body:has(.tabbar) { padding-bottom: 4.5rem; }
   text-align: center; font-size: .875rem; color: var(--muted); overflow-wrap: anywhere;
 }
 .site-footer span::after { content: " ·"; }
+.site-footer span.no-dot::after { content: none; }
 .site-footer a { color: var(--muted); }
 .site-footer a:hover { color: var(--pink-ink); }
 @media print { .site-footer { display: none; } }
@@ -787,3 +788,17 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 /* For someone who found a pet: there, but quiet */
 .finder-note { margin: auto 0 0; padding-top: 2.5rem; color: var(--muted); }
 .finder-note strong { display: block; color: var(--ink-soft); font-weight: 600; }
+
+/* ---------- Contact form (/contact) ---------- */
+/* The honeypot field: off screen, so people never see it, but bots filling in every field do */
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.contact-form .hint { font-weight: 400; color: var(--muted); }
+
+/* ---------- Feedback inbox (/admin/feedback) ---------- */
+.feedback-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.feedback-item { padding: 1rem 1.1rem; border-radius: var(--radius-sm); background: var(--surface, #fff); border: 1px solid var(--line, #e5e5ea); }
+.feedback-item.unread { border-color: var(--pink-ink); box-shadow: inset 3px 0 0 var(--pink-ink); }
+.feedback-meta { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; font-size: .85rem; color: var(--muted); margin-bottom: .4rem; }
+.feedback-text { margin: 0 0 .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.feedback-actions form { margin: 0; }

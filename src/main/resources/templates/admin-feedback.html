@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{feedback.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<!-- Feedback inbox, one step in from Admin (AdminFeedbackController). Newest first. -->
+<main class="card wide">
+    <a class="back-link" th:href="@{/admin}" th:text="#{adminUsers.back}">← Admin</a>
+    <h1 th:text="#{feedback.title}">Feedback</h1>
+    <p class="muted" th:text="${messages.isEmpty()} ? #{feedback.none}
+            : (${unread == 0} ? #{feedback.allRead(${messages.size()})} : #{feedback.unreadOf(${unread}, ${messages.size()})})">2 olästa av 5</p>
+
+    <ul class="feedback-list" th:unless="${messages.isEmpty()}">
+        <li th:each="f : ${messages}" class="feedback-item" th:classappend="${f.unread} ? 'unread'">
+            <div class="feedback-meta">
+                <span class="chip" th:if="${f.unread}" th:text="#{feedback.new}">Ny</span>
+                <time th:datetime="${f.createdAt}" th:text="${#temporals.format(f.createdAt.atZone(T(java.time.ZoneId).of('Europe/Stockholm')), 'd MMM yyyy, HH:mm')}">12 dec 2026, 21:15</time>
+                <span th:if="${f.replyEmail}">· <a th:href="'mailto:' + ${f.replyEmail}" th:text="${f.replyEmail}">anna@example.se</a></span>
+                <span th:unless="${f.replyEmail}" th:text="#{feedback.anonymous}">· Ingen e-post (vill inte ha svar)</span>
+            </div>
+            <p class="feedback-text" th:text="${f.message}">Det vore bra om man kunde lägga till två telefonnummer.</p>
+            <div class="feedback-actions">
+                <a th:if="${f.replyEmail}" class="button" th:href="'mailto:' + ${f.replyEmail} + '?subject=' + ${#uris.escapeQueryParam(#messages.msg('feedback.replySubject'))}" th:text="#{feedback.reply}">Svara</a>
+                <form th:action="@{/admin/feedback/{id}/read(id=${f.id})}" method="post">
+                    <input type="hidden" name="read" th:value="${f.unread}">
+                    <button type="submit" class="secondary" th:text="${f.unread} ? #{feedback.markRead} : #{feedback.markUnread}">Markera som läst</button>
+                </form>
+                <form th:action="@{/admin/feedback/{id}/delete(id=${f.id})}" method="post">
+                    <button type="submit" class="danger" th:text="#{feedback.delete}">Radera</button>
+                </form>
+            </div>
+        </li>
+    </ul>
+</main>
+</body>
+</html>
