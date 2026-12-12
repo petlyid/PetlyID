@@ -63,7 +63,7 @@
         <span class="field-error" th:if="${#fields.hasErrors('${form.background}')}" th:text="#{editPet.backgroundError}">Välj en av bakgrunderna</span>
     </fieldset>
 
-    <form id="edit-form" th:action="@{/pets/{c}/edit(c=${pet.code})}" th:object="${form}" method="post">
+    <form id="edit-form" data-unsaved th:action="@{/pets/{c}/edit(c=${pet.code})}" th:object="${form}" method="post">
         <input type="hidden" th:field="*{version}">
 
         <!-- ===== The pet ===== -->
@@ -151,5 +151,6 @@
 </main>
 <script th:replace="~{pet-photo :: script}"></script>
 <script th:replace="~{fragments :: enterNext}"></script>
+<th:block th:replace="~{fragments :: leaveSheet}"></th:block>
 </body>
 </html>

@@ -17,7 +17,7 @@
         <a class="button secondary block" th:href="@{/}" th:text="#{common.home}">Startsidan</a>
     </th:block>
 
-    <form th:unless="${param.sent}" class="contact-form" th:action="@{/contact}" th:object="${form}" method="post">
+    <form th:unless="${param.sent}" class="contact-form" data-unsaved th:action="@{/contact}" th:object="${form}" method="post">
         <p class="notice error" th:if="${tooMany}" th:text="#{contact.tooMany}">Du har skickat flera meddelanden på kort tid.</p>
 
         <div class="field">
@@ -42,5 +42,6 @@
             <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritetspolicy</a></p>
     </form>
 </main>
+<th:block th:replace="~{fragments :: leaveSheet}"></th:block>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
-<form class="card simple" th:action="@{/register}" th:object="${form}" method="post">
+<form class="card simple" data-unsaved th:action="@{/register}" th:object="${form}" method="post">
     <div class="page-head">
         <h1 th:text="#{register.title}">Skapa konto</h1>
         <p class="lead" th:text="*{tag} ? #{register.leadTag} : #{register.lead}">Du behöver ett konto för att aktivera en bricka.</p>
@@ -38,5 +38,6 @@
     <p class="small switch muted"><th:block th:text="#{register.privacy}">Så hanterar vi dina uppgifter:</th:block> <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritetspolicy</a></p>
 </form>
 <script th:replace="~{fragments :: passwordToggleScript}"></script>
+<th:block th:replace="~{fragments :: leaveSheet}"></th:block>
 </body>
 </html>

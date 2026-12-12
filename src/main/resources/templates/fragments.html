@@ -145,6 +145,21 @@
     });
 </script>
 
+<!-- "Lämna utan att spara?" sheet and its script (js/unsaved-changes.js). Put it once at the end
+     of <body> on a page with a form marked data-unsaved. Closing the tab or reloading gets the
+     browser's own question instead: browsers don't let pages style that one. -->
+<th:block th:fragment="leaveSheet">
+<dialog id="leave-sheet" class="sheet" aria-labelledby="leave-sheet-title" aria-describedby="leave-sheet-text">
+    <form method="dialog">
+        <h2 id="leave-sheet-title" th:text="#{leave.title}">Lämna utan att spara?</h2>
+        <p id="leave-sheet-text" th:text="#{leave.text}">Det du har fyllt i sparas inte om du lämnar sidan nu.</p>
+        <button type="submit" value="stay" class="block big" th:text="#{leave.stay}">Stanna kvar</button>
+        <button type="submit" value="leave" class="block secondary leave-button" th:text="#{leave.leave}">Lämna sidan</button>
+    </form>
+</dialog>
+<script th:src="@{/js/unsaved-changes.js}"></script>
+</th:block>
+
 <div th:fragment="messages">
     <p class="notice success" th:if="${message}" th:text="${message}"></p>
     <p class="notice error" th:if="${error}" th:text="${error}"></p>

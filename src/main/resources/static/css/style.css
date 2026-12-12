@@ -861,3 +861,29 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .photo-backdrop .photo-hero { margin-bottom: 0; }
 .photo-hero .pet-picture { background: var(--surface); box-shadow: 0 0 0 5px var(--surface); }
 .photo-hero .pet-picture:has(> .pet-photo) { padding: 0; }
+
+/* ---------- "Leave without saving?" sheet (fragments :: leaveSheet) ----------
+   A white card: slides up from the bottom on phones, in the middle on bigger screens. */
+.sheet {
+  width: min(100% - 2rem, 400px); max-width: none; margin: auto; padding: 1.75rem 1.5rem 1.25rem;
+  color: var(--ink); background: var(--surface); border: 0; border-radius: var(--radius-lg);
+  box-shadow: 0 12px 40px rgba(31, 31, 35, .18); text-align: center;
+}
+.sheet::backdrop { background: rgba(31, 31, 35, .4); }
+.sheet h2 { margin: 0 0 .5rem; font-size: 1.2rem; color: var(--pink-ink); }
+.sheet p { margin: 0 0 1.5rem; color: var(--muted); }
+.sheet .block { margin: 0 0 .6rem; }
+.sheet .block:last-child { margin-bottom: 0; }
+.sheet .leave-button { color: var(--danger); border-color: var(--line); }
+.sheet .leave-button:hover { background: var(--danger-soft); color: var(--danger); }
+.sheet[open] { animation: sheet-in .2s ease-out; }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } }
+@media (max-width: 639px) {
+  .sheet {
+    width: 100%; margin: auto 0 0; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .sheet[open] { animation-name: sheet-up; }
+  @keyframes sheet-up { from { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
