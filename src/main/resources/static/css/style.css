@@ -638,7 +638,7 @@ legend h2 { margin: 0; }
 .list-group { margin: 0 0 .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .list-footer { margin: 0 .25rem 2rem; font-size: .8rem; color: var(--muted); }
 .list-row { --row-h: 68px; display: flex; align-items: center; gap: .85rem; min-height: var(--row-h); padding: .75rem 1rem; }
-.list-row.hero-row { min-height: calc(var(--row-h) * 1.168); } /* the pet row on Granska: 1.168 times a normal row */
+.list-row.hero-row { min-height: 84px; gap: 1rem; } /* the pet row on Granska: a little taller than a normal row */
 .list-row + .list-row { border-top: 1px solid var(--line); }
 .list-row:focus-within { background: #fcfcfd; }
 .row-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--pink-soft); color: var(--pink-ink); }
@@ -744,12 +744,14 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .row-main input:invalid:not(:placeholder-shown) { box-shadow: 0 2px 0 var(--danger); }
 .link-row { color: var(--ink); text-decoration: none; }
 .link-row:hover { background: var(--card); color: var(--ink); }
-.link-row .chevron { flex: none; width: 18px; height: 18px; color: #a1a1aa; }
-.row-pic { flex: none; width: 64px; border-radius: 50%; }
-/* the cartoon stands on its own on Granska: no coloured box behind it */
-.row-pic:has(.character) { background: none; border-radius: 0; overflow: visible; }
-.row-pic .character { width: 100%; }
-.list-row.hero-row { padding-block: .4rem; }
+.link-row .row-edit { flex: none; width: 20px; height: 20px; color: #8e8e93; }
+.link-row:hover .row-edit { color: var(--ink); }
+/* The pet on Granska: a round picture in the pet's own colour, like the avatar in iOS Settings */
+.row-pic { flex: none; width: 88px; border-radius: 50%; }
+/* the pet row has nothing at the end: tapping anywhere on it opens step 1 */
+.row-pic .character { width: 74%; }
+.row-pic:has(> .pet-photo) { padding: 4px; }
+.row-pic > .pet-photo { border-radius: 50%; }
 .row-value.strong { font-weight: 600; font-size: 1.05rem; }
 .row-value.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .list-group + .list-title, .list-group + .species-picker, .notice + .list-title { margin-top: 1.75rem; }
@@ -772,7 +774,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 /* Granska rows read like iOS Settings: the title in black, the detail in grey below it */
 .steps .link-row .row-label { order: 0; margin: 0; font-size: 1rem; font-weight: 400; line-height: 1.35; color: var(--ink); }
 .steps .link-row .row-value { font-size: .9rem; line-height: 1.35; color: var(--muted); }
-.steps .link-row.hero-row .row-value.strong { order: 0; font-size: 1.35rem; font-weight: 600; color: var(--ink); }
+.steps .link-row.hero-row .row-value.strong { order: 0; font-size: 1.75rem; font-weight: 600; line-height: 1.2; color: var(--ink); } /* 28px */
 .steps .link-row.hero-row .row-label { font-size: .9rem; color: var(--muted); }
 .steps .link-row .chip { font-weight: 500; }
 /* 40px from the page heading (or its lead text) to the first card or section header */
