@@ -42,18 +42,16 @@
         </label>
     </div>
 
-    <!--/* The colour only shows behind the cartoon: a photo fills the whole picture and hides it.
-         So with a photo the choice is left out, and kept as it is. */-->
-    <input th:unless="${photoVersion == null}" type="hidden" th:field="*{background}">
-    <div class="panel" th:if="${photoVersion == null}">
+    <div class="panel">
         <fieldset class="bg-picker">
             <legend><h2 th:text="#{editPet.background}">Bakgrund till bilden</h2>
-                <span class="hint" th:text="#{editPet.backgroundHint}">Syns bakom figuren tills du lägger till ett foto.</span></legend>
+                <span class="hint" th:text="${photoVersion != null} ? #{editPet.backgroundHintPhoto} : #{editPet.backgroundHint}">Syns bakom figuren.</span></legend>
             <div class="swatches">
                 <label class="swatch" th:each="b : ${backgroundOptions}">
                     <input type="radio" th:field="*{background}" th:value="${b}" th:attr="data-bg=${b.cssClass}">
                     <span class="pet-picture" th:classappend="${b.cssClass}">
-                        <img class="character" alt="" th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+                        <img th:if="${photoVersion != null}" class="pet-photo" alt="" th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
+                        <img th:unless="${photoVersion != null}" class="character" alt="" th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
                     </span>
                     <span th:text="#{${b.messageKey}}">Ljusrosa</span>
                 </label>

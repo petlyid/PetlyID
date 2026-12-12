@@ -58,11 +58,10 @@
         <p class="list-footer" th:text="#{claim.phoneHint}">Så att den som hittar djuret kan kontakta dig</p>
         </th:block>
 
-        <!-- ===== 2: the background behind the cartoon, as colour dots. A photo fills the whole
-             circle and hides the colour, so with a photo the dots are left out (the choice is kept).
-             Tapping a dot paints the circle above at once (the script at the bottom). ===== -->
-        <th:block th:if="${step == 2}">
-        <fieldset class="dot-picker" th:if="${photoVersion == null}">
+        <!-- ===== 2: the background colour, as dots: a ring around the photo, or the colour behind
+             the cartoon when there is no photo. Tapping a dot paints the picture above at once
+             (the script in pet-photo.html). ===== -->
+        <fieldset class="dot-picker" th:if="${step == 2}">
             <legend class="list-title" th:text="#{editPet.background}">Bakgrundsfärg</legend>
             <div class="dots">
                 <label class="dot" th:each="b : ${backgroundOptions}" th:title="#{${b.messageKey}}">
@@ -71,11 +70,9 @@
                     <span class="visually-hidden" th:text="#{${b.messageKey}}">Ljusrosa</span>
                 </label>
             </div>
-            <p class="dot-hint" th:text="#{editPet.backgroundHint}">Syns bakom figuren tills du lägger till ett foto.</p>
+            <p class="dot-hint" th:text="${photoVersion != null} ? #{editPet.backgroundHintPhoto} : #{editPet.backgroundHint}">Syns bakom figuren.</p>
             <span class="field-error" th:if="${#fields.hasErrors('background')}" th:text="#{editPet.backgroundError}">Välj en av bakgrunderna</span>
         </fieldset>
-        <input th:unless="${photoVersion == null}" type="hidden" th:field="*{background}">
-        </th:block>
 
         <!-- ===== 3: breed and description ===== -->
         <th:block th:if="${step == 3}">

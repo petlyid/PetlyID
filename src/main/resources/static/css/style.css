@@ -150,6 +150,9 @@ p { margin: 0 0 1rem; }
 .bg-plum { background: var(--plum); }
 .bg-grey { background: #ececee; }
 .pet-picture .pet-photo { width: 100%; height: 100%; object-fit: cover; }
+/* With a photo the chosen colour is a frame around it (padding in %, so it scales with the picture) */
+.pet-picture:has(> .pet-photo) { padding: 4.5%; }
+.pet-picture > .pet-photo { border-radius: 14px; }
 .pet-picture .character { width: 62%; height: auto; }
 
 /* Tag page: picture on top on phones, beside the text on wide screens. */
@@ -793,3 +796,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .dot-hint { margin: .7rem auto 0; max-width: 300px; font-size: .85rem; color: var(--muted); }
 .photo-section .pet-picture { transition: background-color .25s ease; }
 @media (prefers-reduced-motion: reduce) { .photo-section .pet-picture { transition: none; } }
+
+/* The photo inside the colour frame follows the shape of its picture */
+.photo-hero .pet-picture > .pet-photo, .success-picture .pet-picture > .pet-photo, .row-pic > .pet-photo { border-radius: 50%; }
+.photo-row .pet-picture > .pet-photo, .review-pet .pet-picture > .pet-photo, .swatch .pet-picture > .pet-photo { border-radius: 7px; }

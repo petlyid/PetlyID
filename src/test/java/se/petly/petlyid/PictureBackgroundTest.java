@@ -20,7 +20,6 @@ import se.petly.petlyid.user.Role;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -105,23 +104,21 @@ class PictureBackgroundTest {
         });
     }
 
-    /** A photo fills the whole picture and hides the colour, so the colours are only offered without one. */
+    /** Without a photo the colour is behind the cartoon; with one it is a frame around the photo. */
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
-    void coloursAreOnlyOfferedWithoutAPhoto() throws Exception {
+    void hintSaysWhereTheColourShows() throws Exception {
         mvc.perform(get("/pets/BELLA234/steps/2"))
                 .andExpect(content().string(containsString("data-bg=\"bg-rose\"")))
-                .andExpect(content().string(containsString("Syns bakom figuren tills du lägger till ett foto.")));
+                .andExpect(content().string(containsString("Syns bakom figuren.")));
 
-        Pet bella = pets.findById("BELLA234").orElseThrow();
-        bella.setBackground(PictureBackground.PLUM);
         petService.setPhoto("BELLA234", users.findByEmailIgnoreCase("owner@test.se").orElseThrow(), tinyJpeg());
         em.flush();
 
         for (String page : new String[] {"/pets/BELLA234/steps/2", "/pets/BELLA234/edit"}) {
             mvc.perform(get(page))
-                    .andExpect(content().string(not(containsString("data-bg="))))
-                    .andExpect(content().string(containsString("type=\"hidden\" id=\"background\" name=\"background\" value=\"PLUM\"")));
+                    .andExpect(content().string(containsString("data-bg=\"bg-rose\"")))
+                    .andExpect(content().string(containsString("Syns som en ram runt fotot.")));
         }
     }
 
