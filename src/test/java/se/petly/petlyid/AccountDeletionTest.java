@@ -190,12 +190,12 @@ class AccountDeletionTest {
                         not(containsString("070-123")))));
 
         mvc.perform(post("/my/claim/BELLA234").with(csrf()).with(user("bertil@test.se").roles("OWNER"))
-                .param("petName", "Pixel"));
+                .param("petName", "Pixel").param("species", "CAT").param("contactPhone", "070-000 00 00"));
         commit();
         Pet tag = pets.findById("BELLA234").orElseThrow();
         assertThat(tag.getOwner().getEmail()).isEqualTo("bertil@test.se");
         assertThat(tag.getPetName()).isEqualTo("Pixel");
-        assertThat(tag.getContactPhone()).isNull();
+        assertThat(tag.getContactPhone()).isEqualTo("070-000 00 00"); // the new owner's, none of the old
     }
 
     @Test

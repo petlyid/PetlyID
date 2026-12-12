@@ -6,6 +6,7 @@
                 publicContactName, publicContactPhone, publicContactEmail, hasPublicContact(),
                 updatedDate, code, character
                 ${photoVersion}: set when the pet has a photo (null = show the species cartoon)
+                secondContactName, secondContactPhone: the optional second person, always public
      Contact details: ONLY use the public... versions. They are null when the owner chose to
      hide the detail. This page is also the static archive page, which anyone can read. -->
 <head th:replace="~{fragments :: head(${pet.petName})}"></head>
@@ -47,6 +48,8 @@
                 <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="#{tag.call(${pet.publicContactPhone})}">Ring 070-123 45 67</span></a>
             <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}">
                 <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="#{tag.email(${pet.publicContactEmail})}">Mejla anna@example.se</span></a>
+            <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="'tel:' + ${pet.secondContactPhone}">
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">Ring Erik 070-765 43 21</span></a>
             <p class="contact-address" th:if="${pet.publicContactAddress}">
                 <span class="hint" th:text="#{tag.address}">Adress</span><br>
                 <span th:text="${pet.publicContactAddress}">Storgatan 1, 123 45 Staden</span></p>

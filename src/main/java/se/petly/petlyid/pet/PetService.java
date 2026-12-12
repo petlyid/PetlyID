@@ -134,7 +134,8 @@ public class PetService {
     }
 
     /**
-     * Activates the tag for this user and gives the pet its name and species, in one
+     * Activates the tag for this user and gives the pet its name, species and the owner's
+     * phone number, in one
      * transaction: if the tag turns out to be taken, nothing is saved.
      */
     public Pet claimAsNewPet(String code, AppUser user, NewPetForm form) {
@@ -143,6 +144,7 @@ public class PetService {
         if (wasFree) { // a second press of the button must not rename a pet already set up
             pet.setPetName(form.getPetName().trim());
             pet.setSpecies(form.getSpecies());
+            pet.setContactPhone(form.getContactPhone() == null ? null : form.getContactPhone().trim());
         }
         return pet; // saved automatically when the transaction ends
     }

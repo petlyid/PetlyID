@@ -64,6 +64,20 @@
     <a th:href="'mailto:' + ${contactEmail}" th:text="${contactEmail}">petly.id.uf@outlook.com</a>
 </footer>
 
+<!-- The progress bar of the step-by-step pet form (claim.html is step 1, pet-steps.html the rest):
+     "Steg 2 av 5" and one segment per step, named by steps.name1, steps.name2, ... -->
+    <div class="progress" th:fragment="progress(step, lastStep)">
+        <p class="progress-count" th:text="#{steps.count(${step}, ${lastStep})}">Steg 2 av 4</p>
+        <ol class="progress-bar" th:attr="aria-label=#{steps.progress}">
+            <li th:each="i : ${#numbers.sequence(1, lastStep)}"
+                th:classappend="${i < step} ? 'done' : (${i == step} ? 'current' : '')"
+                th:attr="aria-current=${i == step} ? 'step' : null">
+                <span th:text="#{steps.name__${i}__}">Djuret</span>
+            </li>
+        </ol>
+    </div>
+
+
 <div th:fragment="messages">
     <p class="notice success" th:if="${message}" th:text="${message}"></p>
     <p class="notice error" th:if="${error}" th:text="${error}"></p>

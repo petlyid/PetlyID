@@ -64,6 +64,10 @@ public class Pet implements Persistable<String> {
     private String contactEmail;
     private String contactAddress;
 
+    /** An optional second person to call (name and phone), shown on the pet's page when filled in. */
+    private String secondContactName;
+    private String secondContactPhone;
+
     /** Whether each contact detail is shown on the public tag page and in the static archive. */
     @Column(nullable = false)
     private boolean showContactName = true;
@@ -146,6 +150,8 @@ public class Pet implements Persistable<String> {
         contactPhone = null;
         contactEmail = null;
         contactAddress = null;
+        secondContactName = null;
+        secondContactPhone = null;
         showContactName = true;
         showContactPhone = true;
         showContactEmail = false;
@@ -177,9 +183,15 @@ public class Pet implements Persistable<String> {
     public String getPublicContactEmail() { return showContactEmail ? contactEmail : null; }
     public String getPublicContactAddress() { return showContactAddress ? contactAddress : null; }
 
+    /** The second contact person shown on the pet's page ("Erik, 070-…"), or null if none. */
+    public String getSecondContactSummary() {
+        if (secondContactPhone == null) return null;
+        return secondContactName == null ? secondContactPhone : secondContactName + ", " + secondContactPhone;
+    }
+
     /** True if a finder can see at least one way to reach the owner. */
     public boolean hasPublicContact() {
-        return getPublicContactPhone() != null || getPublicContactEmail() != null;
+        return getPublicContactPhone() != null || getPublicContactEmail() != null || secondContactPhone != null;
     }
 
     public String getCode() { return code; }
@@ -207,6 +219,10 @@ public class Pet implements Persistable<String> {
     public void setShowContactName(boolean showContactName) { this.showContactName = showContactName; }
     public boolean isShowContactPhone() { return showContactPhone; }
     public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
+    public String getSecondContactName() { return secondContactName; }
+    public void setSecondContactName(String secondContactName) { this.secondContactName = secondContactName; }
+    public String getSecondContactPhone() { return secondContactPhone; }
+    public void setSecondContactPhone(String secondContactPhone) { this.secondContactPhone = secondContactPhone; }
     public String getContactAddress() { return contactAddress; }
     public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
     public boolean isShowContactAddress() { return showContactAddress; }

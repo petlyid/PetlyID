@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<!-- The step-by-step form for a pet's information (PetStepsController), one step per page.
+     ${step}: 1 the pet (name, species, phone; for a new tag this step is claim.html),
+     2 photo, 3 breed and description, 4 contact, 5 review.
+     Each input's th:field must match a field in PetForm.java, and the controller's STEP_FIELDS
+     says which fields a step saves. The buttons sit outside the <form> (form="step-form"),
+     so step 2 can have the photo's own forms in between. -->
+<head th:replace="~{fragments :: head(#{steps.title__${step}__})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="card steps">
+    <div th:replace="~{fragments :: progress(${step}, ${lastStep})}"></div>
+
+    <div class="page-head">
+        <h1 th:text="#{steps.heading__${step}__(${pet.petName} ?: #{editPet.yourPet})}">Berätta om Bella</h1>
+        <p class="lead small" th:text="#{steps.lead__${step}__(${pet.petName} ?: #{editPet.yourPet})}">Det här visas för den som hittar djuret.</p>
+    </div>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <form id="step-form" th:if="${step < lastStep}" th:action="@{/pets/{c}/steps/{s}(c=${pet.code},s=${step})}"
+          th:object="${form}" method="post">
+        <input type="hidden" th:field="*{version}">
+
+        <!-- ===== 1: the pet (name, species, phone: all three needed) ===== -->
+        <div class="panel" th:if="${step == 1}">
+            <label><th:block th:text="#{editPet.name}">Namn</th:block>
+                <input th:field="*{petName}" required maxlength="100" autocomplete="off"
+                       th:attr="aria-invalid=${#fields.hasErrors('petName')} ? 'true' : null">
+                <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span>
+            </label>
+            <label><th:block th:text="#{editPet.species}">Djurslag</th:block>
+                <select th:field="*{species}" required
+                        th:attr="aria-invalid=${#fields.hasErrors('species')} ? 'true' : null">
+                    <option value="" th:text="#{editPet.choose}">Välj…</option>
+                    <option th:each="s : ${speciesOptions}" th:value="${s}" th:text="#{${s.messageKey}}">Hund</option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{steps.speciesRequired}">Välj vilket slags djur det är</span>
+            </label>
+            <label><th:block th:text="#{steps.yourPhone}">Ditt telefonnummer</th:block>
+                <input th:field="*{contactPhone}" type="tel" maxlength="50" autocomplete="tel" required
+                       th:attr="aria-invalid=${#fields.hasErrors('contactPhone')} ? 'true' : null">
+                <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span>
+            </label>
+        </div>
+
+        <!-- ===== 2: photo (below, its own forms) and the background behind it ===== -->
+        <div class="panel" th:if="${step == 2}">
+            <fieldset class="bg-picker">
+                <legend><h2 th:text="#{editPet.background}">Bakgrund till bilden</h2>
+                    <span class="hint" th:text="#{editPet.backgroundHint}">Visas bakom fotot</span></legend>
+                <div class="swatches">
+                    <label class="swatch" th:each="b : ${backgroundOptions}">
+                        <input type="radio" th:field="*{background}" th:value="${b}">
+                        <span class="pet-picture" th:classappend="${b.cssClass}">
+                            <img class="character" alt="" th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+                        </span>
+                        <span th:text="#{${b.messageKey}}">Ljusrosa</span>
+                    </label>
+                </div>
+                <span class="field-error" th:if="${#fields.hasErrors('background')}" th:text="#{editPet.backgroundError}">Välj en av bakgrunderna</span>
+            </fieldset>
+        </div>
+
+        <!-- ===== 3: breed and description ===== -->
+        <div class="panel" th:if="${step == 3}">
+            <label><th:block th:text="#{editPet.breed}">Ras eller typ</th:block> <span class="hint" th:text="#{editPet.breedHint}">Till exempel labrador</span>
+                <input th:field="*{breed}" maxlength="100">
+                <span class="field-error" th:if="${#fields.hasErrors('breed')}" th:errors="*{breed}"></span>
+            </label>
+            <label><th:block th:text="#{editPet.description}">Beskrivning</th:block>
+                <textarea th:field="*{description}" rows="5" maxlength="2000"
+                          th:placeholder="#{editPet.descriptionPlaceholder}"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+            </label>
+        </div>
+
+        <!-- ===== 4: contact: what to show about the owner, and an optional second person ===== -->
+        <th:block th:if="${step == 4}">
+        <div class="panel">
+            <h2 th:text="#{steps.aboutYou}">Om dig</h2>
+            <p class="hint" th:text="#{steps.contactHint}">Bocka ur ”Visa på djurets sida” för att hålla en uppgift privat.</p>
+            <label class="check check-first"><input type="checkbox" th:field="*{showContactPhone}">
+                <th:block th:text="#{steps.showPhone(${pet.contactPhone} ?: '')}">Visa 070-123 45 67 på djurets sida</th:block></label>
+            <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <span class="hint" th:text="#{editPet.optional}">Frivilligt</span>
+                <input th:field="*{contactName}" maxlength="100" autocomplete="name">
+                <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span>
+            </label>
+            <label class="check"><input type="checkbox" th:field="*{showContactName}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
+            <label><th:block th:text="#{editPet.address}">Adress</th:block> <span class="hint" th:text="#{editPet.optional}">Frivilligt</span>
+                <textarea th:field="*{contactAddress}" rows="2" maxlength="300" autocomplete="street-address"></textarea>
+                <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span>
+            </label>
+            <label class="check"><input type="checkbox" th:field="*{showContactAddress}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
+        </div>
+        <div class="panel">
+            <h2 th:text="#{steps.secondContact}">Extra kontaktperson</h2>
+            <p class="hint" th:text="#{steps.secondContactHint}">Någon mer att ringa om du inte svarar. Visas på djurets sida.</p>
+            <label><th:block th:text="#{editPet.contactName}">Namn</th:block>
+                <input th:field="*{secondContactName}" maxlength="100" autocomplete="off">
+                <span class="field-error" th:if="${#fields.hasErrors('secondContactName')}" th:errors="*{secondContactName}"></span>
+            </label>
+            <label><th:block th:text="#{editPet.phone}">Telefon</th:block>
+                <input th:field="*{secondContactPhone}" type="tel" maxlength="50" autocomplete="off">
+                <span class="field-error" th:if="${#fields.hasErrors('secondContactPhone')}" th:errors="*{secondContactPhone}"></span>
+            </label>
+        </div>
+        </th:block>
+    </form>
+
+    <!-- The photo, on step 2 (its own forms: pet-photo.html) -->
+    <div class="photo-card" id="photo" th:if="${step == 2}">
+        <th:block th:insert="~{pet-photo :: section('steps')}"></th:block>
+    </div>
+
+    <!-- ===== 5: review, close to what a finder sees ===== -->
+    <th:block th:if="${step == lastStep}">
+        <div class="panel review">
+            <div th:replace="~{:: reviewHead(#{steps.name1}, 1)}"></div>
+            <div class="review-pet">
+                <div class="pet-picture" th:classappend="${pet.background.cssClass}">
+                    <img th:if="${photoVersion != null}" class="pet-photo" th:alt="#{tag.photoAlt(${pet.petName})}"
+                         th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
+                    <img th:unless="${photoVersion != null}" class="character" alt=""
+                         th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+                </div>
+                <div>
+                    <p class="review-name" th:text="${pet.petName}">Bella</p>
+                    <p class="muted small" th:if="${pet.species != null or pet.breed != null}">
+                        <span th:if="${pet.species}" th:text="#{${pet.species.messageKey}}">Hund</span><span
+                            th:if="${pet.species != null and pet.breed != null}"> · </span><span
+                            th:text="${pet.breed}">Labrador</span>
+                    </p>
+                    <a class="small" th:href="@{/pets/{c}/steps/2(c=${pet.code})}"
+                       th:text="${photoVersion == null} ? #{steps.addPhoto} : #{steps.changePhoto}">Lägg till foto</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel review">
+            <div th:replace="~{:: reviewHead(#{steps.name3}, 3)}"></div>
+            <p class="review-text" th:if="${pet.description}" th:text="${pet.description}">Snäll, lite blyg.</p>
+            <p class="muted" th:unless="${pet.description}" th:text="#{steps.empty}">Inget ifyllt</p>
+        </div>
+
+        <div class="panel review">
+            <div th:replace="~{:: reviewHead(#{steps.name4}, 4)}"></div>
+            <dl class="review-list">
+                <th:block th:replace="~{:: reviewRow(#{editPet.phone}, ${pet.contactPhone}, ${pet.showContactPhone})}"></th:block>
+                <th:block th:replace="~{:: reviewRow(#{editPet.contactName}, ${pet.contactName}, ${pet.showContactName})}"></th:block>
+                <th:block th:replace="~{:: reviewRow(#{editPet.address}, ${pet.contactAddress}, ${pet.showContactAddress})}"></th:block>
+                <th:block th:replace="~{:: reviewRow(#{steps.secondContact}, ${pet.secondContactSummary}, true)}"></th:block>
+            </dl>
+            <p class="notice error" th:unless="${pet.hasPublicContact()}" th:text="#{steps.noPublicContact}">
+                Den som hittar djuret ser inget sätt att nå dig.</p>
+        </div>
+    </th:block>
+
+    <!-- Next / Back / Skip -->
+    <div class="form-actions">
+        <button th:if="${step < lastStep}" type="submit" form="step-form" class="block big"
+                th:text="${step == lastStep - 1} ? #{steps.toReview} : #{steps.next}">Nästa</button>
+        <a th:if="${step == lastStep}" class="button block big" th:href="@{/pets/{c}/steps/done(c=${pet.code})}"
+           th:text="#{steps.finish}">Klar</a>
+        <div class="button-row">
+            <a th:if="${step > 1}" class="button secondary" th:href="@{/pets/{c}/steps/{s}(c=${pet.code},s=${step - 1})}"
+               th:text="#{steps.back}">Tillbaka</a>
+            <a th:if="${step > 1 and step < lastStep}" class="button secondary"
+               th:href="@{/pets/{c}/steps/{s}(c=${pet.code},s=${step + 1})}" th:text="#{steps.skip}">Hoppa över</a>
+            <a th:if="${step == 1}" class="button secondary" th:href="@{/my/pets}"
+               th:text="#{steps.later}">Fortsätt senare</a>
+        </div>
+    </div>
+</main>
+<th:block th:if="${step == 2}"><script th:replace="~{pet-photo :: script}"></script></th:block>
+<footer th:replace="~{fragments :: footer}"></footer>
+
+<th:block th:remove="all">
+<!--/* A review section's heading with its "Change" link */-->
+<div class="review-head" th:fragment="reviewHead(title, toStep)">
+    <h2 th:text="${title}">Djuret</h2>
+    <a th:href="@{/pets/{c}/steps/{s}(c=${pet.code},s=${toStep})}" th:attr="aria-label=#{steps.editStep(${title})}">
+        <svg th:replace="~{fragments :: icon-edit}"></svg><span th:text="#{common.edit}">Ändra</span></a>
+</div>
+<!--/* One contact detail on the review step, with "Visas" or "Dold" */-->
+<th:block th:fragment="reviewRow(label, value, shown)">
+    <th:block th:if="${value != null}">
+    <dt th:text="${label}">Telefon</dt>
+    <dd><span th:text="${value}">070-123 45 67</span>
+        <span class="chip" th:classappend="${shown} ? 'shown' : 'not-shown'"
+              th:text="${shown} ? #{steps.shown} : #{steps.hidden}">Visas</span></dd>
+    </th:block>
+</th:block>
+</th:block>
+</body>
+</html>

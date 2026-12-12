@@ -40,6 +40,13 @@ public class PetForm {
     @Size(max = InputLimits.ADDRESS, message = "{error.tooLong}")
     private String contactAddress;
 
+    /** An optional second person to call. Shown on the pet's page when filled in. */
+    @Size(max = InputLimits.CONTACT_NAME, message = "{error.tooLong}")
+    private String secondContactName;
+
+    @Size(max = InputLimits.PHONE, message = "{error.tooLong}")
+    private String secondContactPhone;
+
     /** "Show on the tag page" checkboxes. An unticked box sends nothing, which binds as false. */
     private boolean showContactName;
     private boolean showContactPhone;
@@ -65,6 +72,8 @@ public class PetForm {
         f.showContactEmail = pet.isShowContactEmail();
         f.contactAddress = pet.getContactAddress();
         f.showContactAddress = pet.isShowContactAddress();
+        f.secondContactName = pet.getSecondContactName();
+        f.secondContactPhone = pet.getSecondContactPhone();
         return f;
     }
 
@@ -82,6 +91,8 @@ public class PetForm {
         pet.setShowContactEmail(showContactEmail);
         pet.setContactAddress(clean(contactAddress));
         pet.setShowContactAddress(showContactAddress);
+        pet.setSecondContactName(clean(secondContactName));
+        pet.setSecondContactPhone(clean(secondContactPhone));
     }
 
     private static String clean(String s) {
@@ -118,6 +129,11 @@ public class PetForm {
     public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
     public boolean isShowContactEmail() { return showContactEmail; }
     public void setShowContactEmail(boolean showContactEmail) { this.showContactEmail = showContactEmail; }
+
+    public String getSecondContactName() { return secondContactName; }
+    public void setSecondContactName(String secondContactName) { this.secondContactName = secondContactName; }
+    public String getSecondContactPhone() { return secondContactPhone; }
+    public void setSecondContactPhone(String secondContactPhone) { this.secondContactPhone = secondContactPhone; }
 
     public String getContactAddress() { return contactAddress; }
     public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
