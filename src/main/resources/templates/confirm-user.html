@@ -15,11 +15,11 @@
             <th:block th:text="#{confirmUser.role}">Roll:</th:block> <strong th:text="#{${'role.' + user.role}}">Ägare</strong>
         </p>
 
-        <p th:text="#{confirmUser.text}">Personen kan inte logga in längre.</p>
+        <p th:text="#{confirmUser.text}">Användaren kan inte längre logga in.</p>
 
         <th:block th:if="${!pets.isEmpty()}">
             <p th:text="${pets.size() == 1} ? #{confirmUser.oneTag} : #{confirmUser.manyTags(${pets.size()})}">
-                De här brickorna kopplas bort från personen:</p>
+                De här brickorna kopplas bort från användaren:</p>
             <ul>
                 <li th:each="p : ${pets}">
                     <span class="code" th:text="${p.code}">ABCD2345</span>
@@ -28,10 +28,10 @@
             </ul>
             <p th:text="#{confirmUser.erased}">Djurens uppgifter raderas.</p>
         </th:block>
-        <p th:if="${pets.isEmpty()}" th:text="#{confirmUser.noTags}">Personen har inga brickor.</p>
+        <p th:if="${pets.isEmpty()}" th:text="#{confirmUser.noTags}">Användaren har inga brickor.</p>
 
         <input type="hidden" name="version" th:value="${version}">
-        <button type="submit" class="danger" th:text="#{confirmUser.confirm}">Bekräfta borttagning</button>
+        <button type="submit" class="danger" th:text="#{confirmUser.confirm}">Ja, ta bort</button>
         <a class="button secondary" th:href="@{/admin/users}" th:text="#{common.cancel}">Avbryt</a>
     </form>
 </main>

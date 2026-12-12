@@ -188,7 +188,7 @@ class PetStepsTest {
                         not(containsString(">Dold<")),
                         containsString("/pets/BELLA234/steps/done"))));
         mvc.perform(get("/pets/BELLA234/steps/done").with(user("anna@test.se").roles("OWNER")))
-                .andExpect(content().string(containsString("Klart! Bellas sida är redo")));
+                .andExpect(content().string(containsString("Klart! Nu har Bella en egen sida")));
     }
 
     @Test
@@ -226,10 +226,10 @@ class PetStepsTest {
     void phoneNumbersMustLookLikePhoneNumbers() throws Exception {
         mvc.perform(step(1).param("petName", "Bella").param("species", "DOG").param("contactPhone", "ring mig"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Skriv ett telefonnummer")));
+                .andExpect(content().string(containsString("Skriv ett giltigt telefonnummer")));
         mvc.perform(step(4).param("secondContactPhone", "12"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Skriv ett telefonnummer")));
+                .andExpect(content().string(containsString("Skriv ett giltigt telefonnummer")));
         mvc.perform(step(1).param("petName", "Bella").param("species", "DOG").param("contactPhone", "+46 (0)70-123 45 67"))
                 .andExpect(redirectedUrl("/pets/BELLA234/steps/2"));
     }

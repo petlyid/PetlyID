@@ -114,11 +114,11 @@ class AdminResetPasswordTest {
         mvc.perform(get("/admin/users/" + annaId + "/reset-password").param("version", "0"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("Återställa lösenordet för anna@test.se?"),
+                        containsString("Återställ lösenordet för anna@test.se?"),
                         containsString("visas bara en gång"),
                         containsString("action=\"/admin/users/" + annaId + "/reset-password\""),
                         containsString("name=\"version\" value=\"0\""),
-                        containsString("Bekräfta återställning"),
+                        containsString("Ja, återställ"),
                         containsString("Avbryt"))));
         commit();
 
