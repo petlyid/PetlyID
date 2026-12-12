@@ -735,6 +735,6 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .steps .link-row.hero-row .row-value.strong { order: 0; font-size: 1.35rem; font-weight: 600; color: var(--ink); }
 .steps .link-row.hero-row .row-label { font-size: .9rem; color: var(--muted); }
 .steps .link-row .chip { font-weight: 500; }
-/* 16px from the heading (or its lead text) to the content in the step flow */
-.card.steps .page-head, .card.simple.steps .page-head { margin-bottom: 16px; }
+/* 8px from the heading (or its lead text) to the content in the step flow */
+.card.steps .page-head, .card.simple.steps .page-head { margin-bottom: 8px; }
 .card.steps .page-head > :last-child { margin-bottom: 0; }
