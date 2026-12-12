@@ -530,7 +530,13 @@ legend h2 { margin: 0; }
 .contact-address { margin: 1rem 0 0; white-space: pre-line; }
 
 /* ---------- welcome screen for a scanned new tag (tag-unclaimed.html) ---------- */
-.welcome-screen { padding-top: clamp(2rem, 8vh, 5rem); }
+/* Fills the screen so the contact line sits just above the bottom edge; the content is
+   centred in the space above it. 58px is the top bar, 80px the footer. */
+.welcome-screen {
+  min-height: calc(100vh - 58px - 80px); min-height: calc(100svh - 58px - 80px);
+  display: flex; flex-direction: column; justify-content: center;
+  padding-top: 2rem; padding-bottom: 2rem;
+}
 .welcome-picture {
   display: grid; place-items: center; width: 148px; height: 148px; margin: 0 auto 1.75rem;
   background: var(--pink-soft); border-radius: 50%;
