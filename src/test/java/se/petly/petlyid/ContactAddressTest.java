@@ -70,8 +70,8 @@ class ContactAddressTest {
     }
 
     @Test
-    void addressIsTooLongOver50Characters() throws Exception {
-        mvc.perform(save().param("contactPhone", "070").param("contactAddress", "x".repeat(51)))
+    void addressIsTooLongOver40Characters() throws Exception {
+        mvc.perform(save().param("contactPhone", "070").param("contactAddress", "x".repeat(41)))
                 .andExpect(status().isOk());
         assertThat(pets.findById("BELLA234").orElseThrow().getContactAddress()).isNull();
     }

@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
- * Febo: the text fields on the pet take at most 50 characters and hold only text, except the
+ * Febo: the text fields on the pet take at most 40 characters and hold only text, except the
  * description ("Beskrivning"), which is free text. Names and the breed take letters only;
  * the address also takes digits. The phone numbers keep their own rule.
  */
@@ -106,12 +106,12 @@ class TextOnlyFieldsTest {
     }
 
     @Test
-    void everyTextFieldOnTheEditPageTakes50AndChecksTheLetters() throws Exception {
+    void everyTextFieldOnTheEditPageTakes40AndChecksTheLetters() throws Exception {
         String page = mvc.perform(get("/pets/BELLA234/edit").with(user("anna@test.se").roles("OWNER")))
                 .andReturn().getResponse().getContentAsString();
         for (String id : new String[]{"petName", "breed", "speciesOther", "contactName", "secondContactName", "contactAddress"}) {
             String tag = field(page, id);
-            assertThat(maxlength(tag)).as(id).isEqualTo(50);
+            assertThat(maxlength(tag)).as(id).isEqualTo(40);
             assertThat(tag).as(id).contains("pattern=\"[\\p{L}");
         }
         assertThat(field(page, "description")).doesNotContain("pattern=");

@@ -32,14 +32,14 @@ public final class InputLimits {
     public static final int CURRENT_PASSWORD_MAX = 100;
     private static final int BCRYPT_MAX_BYTES = 72;
 
-    /** Every text field on the pet takes at most 50 characters, except the description (Febo).
+    /** Every text field on the pet takes at most 40 characters, except the description (Febo).
      *  The columns are as wide or wider (pet_name, breed and contact_name are varchar(100),
-     *  species_other varchar(50)), which leaves room for values saved before. */
-    public static final int PET_NAME = 50;
-    public static final int BREED = 50;
+     *  species_other varchar(40)), which leaves room for values saved before. */
+    public static final int PET_NAME = 40;
+    public static final int BREED = 40;
     /** The owner's own name for the animal when they pick Annat ("Marsvin"). */
-    public static final int SPECIES_OTHER = 50;
-    public static final int CONTACT_NAME = 50;
+    public static final int SPECIES_OTHER = 40;
+    public static final int CONTACT_NAME = 40;
     /** pet.contact_phone is varchar(50), but a phone number is never longer than this (spaces included). */
     public static final int PHONE = 20;
     /**
@@ -49,7 +49,7 @@ public final class InputLimits {
      */
     public static final String PHONE_PATTERN = "^$|^\\+?(?:[ ()-]*[0-9]){6,15}[ ()-]*$";
     /** pet.contact_address is varchar(300), which leaves room for addresses saved before. */
-    public static final int ADDRESS = 50;
+    public static final int ADDRESS = 40;
     /**
      * Names and the breed: letters only (å, ä, ö, é and so on included), with spaces, hyphens,
      * apostrophes, full stops and commas between words, e.g. "Anna-Karin", "O'Brien",
