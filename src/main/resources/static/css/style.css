@@ -689,7 +689,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 /* Type of animal as picture tiles */
 .species-picker { margin: 0 0 1.5rem; padding: 0; border: 0; min-width: 0; }
 .species-picker legend { padding: 0; }
-.species-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
+.species-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
 .species-tile { position: relative; margin: 0; text-align: center; font-size: .8rem; font-weight: 500; cursor: pointer; }
 .species-tile input { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; min-height: 0; }
 .species-pic {
@@ -703,7 +703,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .species-picker .species-other { display: none; }
 .species-picker:has(input[value=OTHER]:checked) .species-other { display: block; }
 .species-picker .list-group.species-other { margin-top: 1rem; }
-.species-tile .tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.species-tile .tile-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .species-tile input:focus-visible + .species-pic { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 /* Step 2: the photo is the big thing, the background colours are dots under it */
