@@ -1,7 +1,6 @@
 package se.petly.petlyid.pet;
 
 import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -37,10 +36,6 @@ public class PetForm {
     @Pattern(regexp = InputLimits.PHONE_PATTERN, message = "{error.phone.invalid}")
     private String contactPhone;
 
-    @Email(message = "{error.email.invalid}")
-    @Size(max = InputLimits.EMAIL, message = "{error.tooLong}")
-    private String contactEmail;
-
     /** Optional: the owner's home address. */
     @Size(max = InputLimits.ADDRESS, message = "{error.tooLong}")
     private String contactAddress;
@@ -56,7 +51,6 @@ public class PetForm {
     /** "Show on the tag page" checkboxes. An unticked box sends nothing, which binds as false. */
     private boolean showContactName;
     private boolean showContactPhone;
-    private boolean showContactEmail;
     private boolean showContactAddress;
 
     /** The pet's version when the form was shown; sent back in a hidden field. */
@@ -73,10 +67,8 @@ public class PetForm {
         f.description = pet.getDescription();
         f.contactName = pet.getContactName();
         f.contactPhone = pet.getContactPhone();
-        f.contactEmail = pet.getContactEmail();
         f.showContactName = pet.isShowContactName();
         f.showContactPhone = pet.isShowContactPhone();
-        f.showContactEmail = pet.isShowContactEmail();
         f.contactAddress = pet.getContactAddress();
         f.showContactAddress = pet.isShowContactAddress();
         f.secondContactName = pet.getSecondContactName();
@@ -93,10 +85,8 @@ public class PetForm {
         pet.setDescription(clean(description));
         pet.setContactName(clean(contactName));
         pet.setContactPhone(clean(contactPhone));
-        pet.setContactEmail(clean(contactEmail));
         pet.setShowContactName(showContactName);
         pet.setShowContactPhone(true); // the phone number is always public
-        pet.setShowContactEmail(showContactEmail);
         pet.setContactAddress(clean(contactAddress));
         pet.setShowContactAddress(showContactAddress);
         pet.setSecondContactName(clean(secondContactName));
@@ -131,14 +121,10 @@ public class PetForm {
     public void setContactName(String contactName) { this.contactName = contactName; }
     public String getContactPhone() { return contactPhone; }
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
-    public String getContactEmail() { return contactEmail; }
-    public void setContactEmail(String contactEmail) { this.contactEmail = contactEmail; }
     public boolean isShowContactName() { return showContactName; }
     public void setShowContactName(boolean showContactName) { this.showContactName = showContactName; }
     public boolean isShowContactPhone() { return showContactPhone; }
     public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
-    public boolean isShowContactEmail() { return showContactEmail; }
-    public void setShowContactEmail(boolean showContactEmail) { this.showContactEmail = showContactEmail; }
 
     public String getSecondContactName() { return secondContactName; }
     public void setSecondContactName(String secondContactName) { this.secondContactName = secondContactName; }

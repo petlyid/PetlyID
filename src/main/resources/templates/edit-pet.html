@@ -72,11 +72,6 @@
             <span class="field-error" id="contact-required" role="alert" th:if="${#fields.hasErrors('phoneGiven')}" th:errors="*{phoneGiven}">Fyll i ditt telefonnummer</span>
         </label>
         <p class="hint" th:text="#{editPet.phoneAlwaysShown}">Telefonnumret visas alltid på djurets sida.</p>
-        <label><th:block th:text="#{editPet.email}">E-post</th:block>
-            <input th:field="*{contactEmail}" type="email" inputmode="email" maxlength="255" autocomplete="email">
-            <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
-        </label>
-        <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
         <label><th:block th:text="#{editPet.address}">Adress</th:block> <span class="hint" th:text="#{editPet.optional}">Frivilligt</span>
             <textarea th:field="*{contactAddress}" rows="2" maxlength="300" autocomplete="street-address"></textarea>
             <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span>

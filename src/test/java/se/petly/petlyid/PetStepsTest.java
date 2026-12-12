@@ -144,10 +144,10 @@ class PetStepsTest {
                         containsString("070-123 45 67"), not(containsString("role=\"switch\"")),
                         containsString("Det du fyller i här syns för alla som skannar brickan."),
                         containsString("secondContactPhone"),
-                        containsString("type=\"email\""))));
+                        not(containsString("contactEmail")))));
         mvc.perform(step(4).param("contactName", "Anna")
                         .param("contactAddress", "Storgatan 1")
-                        .param("contactEmail", "anna@example.se")
+                        .param("contactEmail", "anna@example.se") // pets have no email any more: ignored
                         .param("showContactPhone", "false") // not a field of this step: ignored
                         .param("secondContactName", "Erik").param("secondContactPhone", "070-765 43 21"))
                 .andExpect(redirectedUrl("/pets/BELLA234/steps/5"));
@@ -156,8 +156,6 @@ class PetStepsTest {
         assertThat(saved.isShowContactName()).isTrue();
         assertThat(saved.isShowContactPhone()).isTrue();
         assertThat(saved.isShowContactAddress()).isTrue();
-        assertThat(saved.getContactEmail()).isEqualTo("anna@example.se");
-        assertThat(saved.isShowContactEmail()).isTrue();
         assertThat(saved.getSecondContactName()).isEqualTo("Erik");
         assertThat(saved.getSecondContactPhone()).isEqualTo("070-765 43 21");
 
@@ -166,7 +164,7 @@ class PetStepsTest {
                         containsString("tel:070-765 43 21"),
                         containsString("Erik: 070-765 43 21"),
                         containsString("aria-label=\"Ring Erik, 070-765 43 21\""),
-                        containsString("mailto:anna@example.se"),
+                        not(containsString("anna@example.se")),
                         containsString("Anna: 070-123 45 67"),
                         containsString("Storgatan 1"))));
     }

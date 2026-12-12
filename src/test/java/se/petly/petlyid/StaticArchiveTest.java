@@ -60,8 +60,6 @@ class StaticArchiveTest {
         bella.setSpecies(Species.DOG);
         bella.setContactName("Anna");
         bella.setContactPhone("0701234567");
-        bella.setContactEmail("bella-contact@test.se");
-        bella.setShowContactEmail(true); // hidden by default; this test needs it shown
         bella.setOwner(anna);
         pets.save(bella);
 
@@ -134,7 +132,7 @@ class StaticArchiveTest {
     void activatedTagShowsPublicInfoOnly() throws Exception {
         String page = exportZip().get("t/BELLA234/index.html");
 
-        assertThat(page).contains("Bella", "Anna", "0701234567", "bella-contact@test.se");
+        assertThat(page).contains("Bella", "Anna", "0701234567");
         assertThat(page).doesNotContain("BELLA234"); // the tag code is never shown
         assertThat(page).doesNotContain("anna-account@test.se"); // the owner's account email is never public
     }

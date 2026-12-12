@@ -64,7 +64,6 @@ public class Pet implements Persistable<String> {
 
     private String contactName;
     private String contactPhone;
-    private String contactEmail;
     private String contactAddress;
 
     /** An optional second person to call (name and phone), shown on the pet's page when filled in. */
@@ -77,9 +76,7 @@ public class Pet implements Persistable<String> {
     @Column(nullable = false)
     private boolean showContactPhone = true;
     @Column(nullable = false)
-    private boolean showContactEmail = false; // email is private unless the owner ticks it
-    @Column(nullable = false)
-    private boolean showContactAddress = false; // so is the home address
+    private boolean showContactAddress = false; // the home address is private unless the owner ticks it
 
     @Column(nullable = false)
     private Instant createdAt;
@@ -152,13 +149,11 @@ public class Pet implements Persistable<String> {
         background = null;
         contactName = null;
         contactPhone = null;
-        contactEmail = null;
         contactAddress = null;
         secondContactName = null;
         secondContactPhone = null;
         showContactName = true;
         showContactPhone = true;
-        showContactEmail = false;
         showContactAddress = false;
         touch();
     }
@@ -184,7 +179,6 @@ public class Pet implements Persistable<String> {
 
     public String getPublicContactName() { return showContactName ? contactName : null; }
     public String getPublicContactPhone() { return showContactPhone ? contactPhone : null; }
-    public String getPublicContactEmail() { return showContactEmail ? contactEmail : null; }
     public String getPublicContactAddress() { return showContactAddress ? contactAddress : null; }
 
     /** The second contact person shown on the pet's page ("Erik, 070-…"), or null if none. */
@@ -195,7 +189,7 @@ public class Pet implements Persistable<String> {
 
     /** True if a finder can see at least one way to reach the owner. */
     public boolean hasPublicContact() {
-        return getPublicContactPhone() != null || getPublicContactEmail() != null || secondContactPhone != null;
+        return getPublicContactPhone() != null || secondContactPhone != null;
     }
 
     public String getCode() { return code; }
@@ -224,8 +218,6 @@ public class Pet implements Persistable<String> {
     public void setContactName(String contactName) { this.contactName = contactName; }
     public String getContactPhone() { return contactPhone; }
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
-    public String getContactEmail() { return contactEmail; }
-    public void setContactEmail(String contactEmail) { this.contactEmail = contactEmail; }
     public boolean isShowContactName() { return showContactName; }
     public void setShowContactName(boolean showContactName) { this.showContactName = showContactName; }
     public boolean isShowContactPhone() { return showContactPhone; }
@@ -238,8 +230,6 @@ public class Pet implements Persistable<String> {
     public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
     public boolean isShowContactAddress() { return showContactAddress; }
     public void setShowContactAddress(boolean showContactAddress) { this.showContactAddress = showContactAddress; }
-    public boolean isShowContactEmail() { return showContactEmail; }
-    public void setShowContactEmail(boolean showContactEmail) { this.showContactEmail = showContactEmail; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

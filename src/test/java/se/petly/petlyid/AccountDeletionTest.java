@@ -79,8 +79,6 @@ class AccountDeletionTest {
         bella.setBackground(PictureBackground.PLUM);
         bella.setContactName("Anna");
         bella.setContactPhone("070-123 45 67");
-        bella.setContactEmail("anna@test.se");
-        bella.setShowContactEmail(true);
         bella.setShowContactName(false);
         pets.save(bella);
         PetPhoto photo = new PetPhoto("BELLA234");
@@ -165,9 +163,7 @@ class AccountDeletionTest {
         assertThat(bella.getDescription()).isNull();
         assertThat(bella.getContactName()).isNull();
         assertThat(bella.getContactPhone()).isNull();
-        assertThat(bella.getContactEmail()).isNull();
         assertThat(bella.getBackground()).isEqualTo(PictureBackground.PINK);
-        assertThat(bella.isShowContactEmail()).isFalse();
         assertThat(bella.isShowContactName()).isTrue();
 
         // Other people are untouched

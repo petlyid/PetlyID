@@ -62,13 +62,6 @@ class ContactAddressTest {
     }
 
     @Test
-    void emailAloneIsNotEnough() throws Exception {
-        mvc.perform(save().param("contactEmail", "anna@example.se"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Fyll i ditt telefonnummer")));
-    }
-
-    @Test
     void addressIsSavedButHiddenUnlessTicked() throws Exception {
         mvc.perform(save().param("contactPhone", "070-123 45 67").param("contactAddress", "Storgatan 1\n123 45 Staden"))
                 .andExpect(redirectedUrl("/pets/BELLA234/edit"));
