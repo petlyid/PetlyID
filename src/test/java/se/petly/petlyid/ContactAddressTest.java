@@ -54,17 +54,18 @@ class ContactAddressTest {
     }
 
     @Test
-    void phoneOrEmailIsRequired() throws Exception {
+    void phoneIsRequired() throws Exception {
         mvc.perform(save().param("contactAddress", "Storgatan 1"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Fyll i telefonnummer eller e-post, så att den som hittar ditt djur kan nå dig.")));
+                .andExpect(content().string(containsString("Fyll i ditt telefonnummer, så att den som hittar ditt djur kan nå dig.")));
         assertThat(pets.findById("BELLA234").orElseThrow().getContactAddress()).isNull();
     }
 
     @Test
-    void emailAloneIsEnough() throws Exception {
+    void emailAloneIsNotEnough() throws Exception {
         mvc.perform(save().param("contactEmail", "anna@example.se"))
-                .andExpect(redirectedUrl("/pets/BELLA234/edit"));
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Fyll i ditt telefonnummer")));
     }
 
     @Test

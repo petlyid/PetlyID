@@ -95,7 +95,7 @@ public class PetForm {
         pet.setContactPhone(clean(contactPhone));
         pet.setContactEmail(clean(contactEmail));
         pet.setShowContactName(showContactName);
-        pet.setShowContactPhone(showContactPhone);
+        pet.setShowContactPhone(true); // the phone number is always public
         pet.setShowContactEmail(showContactEmail);
         pet.setContactAddress(clean(contactAddress));
         pet.setShowContactAddress(showContactAddress);
@@ -150,17 +150,10 @@ public class PetForm {
     public boolean isShowContactAddress() { return showContactAddress; }
     public void setShowContactAddress(boolean showContactAddress) { this.showContactAddress = showContactAddress; }
 
-    /** A phone number or an email is required, so the owner can be reached. The rest is optional. */
+    /** The owner's phone number is required, so whoever finds the pet can always call.
+     *  It is always shown on the pet's page (see applyTo). The rest is optional. */
     @AssertTrue(message = "{error.contact.required}")
-    public boolean isPhoneOrEmailGiven() {
-        return clean(contactPhone) != null || clean(contactEmail) != null;
-    }
-
-    /** Contact details were entered, but none that lets a finder reach the owner is shown. */
-    public boolean isNoContactShown() {
-        boolean anyEntered = clean(contactPhone) != null || clean(contactEmail) != null;
-        boolean anyShown = (showContactPhone && clean(contactPhone) != null)
-                || (showContactEmail && clean(contactEmail) != null);
-        return anyEntered && !anyShown;
+    public boolean isPhoneGiven() {
+        return clean(contactPhone) != null;
     }
 }

@@ -67,16 +67,16 @@
             <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactName}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
-        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{contactPhone}" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}">
+        <label><th:block th:text="#{editPet.phone}">Telefon</th:block><span class="req" aria-hidden="true">*</span> <input th:field="*{contactPhone}" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}">
             <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span>
+            <span class="field-error" id="contact-required" role="alert" th:if="${#fields.hasErrors('phoneGiven')}" th:errors="*{phoneGiven}">Fyll i ditt telefonnummer</span>
         </label>
-        <label class="check"><input type="checkbox" th:field="*{showContactPhone}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
+        <p class="hint" th:text="#{editPet.phoneAlwaysShown}">Telefonnumret visas alltid på djurets sida.</p>
         <label><th:block th:text="#{editPet.email}">E-post</th:block>
             <input th:field="*{contactEmail}" type="email" inputmode="email" maxlength="255" autocomplete="email">
             <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
-        <p class="field-error" id="contact-required" role="alert" th:if="${#fields.hasErrors('phoneOrEmailGiven')}" th:errors="*{phoneOrEmailGiven}">Fyll i telefonnummer eller e-post</p>
         <label><th:block th:text="#{editPet.address}">Adress</th:block> <span class="hint" th:text="#{editPet.optional}">Frivilligt</span>
             <textarea th:field="*{contactAddress}" rows="2" maxlength="300" autocomplete="street-address"></textarea>
             <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span>
@@ -90,8 +90,6 @@
         <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{secondContactPhone}" type="tel" inputmode="tel" maxlength="20" autocomplete="off" pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}">
             <span class="field-error" th:if="${#fields.hasErrors('secondContactPhone')}" th:errors="*{secondContactPhone}"></span>
         </label>
-        <p class="notice error" th:if="*{noContactShown}" th:text="#{editPet.noContact}">
-            Både din telefon och din e-post är dolda.</p>
     </div>
 
     <div class="form-actions">
