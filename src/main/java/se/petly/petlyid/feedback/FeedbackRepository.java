@@ -17,8 +17,6 @@ public interface FeedbackRepository extends JpaRepository<Feedback, Long> {
 
     long countBySenderHashAndCreatedAtAfter(String senderHash, Instant since);
 
-    long countByCreatedAtAfter(Instant since);
-
     /** Forgets who sent old messages (the hash is only needed for the rate limit). */
     @Transactional
     @Modifying

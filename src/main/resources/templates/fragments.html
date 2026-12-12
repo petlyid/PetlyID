@@ -10,6 +10,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' · Petly ID'">Petly ID</title>
+    <!--/* Tag pages (live and archive) set ${noindex}: they are for whoever scans the tag,
+         not for search engines. See also static/robots.txt. */-->
+    <meta name="robots" content="noindex" th:if="${noindex}">
     <link rel="icon" type="image/svg+xml" th:href="${archive} ? ${root} + 'images/favicon.svg' : @{/images/favicon.svg}">
     <link rel="stylesheet" th:href="${archive} ? ${root} + 'css/style.css' : @{/css/style.css}">
     <!--/* Our own form error messages instead of the browser's bubble (js/form-errors.js). */-->
@@ -22,6 +25,13 @@
 </head>
 
 <body>
+<!--/* Honeypot for public forms (contact, register): hidden from people and screen readers,
+     so only a bot fills it in. The controller checks the "website" field. */-->
+<div th:fragment="honeypot" class="hp-field" aria-hidden="true">
+    <label for="website">Webbplats</label>
+    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+</div>
+
 <div th:fragment="nav" class="nav-wrap">
     <nav class="nav" th:attr="aria-label=#{nav.top}">
         <a th:href="${archive} ? ${root} + 'index.html' : @{/}" class="brand">Petly ID</a>

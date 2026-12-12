@@ -21,6 +21,11 @@ public class RegisterForm {
     /** The tag being activated, when the visitor came from a scanned tag (hidden field). */
     private String tag;
 
+    /** Honeypot: hidden from people, so only bots fill it in (the same field as on the contact form). */
+    private String website;
+
+    public String getWebsite() { return website; }
+    public void setWebsite(String website) { this.website = website; }
     public String getTag() { return tag; }
     public void setTag(String tag) { this.tag = tag; }
     public String getEmail() { return email; }

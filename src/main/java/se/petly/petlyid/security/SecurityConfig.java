@@ -34,7 +34,7 @@ public class SecurityConfig {
             .addFilterBefore(new LoginRateLimitFilter(loginAttempts), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/t/**", "/login", "/register", "/privacy", "/contact",
-                                 "/css/**", "/images/**", "/js/**", "/error").permitAll()
+                                 "/css/**", "/images/**", "/js/**", "/robots.txt", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/my/**", "/pets/*/edit", "/pets/*/steps/*", "/pets/*/photo", "/pets/*/photo/remove",
                                  "/pets/*/lost", "/pets/*/found").hasAnyRole("OWNER", "ADMIN")

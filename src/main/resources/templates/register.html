@@ -11,6 +11,7 @@
     </div>
     <!--/* The scanned tag (from its page): after the account is made, its activation comes next. */-->
     <input type="hidden" th:field="*{tag}">
+    <p class="notice error" th:if="${tooMany}" th:text="#{register.tooMany}">Du har gjort för många försök på kort tid.</p>
 
     <label><th:block th:text="#{register.email}">E-post</th:block>
         <input th:field="*{email}" type="email" required maxlength="255" autocomplete="email">
@@ -32,6 +33,9 @@
         </div>
         <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
     </div>
+
+    <!--/* Honeypot: a bot that fills it in is sent to the login page and no account is made. */-->
+    <div th:replace="~{fragments :: honeypot}"></div>
 
     <button type="submit" class="block big" th:text="#{register.submit}">Skapa konto</button>
     <p class="small switch"><th:block th:text="#{register.haveOne}">Har du redan ett konto?</th:block> <a th:href="*{tag} ? @{/my/claim/{c}(c=*{tag})} : @{/login}" th:text="#{register.login}">Logga in</a></p>

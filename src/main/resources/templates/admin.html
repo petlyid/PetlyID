@@ -11,7 +11,8 @@
     <!-- ================= TAGS ================= -->
     <h2 th:text="#{admin.tags}">Brickor</h2>
     <form th:action="@{/admin/tags/generate}" method="post" class="row">
-        <input type="number" name="count" value="10" min="1" max="500" required>
+        <label for="tag-count" class="visually-hidden" th:text="#{admin.tagCountLabel}">Antal brickor att skapa</label>
+        <input id="tag-count" type="number" name="count" value="10" min="1" max="500" required>
         <button type="submit" th:text="#{admin.createTags}">Skapa nya brickor</button>
         <!--/* Less used tag actions, under "More" */-->
         <details class="more-menu">
@@ -68,6 +69,15 @@
         </tbody>
     </table>
     </div>
+
+    <!--/* One page of tags at a time. Plain links that keep the filter, like the filter itself */-->
+    <nav class="pager" th:if="${tagPageCount > 1}" th:aria-label="#{admin.pagerLabel}" aria-label="Sidor">
+        <a class="button secondary" th:if="${tagPage > 1}" rel="prev"
+           th:href="@{/admin(show=${showParam},page=${tagPage - 1})}" th:text="#{admin.pagePrev}">Föregående</a>
+        <span class="muted" aria-current="page" th:text="#{admin.pageOf(${tagPage},${tagPageCount})}">Sida 2 av 5</span>
+        <a class="button secondary" th:if="${tagPage < tagPageCount}" rel="next"
+           th:href="@{/admin(show=${showParam},page=${tagPage + 1})}" th:text="#{admin.pageNext}">Nästa</a>
+    </nav>
 
     <!-- ================= USERS ================= -->
     <!--/* The user list has its own page, one step in, with search and a role filter */-->

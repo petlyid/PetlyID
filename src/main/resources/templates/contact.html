@@ -31,11 +31,8 @@
             <input id="email" type="email" th:field="*{email}" maxlength="255" autocomplete="email">
             <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
         </div>
-        <!--/* Honeypot: hidden from people and screen readers. A bot that fills it in gets a fake "sent". */-->
-        <div class="hp-field" aria-hidden="true">
-            <label for="website">Webbplats</label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
-        </div>
+        <!--/* Honeypot: a bot that fills it in gets a fake "sent". */-->
+        <div th:replace="~{fragments :: honeypot}"></div>
 
         <button type="submit" class="block big" th:text="#{contact.send}">Skicka</button>
         <p class="small muted switch"><th:block th:text="#{contact.privacy}">Vi sparar ditt meddelande i ett år.</th:block>

@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -36,7 +38,6 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 /** Everything under /admin is admin-only (enforced in SecurityConfig). */
@@ -73,28 +74,46 @@ public class AdminController {
         this.baseUrl = baseUrl.replaceAll("/+$", "");
     }
 
+    /** Tags per page on the admin page. */
+    static final int TAGS_PER_PAGE = 50;
+
     /**
      * The admin page. The tag list can be narrowed to linked tags (claimed by an owner) or
      * unlinked ones with ?show=linked or ?show=unlinked; anything else shows every tag.
+     * It shows {@value #TAGS_PER_PAGE} tags at a time (?page=, from 1), each loaded with its
+     * owner in the same query; the numbers on the filter are counted by the database.
      */
     @GetMapping
     public String dashboard(@RequestParam(required = false) String show,
+                            @RequestParam(defaultValue = "1") int page,
                             @AuthenticationPrincipal UserDetails principal, Model model) {
-        List<Pet> all = pets.findByStatusOrderByCodeAsc(PetStatus.ACTIVE);
-        long linked = all.stream().filter(p -> p.getOwner() != null).count();
+        long all = pets.countByStatus(PetStatus.ACTIVE);
+        long linked = pets.countByStatusAndOwnerIsNotNull(PetStatus.ACTIVE);
         String filter = "linked".equals(show) || "unlinked".equals(show) ? show : "all";
-        List<Pet> shown = switch (filter) {
-            case "linked" -> all.stream().filter(p -> p.getOwner() != null).toList();
-            case "unlinked" -> all.stream().filter(p -> p.getOwner() == null).toList();
+        long matching = switch (filter) {
+            case "linked" -> linked;
+            case "unlinked" -> all - linked;
             default -> all;
+        };
+        int pageCount = (int) Math.max(1, (matching + TAGS_PER_PAGE - 1) / TAGS_PER_PAGE);
+        int current = Math.clamp(page, 1, pageCount); // a page past the end shows the last one
+        Pageable pageable = PageRequest.of(current - 1, TAGS_PER_PAGE);
+        List<Pet> shown = switch (filter) {
+            case "linked" -> pets.findLinkedPageByStatus(PetStatus.ACTIVE, pageable);
+            case "unlinked" -> pets.findUnlinkedPageByStatus(PetStatus.ACTIVE, pageable);
+            default -> pets.findPageByStatus(PetStatus.ACTIVE, pageable);
         };
         model.addAttribute("me", currentUser.require(principal));
         model.addAttribute("pets", shown);
         model.addAttribute("tagFilter", filter);
-        model.addAttribute("tagCountAll", all.size());
+        model.addAttribute("tagPage", current);
+        model.addAttribute("tagPageCount", pageCount);
+        // the filter as it goes in links (null = no ?show=, for "all")
+        model.addAttribute("showParam", "all".equals(filter) ? null : filter);
+        model.addAttribute("tagCountAll", all);
         model.addAttribute("tagCountLinked", linked);
-        model.addAttribute("tagCountUnlinked", all.size() - linked);
-        model.addAttribute("userCount", users.findByEnabledTrueOrderByEmailAsc().size());
+        model.addAttribute("tagCountUnlinked", all - linked);
+        model.addAttribute("userCount", users.countByEnabledTrue());
         model.addAttribute("feedbackUnread", feedback.unreadCount());
         model.addAttribute("baseUrl", baseUrl);
         return "admin";
@@ -252,15 +271,13 @@ public class AdminController {
                             @RequestParam(required = false) Role role,
                             @AuthenticationPrincipal UserDetails principal, Model model) {
         String search = q == null ? "" : InputLimits.cut(q.strip(), InputLimits.EMAIL);
-        String needle = search.toLowerCase(Locale.ROOT);
-        List<AppUser> all = users.findByEnabledTrueOrderByEmailAsc();
-        List<AppUser> shown = all.stream()
-                .filter(u -> needle.isEmpty() || u.getEmail().toLowerCase(Locale.ROOT).contains(needle))
-                .filter(u -> role == null || u.getRole() == role)
-                .toList();
+        // searched and filtered by the database, not by loading every user
+        List<AppUser> shown = role == null
+                ? users.findByEnabledTrueAndEmailContainingIgnoreCaseOrderByEmailAsc(search)
+                : users.findByEnabledTrueAndEmailContainingIgnoreCaseAndRoleOrderByEmailAsc(search, role);
         model.addAttribute("me", currentUser.require(principal));
         model.addAttribute("users", shown);
-        model.addAttribute("total", all.size());
+        model.addAttribute("total", users.countByEnabledTrue());
         model.addAttribute("q", search);
         model.addAttribute("roleFilter", role);
         model.addAttribute("filtered", !search.isEmpty() || role != null);

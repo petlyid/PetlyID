@@ -2,6 +2,7 @@ package se.petly.petlyid.pet;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -10,12 +11,34 @@ import se.petly.petlyid.user.AppUser;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 public interface PetRepository extends JpaRepository<Pet, String> {
 
     List<Pet> findByOwnerOrderByPetNameAsc(AppUser owner);
 
-    List<Pet> findByStatusOrderByCodeAsc(PetStatus status);
+    /**
+     * One tag with its owner, in one query. Pages show the owner's email after the
+     * transaction has ended (spring.jpa.open-in-view=false), so it must already be loaded.
+     */
+    @Override
+    @EntityGraph(attributePaths = "owner")
+    Optional<Pet> findById(String code);
+
+    // ---------- the admin page: counts, and one page of tags at a time with their owners ----------
+
+    long countByStatus(PetStatus status);
+
+    long countByStatusAndOwnerIsNotNull(PetStatus status);
+
+    @Query("select p from Pet p left join fetch p.owner where p.status = :status order by p.code")
+    List<Pet> findPageByStatus(@Param("status") PetStatus status, Pageable pageable);
+
+    @Query("select p from Pet p join fetch p.owner where p.status = :status order by p.code")
+    List<Pet> findLinkedPageByStatus(@Param("status") PetStatus status, Pageable pageable);
+
+    @Query("select p from Pet p where p.status = :status and p.owner is null order by p.code")
+    List<Pet> findUnlinkedPageByStatus(@Param("status") PetStatus status, Pageable pageable);
 
     /** Every tag, any status, one page at a time (for the static archive). Slice = no count query. */
     Slice<Pet> findAllBy(Pageable pageable);

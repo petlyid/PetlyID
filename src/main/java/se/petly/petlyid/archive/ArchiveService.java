@@ -36,7 +36,7 @@ import java.util.zip.ZipOutputStream;
  * It is also a backup of all public tag info.
  *
  * Zip layout (GitHub Pages serves /t/CODE from t/CODE/index.html):
- *   index.html, 404.html, .nojekyll, privacy/index.html, css/..., (images/, fonts/ ...), t/CODE/index.html,
+ *   index.html, 404.html, .nojekyll, robots.txt, privacy/index.html, css/..., (images/, fonts/ ...), t/CODE/index.html,
  *   t/CODE/photo.jpg (only for activated tags with a photo; it sits next to its page, so the
  *   page links to it as plain "photo.jpg" and the addresses stay the same as on the live site)
  *
@@ -109,6 +109,7 @@ public class ArchiveService {
                 boolean showPhoto = "tag".equals(view) && withPhoto.contains(pet.getCode());
                 Map<String, Object> variables = new HashMap<>();
                 variables.put("pet", pet);
+                variables.put("noindex", true); // like the live tag page; robots.txt says the same
                 variables.put("photoVersion", showPhoto ? 1L : null); // any value: "has a photo"
                 addText(zip, "t/" + pet.getCode() + "/index.html", render(view, "../../", variables));
                 if (showPhoto) {

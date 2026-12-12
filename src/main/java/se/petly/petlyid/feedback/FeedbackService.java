@@ -2,13 +2,10 @@ package se.petly.petlyid.feedback;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se.petly.petlyid.web.SenderHash;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 
@@ -18,33 +15,31 @@ import java.util.Locale;
  *
  * Spam protection:
  *   - at most {@value #MAX_PER_SENDER} messages per sender (IP address) per hour,
- *   - at most {@value #MAX_PER_HOUR} messages in total per hour, so a bot with many
- *     addresses can't fill the database,
  *   - a hidden "website" field (honeypot) in the form, checked in ContactController.
- * The IP address itself is never stored, only a SHA-256 hash of it, cleared after a day.
+ * There is no limit for everyone together: one bot could then block the form for every visitor.
+ * The IP address itself is never stored, only a keyed hash of it (SenderHash), cleared after a day.
  */
 @Service
 public class FeedbackService {
 
     static final int MAX_PER_SENDER = 3;
-    static final int MAX_PER_HOUR = 30;
     static final Duration WINDOW = Duration.ofHours(1);
 
     public enum Result { SENT, TOO_MANY }
 
     private final FeedbackRepository feedback;
+    private final SenderHash senderHash;
 
-    public FeedbackService(FeedbackRepository feedback) {
+    public FeedbackService(FeedbackRepository feedback, SenderHash senderHash) {
         this.feedback = feedback;
+        this.senderHash = senderHash;
     }
 
-    /** Saves a message, unless this sender (or everyone together) has sent too many lately. */
+    /** Saves a message, unless this sender has sent too many lately. */
     public Result send(String message, String replyEmail, String senderIp) {
         Instant now = Instant.now();
-        Instant windowStart = now.minus(WINDOW);
-        String sender = hash(senderIp);
-        if (feedback.countBySenderHashAndCreatedAtAfter(sender, windowStart) >= MAX_PER_SENDER
-                || feedback.countByCreatedAtAfter(windowStart) >= MAX_PER_HOUR) {
+        String sender = senderHash.of(senderIp);
+        if (feedback.countBySenderHashAndCreatedAtAfter(sender, now.minus(WINDOW)) >= MAX_PER_SENDER) {
             return Result.TOO_MANY;
         }
         String email = replyEmail == null || replyEmail.isBlank() ? null : replyEmail.trim().toLowerCase(Locale.ROOT);
@@ -74,15 +69,5 @@ public class FeedbackService {
     @Transactional
     public void delete(long id) {
         feedback.findById(id).ifPresent(feedback::delete);
-    }
-
-    static String hash(String ip) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest(String.valueOf(ip).getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e); // every Java has SHA-256
-        }
     }
 }

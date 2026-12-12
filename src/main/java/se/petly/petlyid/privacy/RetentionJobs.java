@@ -5,9 +5,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import se.petly.petlyid.feedback.FeedbackRepository;
-import se.petly.petlyid.pet.Pet;
-import se.petly.petlyid.pet.PetPhotoRepository;
-import se.petly.petlyid.pet.PetRepository;
+import se.petly.petlyid.pet.PetService;
 import se.petly.petlyid.security.LoginAttemptRepository;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
@@ -44,17 +42,15 @@ public class RetentionJobs {
     private final LoginAttemptRepository loginAttempts;
     private final FeedbackRepository feedback;
     private final AppUserRepository users;
-    private final PetRepository pets;
-    private final PetPhotoRepository photos;
+    private final PetService petService;
     private final Duration removedUserMaxAge;
 
     public RetentionJobs(LoginAttemptRepository loginAttempts, AppUserRepository users,
-                         PetRepository pets, PetPhotoRepository photos, FeedbackRepository feedback,
+                         PetService petService, FeedbackRepository feedback,
                          @Value("${app.retention.removed-user-days:30}") long removedUserDays) {
         this.loginAttempts = loginAttempts;
         this.users = users;
-        this.pets = pets;
-        this.photos = photos;
+        this.petService = petService;
         this.feedback = feedback;
         this.removedUserMaxAge = Duration.ofDays(removedUserDays);
     }
@@ -80,13 +76,7 @@ public class RetentionJobs {
         List<AppUser> old = users.findByEnabledFalseAndDisabledAtBefore(Instant.now().minus(removedUserMaxAge));
         for (AppUser user : old) {
             // Removing a user already cleared their tags; this is only a safety net.
-            for (Pet pet : pets.findByOwnerOrderByPetNameAsc(user)) {
-                if (photos.existsById(pet.getCode())) {
-                    photos.deleteById(pet.getCode());
-                }
-                pet.eraseOwnerData();
-            }
-            pets.flush();
+            petService.eraseOwnerDataOfAllPets(user);
             loginAttempts.deleteByEmail(user.getEmail().toLowerCase(Locale.ROOT));
             users.delete(user);
         }
