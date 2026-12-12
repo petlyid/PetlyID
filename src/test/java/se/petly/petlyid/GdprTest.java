@@ -159,7 +159,7 @@ class GdprTest {
         // Bertil was removed 31 days ago, Anna 29 days ago
         setDisabledAt(bertilId, Instant.now().minus(Duration.ofDays(31)));
         setDisabledAt(annaId, Instant.now().minus(Duration.ofDays(29)));
-        loginAttempts.saveAndFlush(new LoginAttempt("bertil@test.se", Instant.now()));
+        loginAttempts.saveAndFlush(new LoginAttempt("bertil@test.se", "127.0.0.1", Instant.now()));
 
         int deleted = retention.deleteRemovedUsers();
         commit();
@@ -189,8 +189,8 @@ class GdprTest {
 
     @Test
     void oldLoginAttemptsAreDeleted() {
-        loginAttempts.saveAndFlush(new LoginAttempt("old@test.se", Instant.now().minus(Duration.ofMinutes(20))));
-        loginAttempts.saveAndFlush(new LoginAttempt("new@test.se", Instant.now()));
+        loginAttempts.saveAndFlush(new LoginAttempt("old@test.se", "127.0.0.1", Instant.now().minus(Duration.ofMinutes(20))));
+        loginAttempts.saveAndFlush(new LoginAttempt("new@test.se", "127.0.0.1", Instant.now()));
 
         retention.deleteOldLoginAttempts();
         commit();

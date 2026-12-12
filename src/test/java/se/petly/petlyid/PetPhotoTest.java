@@ -172,6 +172,15 @@ class PetPhotoTest {
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void tinyFileThatUnpacksToAHugePictureIsRefusedWithAMessage() throws Exception {
+        upload(se.petly.petlyid.pet.PhotoProcessorTestSupport.pngClaimingSize(8000, 8000), "bomb.png", "image/png")
+                .andExpect(redirectedUrl("/pets/BELLA234/edit#photo"))
+                .andExpect(flash().attribute("photoError", "Fotot är för stort. Välj ett som är mindre än 25 megapixel."));
+        assertThat(photos.existsById("BELLA234")).isFalse();
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void newUploadReplacesTheOldPhoto() throws Exception {
         upload(landscapeJpegTurnedByExif(600, 400));
         upload(landscapeJpegTurnedByExif(500, 300));

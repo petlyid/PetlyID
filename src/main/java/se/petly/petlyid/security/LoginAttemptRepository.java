@@ -12,10 +12,19 @@ public interface LoginAttemptRepository extends JpaRepository<LoginAttempt, Long
 
     long countByEmailAndAttemptedAtAfter(String email, Instant since);
 
+    long countByEmailAndIpAndAttemptedAtAfter(String email, String ip, Instant since);
+
+    long countByIpAndAttemptedAtAfter(String ip, Instant since);
+
     @Transactional
     @Modifying
     @Query("delete from LoginAttempt a where a.email = :email")
     void deleteByEmail(@Param("email") String email);
+
+    @Transactional
+    @Modifying
+    @Query("delete from LoginAttempt a where a.email = :email and a.ip = :ip")
+    void deleteByEmailAndIp(@Param("email") String email, @Param("ip") String ip);
 
     @Transactional
     @Modifying

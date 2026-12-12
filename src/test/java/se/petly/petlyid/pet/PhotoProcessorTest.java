@@ -2,11 +2,16 @@ package se.petly.petlyid.pet;
 
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** The EXIF orientation flag is applied the way phones and browsers do. */
+/** The EXIF orientation flag is applied the way phones and browsers do, and huge pictures can't use up the memory. */
 class PhotoProcessorTest {
 
     private static final int RED = 0xFF0000;
@@ -46,5 +51,51 @@ class PhotoProcessorTest {
     void transparentPartsBecomeWhite() {
         BufferedImage clear = new BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB);
         assertThat(PhotoProcessor.applyOrientation(clear, 1).getRGB(0, 0) & 0xFFFFFF).isEqualTo(0xFFFFFF);
+    }
+
+    @Test
+    void pictureWithTooManyPixelsIsRefusedBeforeItIsDecoded() throws IOException {
+        byte[] bomb = PhotoProcessorTestSupport.pngClaimingSize(8000, 8000); // 64 MP: about 256 MB once decoded
+        assertThat(bomb.length).isLessThan(1024);
+
+        assertThatThrownBy(() -> new PhotoProcessor().toStoredJpeg(bomb))
+                .isInstanceOf(InvalidPhotoException.class)
+                .hasMessageContaining("photo.tooManyPixels");
+    }
+
+    @Test
+    void justOverTheLimitIsRefused() throws IOException {
+        byte[] png = PhotoProcessorTestSupport.pngClaimingSize(5001, 5000); // 25 005 000 pixels
+        assertThatThrownBy(() -> new PhotoProcessor().toStoredJpeg(png))
+                .isInstanceOf(InvalidPhotoException.class)
+                .hasMessageContaining("photo.tooManyPixels");
+    }
+
+    @Test
+    void bigPhotoIsDecodedAtReducedSizeAndStillStored() throws IOException {
+        // A 24 MP photo, like the ones newer iPhones take
+        BufferedImage big = new BufferedImage(5712, 4284, BufferedImage.TYPE_BYTE_GRAY);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(big, "jpeg", out);
+        byte[] jpeg = out.toByteArray();
+
+        BufferedImage decoded = PhotoProcessor.decode(jpeg);
+        // read every 4th pixel: 1428 x 1071 instead of 5712 x 4284 (about 6 MB instead of 98 MB)
+        assertThat(Math.max(decoded.getWidth(), decoded.getHeight())).isLessThanOrEqualTo(PhotoProcessor.MAX_DECODED_SIDE);
+        assertThat(decoded.getWidth()).isEqualTo(1428);
+        assertThat(decoded.getHeight()).isEqualTo(1071);
+
+        byte[] stored = new PhotoProcessor().toStoredJpeg(jpeg);
+        assertThat(stored.length).isLessThanOrEqualTo(PhotoProcessor.MAX_BYTES);
+        BufferedImage shown = ImageIO.read(new ByteArrayInputStream(stored));
+        assertThat(shown.getWidth()).isEqualTo(900);
+        assertThat(shown.getHeight()).isEqualTo(675);
+    }
+
+    @Test
+    void smallPhotoIsDecodedInFull() {
+        assertThat(PhotoProcessor.subsampling(1800, 1200)).isEqualTo(1);
+        assertThat(PhotoProcessor.subsampling(1801, 1200)).isEqualTo(2);
+        assertThat(PhotoProcessor.subsampling(4000, 3000)).isEqualTo(3);
     }
 }
