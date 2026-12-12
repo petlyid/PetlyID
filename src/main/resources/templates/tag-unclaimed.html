@@ -20,7 +20,7 @@
     </div>
     <p class="eyebrow" th:text="#{tagUnclaimed.eyebrow}">Välkommen till Petly ID!</p>
     <h1 th:text="#{tagUnclaimed.heading}">Aktivera din nya bricka</h1>
-    <p class="lead" th:text="#{tagUnclaimed.lead}">Det tar bara ett par minuter. Sen kan den som hittar ditt djur nå dig direkt.</p>
+    <p class="lead" th:text="#{tagUnclaimed.lead}">Det tar bara ett par minuter.</p>
     <!--/* Visitors go on to "create an account or log in"; logged-in owners straight to naming the pet. */-->
     <a class="button block big" th:href="@{/t/{c}/setup(c=${pet.code})}" th:text="#{tagUnclaimed.activate}">Aktivera brickan</a>
     <p class="small finder-note">
