@@ -77,6 +77,7 @@ public class DataExportService {
             tag.put("secondContactPhone", pet.getSecondContactPhone());
             tag.put("photo", photoFile);
             tag.put("photoUploadedAt", photo.map(p -> text(p.getUploadedAt())).orElse(null));
+            tag.put("lostSince", text(pet.getLostSince()));
             tag.put("createdAt", text(pet.getCreatedAt()));
             tag.put("updatedAt", text(pet.getUpdatedAt()));
             tags.add(tag);
