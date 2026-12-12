@@ -98,7 +98,7 @@ class ContactVisibilityTest {
         assertThat(row.get("show_contact_phone")).isEqualTo(true);
     }
 
-    // ---------- no email on pets (V18) ----------
+    // ---------- no email on pets (V19) ----------
 
     @Test
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
