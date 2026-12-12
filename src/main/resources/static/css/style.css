@@ -767,3 +767,23 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .card.steps .switch-legend { display: flex; width: fit-content; margin-left: auto; margin-right: auto; }
 /* required fields in the step flow */
 .req { margin-left: 2px; color: var(--pink-ink); font-weight: 600; }
+/* ---------- welcome screen for a scanned new tag (tag-unclaimed.html) ---------- */
+/* Fills the screen so the contact line sits just above the bottom edge. The finder note
+   sits at the bottom, right above it; the rest is centred in the space above.
+   58px is the top bar, 80px the footer. */
+.welcome-screen {
+  min-height: calc(100vh - 58px - 80px); min-height: calc(100svh - 58px - 80px);
+  display: flex; flex-direction: column;
+  padding-top: 2rem; padding-bottom: .5rem;
+}
+.welcome-screen .welcome-picture { margin-top: auto; }
+.welcome-picture {
+  display: grid; place-items: center; width: 148px; height: 148px; margin: 0 auto 1.75rem;
+  background: var(--pink-soft); border-radius: 50%;
+}
+.welcome-picture img { width: 62%; height: auto; }
+.welcome-screen h1 { margin-top: 0; }
+.welcome-screen .lead { margin-bottom: 2.25rem; }
+/* For someone who found a pet: there, but quiet */
+.finder-note { margin: auto 0 0; padding-top: 2.5rem; color: var(--muted); }
+.finder-note strong { display: block; color: var(--ink-soft); font-weight: 600; }
