@@ -194,7 +194,7 @@ class PetPhotoTest {
     void editPageSaysThePhotoIsSavedAsSoonAsItIsChosen() throws Exception {
         mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(content().string(containsString("id=\"photo\"")))
-                .andExpect(content().string(containsString("Välj foto")))
+                .andExpect(content().string(containsString("Tryck på bilden för att välja ett foto")))
                 .andExpect(content().string(containsString("Fotot sparas direkt när du har valt det.")))
                 .andExpect(content().string(containsString("data-uploading=\"Sparar fotot …\"")));
     }

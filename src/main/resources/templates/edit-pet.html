@@ -53,7 +53,6 @@
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-tag}"></svg></span>
                 <label class="row-main"><span class="row-label"><th:block th:text="#{steps.petName}">Djurets namn</th:block><span class="req" aria-hidden="true">*</span></span>
                     <input th:field="*{petName}" required maxlength="100" autocomplete="off" enterkeyhint="next"
-                           th:placeholder="#{steps.petNamePlaceholder}"
                            th:attr="aria-invalid=${#fields.hasErrors('petName')} ? 'true' : null">
                     <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span></label>
             </div>
@@ -71,7 +70,7 @@
             <div class="list-row top">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-text}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{editPet.description}">Beskrivning</span>
-                    <textarea th:field="*{description}" rows="3" maxlength="200"
+                    <textarea th:field="*{description}" rows="4" maxlength="200"
                               th:placeholder="#{editPet.descriptionPlaceholder}"></textarea>
                     <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span></label>
             </div>

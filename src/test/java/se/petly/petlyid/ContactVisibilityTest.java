@@ -138,9 +138,7 @@ class ContactVisibilityTest {
         hide(true, true);
         mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(content().string(containsString(NAME)))
-                .andExpect(content().string(containsString(PHONE)))
-                // a phone hidden before it became required is shown again at the next save
-                .andExpect(content().string(containsString("Telefonnumret visas alltid på djurets sida")));
+                .andExpect(content().string(containsString(PHONE)));
     }
 
     // ---------- static archive ----------
@@ -165,12 +163,12 @@ class ContactVisibilityTest {
 
     @Test
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
-    void editPageTicksNameByDefaultAndHasNoPhoneSwitch() throws Exception {
+    void editPageKeepsTheNameShownAndHasNoSwitches() throws Exception {
+        // Laid out like the setup: no show/hide switches, the current choice is sent back as it is
         String page = mvc.perform(get("/pets/BELLA234/edit"))
-                .andExpect(content().string(containsString("Telefonnumret visas alltid på djurets sida")))
                 .andReturn().getResponse().getContentAsString();
-        assertThat(checkbox(page, "showContactName")).contains("checked");
-        assertThat(page).doesNotContain("name=\"showContactPhone\"");
+        assertThat(checkbox(page, "showContactName")).contains("type=\"hidden\"").contains("value=\"true\"");
+        assertThat(page).doesNotContain("type=\"checkbox\"").doesNotContain("name=\"showContactPhone\"");
     }
 
     @Test

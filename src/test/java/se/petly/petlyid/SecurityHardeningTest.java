@@ -76,14 +76,25 @@ class SecurityHardeningTest {
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void editPetFormLimitsEveryTextField() throws Exception {
-        mvc.perform(get("/pets/BELLA234/edit"))
+        String page = mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(allOf(
-                        containsString("maxlength=\"100\" id=\"petName\""),
-                        containsString("maxlength=\"100\" id=\"breed\""),
-                        containsString("<textarea rows=\"4\" maxlength=\"200\""),
-                        containsString("maxlength=\"100\" autocomplete=\"name\" id=\"contactName\""),
-                        containsString("maxlength=\"20\" autocomplete=\"tel\""))));
+                .andReturn().getResponse().getContentAsString();
+        assertThat(field(page, "petName")).contains("maxlength=\"100\"");
+        assertThat(field(page, "breed")).contains("maxlength=\"100\"");
+        assertThat(field(page, "description")).contains("maxlength=\"200\"");
+        assertThat(field(page, "contactName")).contains("maxlength=\"100\"");
+        assertThat(field(page, "contactPhone")).contains("maxlength=\"20\"");
+        assertThat(field(page, "contactAddress")).contains("maxlength=\"300\"");
+        assertThat(field(page, "secondContactName")).contains("maxlength=\"100\"");
+        assertThat(field(page, "secondContactPhone")).contains("maxlength=\"20\"");
+    }
+
+    /** The whole tag of the input or textarea with this id. */
+    private static String field(String page, String id) {
+        int at = page.indexOf("id=\"" + id + "\"");
+        assertThat(at).as(id).isPositive();
+        int start = Math.max(page.lastIndexOf("<input", at), page.lastIndexOf("<textarea", at));
+        return page.substring(start, page.indexOf(">", at));
     }
 
     // ---------- max lengths: the server (someone can skip the form) ----------
