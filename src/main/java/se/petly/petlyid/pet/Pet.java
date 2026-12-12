@@ -49,6 +49,9 @@ public class Pet implements Persistable<String> {
     @Column(length = 20)
     private Species species;
 
+    /** The owner's own name for the animal when species is OTHER ("Marsvin"); null otherwise. */
+    private String speciesOther;
+
     /** Behind the photo or cartoon. Null in the database means the default, PINK. */
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
@@ -143,6 +146,7 @@ public class Pet implements Persistable<String> {
         owner = null;
         petName = null;
         species = null;
+        speciesOther = null;
         breed = null;
         description = null;
         background = null;
@@ -205,6 +209,13 @@ public class Pet implements Persistable<String> {
     public PictureBackground getBackground() { return background == null ? PictureBackground.PINK : background; }
     public void setBackground(PictureBackground background) { this.background = background; }
     public void setSpecies(Species species) { this.species = species; }
+    public String getSpeciesOther() { return speciesOther; }
+    public void setSpeciesOther(String speciesOther) { this.speciesOther = speciesOther; }
+
+    /** The owner's own name for the animal, shown instead of "Annat", or null if they gave none. */
+    public String getCustomSpecies() {
+        return species == Species.OTHER && speciesOther != null && !speciesOther.isBlank() ? speciesOther : null;
+    }
     public String getBreed() { return breed; }
     public void setBreed(String breed) { this.breed = breed; }
     public String getDescription() { return description; }

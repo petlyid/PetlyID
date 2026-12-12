@@ -146,13 +146,13 @@
     <th:block th:if="${step == lastStep}">
         <h2 class="list-title" th:text="#{steps.name1}">Djuret</h2>
         <div class="list-group">
-            <a class="list-row link-row" th:href="@{/pets/{c}/steps/1(c=${pet.code})}">
+            <a class="list-row link-row hero-row" th:href="@{/pets/{c}/steps/1(c=${pet.code})}">
                 <span class="row-pic pet-picture" th:classappend="${pet.background.cssClass}">
                     <img th:if="${photoVersion != null}" class="pet-photo" alt="" th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
                     <img th:unless="${photoVersion != null}" class="character" alt="" th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
                 </span>
                 <span class="row-main"><span class="row-value strong" th:text="${pet.petName}">Bella</span>
-                    <span class="row-label" th:if="${pet.species}"><th:block th:text="#{${pet.species.messageKey}}">Hund</th:block><th:block th:if="${pet.breed}" th:text="' · ' + ${pet.breed}"> · Labrador</th:block></span></span>
+                    <span class="row-label" th:if="${pet.species}"><th:block th:text="${pet.customSpecies} ?: #{${pet.species.messageKey}}">Hund</th:block><th:block th:if="${pet.breed}" th:text="' · ' + ${pet.breed}"> · Labrador</th:block></span></span>
                 <svg th:replace="~{fragments :: icon-chevron}"></svg>
             </a>
             <a class="list-row link-row" th:href="@{/pets/{c}/steps/2(c=${pet.code})}">
@@ -171,10 +171,12 @@
 
         <h2 class="list-title" th:text="#{steps.name4}">Kontakt</h2>
         <div class="list-group">
-            <a th:replace="~{:: reviewRow(${'phone'}, #{steps.mobileNumber}, ${pet.contactPhone}, ${pet.showContactPhone})}"></a>
-            <a th:replace="~{:: reviewRow(${'person'}, #{steps.yourName}, ${pet.contactName}, ${pet.showContactName})}"></a>
-            <a th:replace="~{:: reviewRow(${'home'}, #{steps.homeAddress}, ${pet.contactAddress}, ${pet.showContactAddress})}"></a>
-            <a th:replace="~{:: reviewRow(${'person'}, #{steps.secondContact}, ${pet.secondContactSummary}, true)}"></a>
+            <a th:replace="~{:: reviewRow(${'phone'}, #{steps.mobileNumber}, ${pet.contactPhone}, null, ${pet.showContactPhone})}"></a>
+            <a th:replace="~{:: reviewRow(${'person'}, #{steps.yourName}, ${pet.contactName}, null, ${pet.showContactName})}"></a>
+            <a th:replace="~{:: reviewRow(${'home'}, #{steps.homeAddress}, ${pet.contactAddress}, null, ${pet.showContactAddress})}"></a>
+            <th:block th:if="${pet.secondContactPhone != null}">
+                <a th:replace="~{:: reviewRow(${'person'}, #{steps.secondContact}, ${pet.secondContactName ?: pet.secondContactPhone}, ${pet.secondContactName != null ? pet.secondContactPhone : null}, true)}"></a>
+            </th:block>
         </div>
         <p class="notice error" th:unless="${pet.hasPublicContact()}" th:text="#{steps.noPublicContact}">
             Den som hittar djuret ser inget sätt att nå dig.</p>
@@ -196,11 +198,12 @@
 
 <th:block th:remove="all">
 <!--/* One contact detail on the review step: icon, label, value, "Visas"/"Dold", and › to step 4 */-->
-<a class="list-row link-row" th:fragment="reviewRow(icon, label, value, shown)" th:if="${value != null}"
+<a class="list-row link-row" th:fragment="reviewRow(icon, label, value, value2, shown)" th:if="${value != null}"
    th:href="@{/pets/{c}/steps/4(c=${pet.code})}">
     <span class="row-icon"><svg th:replace="~{fragments :: icon-__${icon}__}"></svg></span>
     <span class="row-main"><span class="row-label" th:text="${label}">Telefon</span>
-        <span class="row-value" th:text="${value}">070-123 45 67</span></span>
+        <span class="row-value" th:text="${value}">070-123 45 67</span>
+        <span class="row-value" th:if="${value2 != null}" th:text="${value2}">070-765 43 21</span></span>
     <span class="chip" th:classappend="${shown} ? 'shown' : 'not-shown'"
           th:text="${shown} ? #{steps.shown} : #{steps.hidden}">Visas</span>
     <svg th:replace="~{fragments :: icon-chevron}"></svg>

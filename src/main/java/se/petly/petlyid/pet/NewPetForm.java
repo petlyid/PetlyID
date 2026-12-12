@@ -21,6 +21,10 @@ public class NewPetForm {
     @NotNull(message = "{steps.speciesRequired}")
     private Species species;
 
+    /** The owner's own name for the animal when they pick Annat. Optional. */
+    @Size(max = InputLimits.SPECIES_OTHER, message = "{error.tooLong}")
+    private String speciesOther;
+
     @NotBlank(message = "{steps.phoneRequired}")
     @Size(max = InputLimits.PHONE, message = "{error.tooLong}")
     @Pattern(regexp = InputLimits.PHONE_PATTERN, message = "{error.phone.invalid}")
@@ -30,6 +34,8 @@ public class NewPetForm {
     public void setPetName(String petName) { this.petName = petName; }
     public Species getSpecies() { return species; }
     public void setSpecies(Species species) { this.species = species; }
+    public String getSpeciesOther() { return speciesOther; }
+    public void setSpeciesOther(String speciesOther) { this.speciesOther = speciesOther; }
     public String getContactPhone() { return contactPhone; }
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
 }

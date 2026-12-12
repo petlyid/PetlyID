@@ -595,14 +595,15 @@ legend h2 { margin: 0; }
 .list-title { margin: 0 0 .5rem .25rem; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .list-group { margin: 0 0 .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .list-footer { margin: 0 .25rem 2rem; font-size: .8rem; color: var(--muted); }
-.list-row { display: flex; align-items: center; gap: .85rem; min-height: 64px; padding: .6rem 1rem; }
+.list-row { --row-h: 68px; display: flex; align-items: center; gap: .85rem; min-height: var(--row-h); padding: .75rem 1rem; }
+.list-row.hero-row { min-height: calc(var(--row-h) * 1.168); } /* the pet row on Granska: 1.168 times a normal row */
 .list-row + .list-row { border-top: 1px solid var(--line); }
 .list-row:focus-within { background: #fcfcfd; }
 .row-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--pink-soft); color: var(--pink-ink); }
 .row-icon .icon { display: block; width: 18px; height: 18px; }
 .row-main { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0; font-weight: 400; }
-.row-label { font-size: .8rem; font-weight: 500; color: var(--muted); }
-.row-value { font-size: 1rem; color: var(--ink); overflow-wrap: anywhere; }
+.row-label { font-size: .8rem; font-weight: 500; line-height: 1.3; color: var(--muted); margin-bottom: .15rem; }
+.row-value { font-size: 1rem; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
 .row-main input { min-height: 30px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 1rem; }
 .row-main input:focus-visible { outline: none; box-shadow: 0 2px 0 var(--ink); }
 .row-main input::placeholder { color: #a1a1aa; }
@@ -660,6 +661,11 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .species-pic img { width: 70%; height: auto; }
 .species-tile input:checked + .species-pic { background: var(--pink-soft); border-color: var(--pink-ink); }
 .species-tile input:checked ~ span:last-child { color: var(--pink-ink); font-weight: 600; }
+/* "Vilket djur?" appears only when Annat is picked */
+.species-picker .species-other { display: none; }
+.species-picker:has(input[value=OTHER]:checked) .species-other { display: block; }
+.species-picker .list-group.species-other { margin-top: 1rem; }
+.species-tile .tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .species-tile input:focus-visible + .species-pic { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 /* Step 2: the photo is the big thing, the background colours are dots under it */
@@ -697,7 +703,8 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .link-row { color: var(--ink); text-decoration: none; }
 .link-row:hover { background: var(--card); color: var(--ink); }
 .link-row .chevron { flex: none; width: 18px; height: 18px; color: #a1a1aa; }
-.row-pic { flex: none; width: 52px; border-radius: 12px; }
+.row-pic { flex: none; width: 56px; border-radius: 12px; }
 .row-value.strong { font-weight: 600; font-size: 1.05rem; }
 .row-value.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .list-group + .list-title, .list-group + .species-picker, .notice + .list-title { margin-top: 1.75rem; }
+.species-picker .list-footer.species-other { margin-bottom: .5rem; }

@@ -144,6 +144,8 @@ public class PetService {
         if (wasFree) { // a second press of the button must not rename a pet already set up
             pet.setPetName(form.getPetName().trim());
             pet.setSpecies(form.getSpecies());
+            String other = form.getSpeciesOther() == null ? "" : form.getSpeciesOther().trim();
+            pet.setSpeciesOther(form.getSpecies() == Species.OTHER && !other.isEmpty() ? other : null);
             pet.setContactPhone(form.getContactPhone() == null ? null : form.getContactPhone().trim());
         }
         return pet; // saved automatically when the transaction ends

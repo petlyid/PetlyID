@@ -47,7 +47,7 @@ public class PetStepsController {
 
     /** Which form fields each step sends; anything else in the request is ignored. */
     private static final List<Set<String>> STEP_FIELDS = List.of(
-            Set.of("version", "petName", "species", "contactPhone"),
+            Set.of("version", "petName", "species", "speciesOther", "contactPhone"),
             Set.of("version", "background"),
             Set.of("version", "breed", "description"),
             Set.of("version", "showContactPhone", "contactName", "showContactName",

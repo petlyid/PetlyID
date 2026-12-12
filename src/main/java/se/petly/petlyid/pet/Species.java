@@ -2,7 +2,7 @@ package se.petly.petlyid.pet;
 
 /**
  * The kinds of pet an owner can choose. Stored by name (DOG, CAT, ...) in pet.species.
- * Each one has a cartoon character on the tag page; OTHER shows a paw print.
+ * Each one has a cartoon character on the tag page; OTHER shows a small round critter; the owner can name the animal themselves.
  */
 public enum Species {
     DOG,
@@ -18,6 +18,6 @@ public enum Species {
 
     /** File name (without .svg) of the character picture in static/images/pets. */
     public String getCharacter() {
-        return this == OTHER ? "paw" : name().toLowerCase(java.util.Locale.ROOT);
+        return this == OTHER ? "other" : name().toLowerCase(java.util.Locale.ROOT);
     }
 }

@@ -35,7 +35,7 @@
             <p class="eyebrow" th:text="#{tag.eyebrow}">Hej! Du hittade mig</p>
             <h1 th:text="${pet.petName}">Bella</h1>
             <p class="lead" th:if="${pet.species != null or pet.breed != null}">
-                <span th:if="${pet.species}" th:text="#{${pet.species.messageKey}}">Hund</span><span
+                <span th:if="${pet.species}" th:text="${pet.customSpecies} ?: #{${pet.species.messageKey}}">Hund</span><span
                     th:if="${pet.species != null and pet.breed != null}"> · </span><span
                     th:text="${pet.breed}">Labrador</span>
             </p>

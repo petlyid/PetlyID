@@ -27,6 +27,10 @@
             </select>
             <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{editPet.speciesError}">Välj ett av alternativen</span>
         </label>
+        <label class="species-other-edit"><th:block th:text="#{steps.speciesOther}">Vilket djur?</th:block> <span class="hint" th:text="#{steps.speciesOtherHint}">Visas i stället för ”Annat”</span>
+            <input th:field="*{speciesOther}" maxlength="40" autocomplete="off" th:placeholder="#{steps.speciesOtherPlaceholder}">
+            <span class="field-error" th:if="${#fields.hasErrors('speciesOther')}" th:errors="*{speciesOther}"></span>
+        </label>
         <label><th:block th:text="#{editPet.breed}">Ras eller typ</th:block> <span class="hint" th:text="#{editPet.breedHint}">Till exempel labrador</span>
             <input th:field="*{breed}" maxlength="100">
             <span class="field-error" th:if="${#fields.hasErrors('breed')}" th:errors="*{breed}"></span>

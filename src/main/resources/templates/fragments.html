@@ -91,10 +91,29 @@
         <label class="species-tile" th:each="s, it : ${speciesOptions}">
             <input type="radio" th:field="*{species}" th:value="${s}" th:required="${it.first}">
             <span class="species-pic"><img alt="" th:src="@{/images/pets/{c}.svg(c=${s.character})}"></span>
-            <span th:text="#{${s.messageKey}}">Hund</span>
+            <span class="tile-name" th:text="${s.name() == 'OTHER' and !#strings.isEmpty(form.speciesOther)} ? ${form.speciesOther} : #{${s.messageKey}}" th:attr="data-default=#{${s.messageKey}}">Hund</span>
         </label>
     </div>
     <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{steps.speciesRequired}">Välj vilket slags djur det är</span>
+    <!-- Shown when Annat is picked: the owner names the animal, and that name is shown instead of "Annat". -->
+    <div class="list-group species-other">
+        <div class="list-row">
+            <span class="row-icon"><svg th:replace="~{fragments :: icon-pencil}"></svg></span>
+            <label class="row-main"><span class="row-label" th:text="#{steps.speciesOther}">Vilket djur?</span>
+                <input th:field="*{speciesOther}" maxlength="40" autocomplete="off" enterkeyhint="next"
+                       th:placeholder="#{steps.speciesOtherPlaceholder}" placeholder="Till exempel marsvin"></label>
+        </div>
+    </div>
+    <p class="list-footer species-other" th:text="#{steps.speciesOtherHint}">Det här visas i stället för ”Annat” på djurets sida.</p>
+    <span class="field-error" th:if="${#fields.hasErrors('speciesOther')}" th:errors="*{speciesOther}"></span>
+    <script>
+        (function () { // the Annat tile shows the name as the owner types it
+            var box = document.currentScript.closest('.species-picker');
+            var input = box.querySelector('input[name=speciesOther]');
+            var label = box.querySelector('input[value=OTHER] ~ .tile-name');
+            input.addEventListener('input', function () { label.textContent = input.value.trim() || label.dataset.default; });
+        })();
+    </script>
 </fieldset>
 
 <!-- Small icons for the grouped rows -->
@@ -103,6 +122,7 @@
 <svg th:fragment="icon-tag" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>
 <svg th:fragment="icon-text" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
 <svg th:fragment="icon-camera" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+<svg th:fragment="icon-pencil" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
 <svg th:fragment="icon-chevron" class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
 
 <!-- Enter in a field moves to the next field (enterkeyhint="next"); in the last one it sends the form. -->

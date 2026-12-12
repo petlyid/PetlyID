@@ -66,6 +66,7 @@ public class DataExportService {
             tag.put("status", pet.getStatus().name());
             tag.put("petName", pet.getPetName());
             tag.put("species", pet.getSpecies() == null ? null : pet.getSpecies().name());
+            tag.put("speciesOther", pet.getSpeciesOther());
             tag.put("breed", pet.getBreed());
             tag.put("description", pet.getDescription());
             tag.put("background", pet.getBackground().name());

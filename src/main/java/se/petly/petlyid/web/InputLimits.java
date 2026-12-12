@@ -35,6 +35,8 @@ public final class InputLimits {
     /** pet.pet_name, pet.breed and pet.contact_name are varchar(100). */
     public static final int PET_NAME = 100;
     public static final int BREED = 100;
+    /** The owner's own name for the animal when they pick Annat ("Marsvin"). */
+    public static final int SPECIES_OTHER = 40;
     public static final int CONTACT_NAME = 100;
     /** pet.contact_phone is varchar(50), but a phone number is never longer than this (spaces included). */
     public static final int PHONE = 20;

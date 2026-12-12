@@ -18,6 +18,9 @@ public class PetForm {
     /** Null means "not chosen". An unknown value fails binding and shows a form error. */
     private Species species;
 
+    @Size(max = InputLimits.SPECIES_OTHER, message = "{error.tooLong}")
+    private String speciesOther;
+
     /** One of the set backgrounds. Null keeps the default; an unknown value fails binding. */
     private PictureBackground background;
 
@@ -64,6 +67,7 @@ public class PetForm {
         f.version = pet.getVersion();
         f.petName = pet.getPetName();
         f.species = pet.getSpecies();
+        f.speciesOther = pet.getSpeciesOther();
         f.background = pet.getBackground();
         f.breed = pet.getBreed();
         f.description = pet.getDescription();
@@ -83,6 +87,7 @@ public class PetForm {
     public void applyTo(Pet pet) {
         pet.setPetName(clean(petName));
         pet.setSpecies(species);
+        pet.setSpeciesOther(species == Species.OTHER ? clean(speciesOther) : null);
         pet.setBackground(background);
         pet.setBreed(clean(breed));
         pet.setDescription(clean(description));
@@ -110,6 +115,8 @@ public class PetForm {
     public void setPetName(String petName) { this.petName = petName; }
     public Species getSpecies() { return species; }
     public void setSpecies(Species species) { this.species = species; }
+    public String getSpeciesOther() { return speciesOther; }
+    public void setSpeciesOther(String speciesOther) { this.speciesOther = speciesOther; }
     public PictureBackground getBackground() { return background; }
     public void setBackground(PictureBackground background) { this.background = background; }
     public String getBreed() { return breed; }
