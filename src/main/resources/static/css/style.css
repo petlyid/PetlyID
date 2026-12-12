@@ -742,3 +742,12 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .row-main .row-label { margin-bottom: 4px; }
 .row-main input { min-height: 0; height: auto; line-height: 1.35; padding: 0 0 2px; }
 .row-main textarea { padding-top: 0; line-height: 1.35; }
+/* Like iOS: on phones the cards reach to 16px from the screen edge, with the text inside
+   16px in, and a tight gap from a row's label to its text. */
+@media (max-width: 600px) {
+  .card.steps, .card.simple.steps { padding-left: 16px; padding-right: 16px; }
+  .card.steps .page-head { padding: 0 4px; }
+  .card.steps .progress { margin-left: 4px; margin-right: 4px; }
+  .card.steps .list-title, .card.steps .list-footer { margin-left: 16px; margin-right: 16px; }
+}
+.row-main .row-label { margin-bottom: 2px; }
