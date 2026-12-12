@@ -1,0 +1,4 @@
+# Tag pages (/t/CODE) are for whoever scans the tag, not for search engines.
+# The pages also say noindex. This file is in the live app and in the static archive.
+User-agent: *
+Disallow: /t/

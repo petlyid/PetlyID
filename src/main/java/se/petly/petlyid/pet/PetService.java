@@ -1,19 +1,20 @@
 package se.petly.petlyid.pet;
 
-import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import se.petly.petlyid.VersionCheck;
 import se.petly.petlyid.user.AppUser;
 
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -71,7 +72,7 @@ public class PetService {
     /** Throws OptimisticLockingFailureException if someone saved the pet after the form was shown. */
     public void update(String code, AppUser user, PetForm form) {
         Pet pet = getEditable(code, user);
-        checkVersion(form.getVersion(), pet.getVersion());
+        VersionCheck.check(form.getVersion(), pet.getVersion());
         form.applyTo(pet); // saved automatically when the transaction ends
     }
 
@@ -119,6 +120,22 @@ public class PetService {
     @Transactional(readOnly = true)
     public Optional<Instant> photoUploadedAt(Pet pet) {
         return photos.findUploadedAt(pet.getCode());
+    }
+
+    /**
+     * Tag code -> photo version (upload time in ms) for those of these pets that have a photo,
+     * in one query. The others show their cartoon. Used by My pets.
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Long> photoVersions(List<Pet> pets) {
+        Map<String, Long> versions = new HashMap<>();
+        if (pets.isEmpty()) {
+            return versions;
+        }
+        for (Object[] row : photos.findUploadedAtByCodes(pets.stream().map(Pet::getCode).toList())) {
+            versions.put((String) row[0], ((Instant) row[1]).toEpochMilli());
+        }
+        return versions;
     }
 
     /** The photo a visitor may see: only for activated tags in use, the same rule as the tag page. */
@@ -190,9 +207,27 @@ public class PetService {
      */
     public void release(String code, Long version) {
         Pet pet = get(code);
-        checkVersion(version, pet.getVersion());
+        VersionCheck.check(version, pet.getVersion());
+        eraseOwnerData(pet);
+    }
+
+    /**
+     * Unlinks every tag of this owner and clears their pet and contact details and photos
+     * (see eraseOwnerData). Used when an admin removes a user, when an owner deletes their
+     * account, and by RetentionJobs. Flushed at once, so no tag points at the user any more
+     * if the user row is deleted next.
+     */
+    public void eraseOwnerDataOfAllPets(AppUser owner) {
+        for (Pet pet : pets.findByOwnerOrderByPetNameAsc(owner)) {
+            eraseOwnerData(pet);
+        }
+        pets.flush();
+    }
+
+    /** Deletes the tag's photo and unlinks it, clearing every pet and contact field. */
+    private void eraseOwnerData(Pet pet) {
+        photos.deleteById(pet.getCode()); // does nothing if there is no photo
         pet.eraseOwnerData();
-        photos.deleteById(pet.getCode());
     }
 
     /**
@@ -202,20 +237,9 @@ public class PetService {
      */
     public void retire(String code, Long version) {
         Pet pet = get(code);
-        checkVersion(version, pet.getVersion());
+        VersionCheck.check(version, pet.getVersion());
         pet.retire();
         photos.deleteById(pet.getCode());
-    }
-
-    /**
-     * The version sent back by the form must match the database. @Version alone only
-     * catches changes during this request; this also catches changes made while the
-     * page was open.
-     */
-    private static void checkVersion(Long fromForm, Long current) {
-        if (!Objects.equals(fromForm, current)) {
-            throw new OptimisticLockingFailureException("Stale version " + fromForm + ", current is " + current);
-        }
     }
 
     private String newUniqueCode() {

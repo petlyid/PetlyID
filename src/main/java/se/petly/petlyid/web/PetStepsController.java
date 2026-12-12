@@ -18,8 +18,6 @@ import org.springframework.http.HttpStatus;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetForm;
 import se.petly.petlyid.pet.PetService;
-import se.petly.petlyid.pet.PictureBackground;
-import se.petly.petlyid.pet.Species;
 import se.petly.petlyid.security.CurrentUser;
 import se.petly.petlyid.user.AppUser;
 
@@ -63,16 +61,6 @@ public class PetStepsController {
         this.currentUser = currentUser;
         this.messages = messages;
         this.validator = validator;
-    }
-
-    @ModelAttribute("speciesOptions")
-    public Species[] speciesOptions() {
-        return Species.values();
-    }
-
-    @ModelAttribute("backgroundOptions")
-    public PictureBackground[] backgroundOptions() {
-        return PictureBackground.values();
     }
 
     @GetMapping("/pets/{code}/steps/{step}")

@@ -1,18 +1,15 @@
 package se.petly.petlyid.user;
 
-import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import se.petly.petlyid.pet.Pet;
-import se.petly.petlyid.pet.PetPhotoRepository;
-import se.petly.petlyid.pet.PetRepository;
+import se.petly.petlyid.VersionCheck;
+import se.petly.petlyid.pet.PetService;
 import se.petly.petlyid.security.LoginAttemptService;
 import se.petly.petlyid.security.UserSessions;
 
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -24,18 +21,16 @@ import java.util.UUID;
 public class UserAdminService {
 
     private final AppUserRepository users;
-    private final PetRepository pets;
-    private final PetPhotoRepository photos;
+    private final PetService petService;
     private final PasswordEncoder encoder;
     private final LoginAttemptService loginAttempts;
     private final UserSessions sessions;
 
-    public UserAdminService(AppUserRepository users, PetRepository pets, PetPhotoRepository photos,
+    public UserAdminService(AppUserRepository users, PetService petService,
                             PasswordEncoder encoder, LoginAttemptService loginAttempts,
                             UserSessions sessions) {
         this.users = users;
-        this.pets = pets;
-        this.photos = photos;
+        this.petService = petService;
         this.encoder = encoder;
         this.loginAttempts = loginAttempts;
         this.sessions = sessions;
@@ -47,7 +42,7 @@ public class UserAdminService {
         if (user.getId().equals(actingAdmin.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't change your own role");
         }
-        checkVersion(version, user.getVersion());
+        VersionCheck.check(version, user.getVersion());
         user.setRole(role);
         // The old role is saved in their login session: sign them out so the new one applies now
         sessions.signOutEverywhere(user.getEmail());
@@ -63,11 +58,8 @@ public class UserAdminService {
         if (user.getId().equals(actingAdmin.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't remove yourself");
         }
-        checkVersion(version, user.getVersion());
-        for (Pet pet : pets.findByOwnerOrderByPetNameAsc(user)) {
-            photos.deleteById(pet.getCode());
-            pet.eraseOwnerData();
-        }
+        VersionCheck.check(version, user.getVersion());
+        petService.eraseOwnerDataOfAllPets(user);
         user.disable();
         sessions.signOutEverywhere(user.getEmail());
     }
@@ -86,7 +78,7 @@ public class UserAdminService {
         if (!user.isEnabled()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That user has been removed");
         }
-        checkVersion(version, user.getVersion());
+        VersionCheck.check(version, user.getVersion());
         String temporary = TemporaryPasswords.generate();
         user.resetToTemporaryPassword(encoder.encode(temporary));
         // A locked-out owner (too many wrong attempts) can log in with it straight away
@@ -94,13 +86,6 @@ public class UserAdminService {
         // Whoever is logged in as them now (maybe the reason for the reset) is signed out
         sessions.signOutEverywhere(user.getEmail());
         return temporary;
-    }
-
-    /** The version sent back by the admin page must match the database. */
-    private static void checkVersion(Long fromForm, Long current) {
-        if (!Objects.equals(fromForm, current)) {
-            throw new OptimisticLockingFailureException("Stale version " + fromForm + ", current is " + current);
-        }
     }
 
     /** Users are looked up by their public id, the one in admin links. */

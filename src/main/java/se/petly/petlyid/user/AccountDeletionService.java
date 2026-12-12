@@ -4,9 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import se.petly.petlyid.pet.Pet;
-import se.petly.petlyid.pet.PetPhotoRepository;
-import se.petly.petlyid.pet.PetRepository;
+import se.petly.petlyid.pet.PetService;
 import se.petly.petlyid.security.LoginAttemptRepository;
 
 import java.util.Locale;
@@ -29,15 +27,13 @@ import java.util.Locale;
 public class AccountDeletionService {
 
     private final AppUserRepository users;
-    private final PetRepository pets;
-    private final PetPhotoRepository photos;
+    private final PetService petService;
     private final LoginAttemptRepository loginAttempts;
 
-    public AccountDeletionService(AppUserRepository users, PetRepository pets,
-                                  PetPhotoRepository photos, LoginAttemptRepository loginAttempts) {
+    public AccountDeletionService(AppUserRepository users, PetService petService,
+                                  LoginAttemptRepository loginAttempts) {
         this.users = users;
-        this.pets = pets;
-        this.photos = photos;
+        this.petService = petService;
         this.loginAttempts = loginAttempts;
     }
 
@@ -46,14 +42,7 @@ public class AccountDeletionService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Admins can't delete their own account. Ask another admin to make you an owner first.");
         }
-        for (Pet pet : pets.findByOwnerOrderByPetNameAsc(me)) {
-            if (photos.existsById(pet.getCode())) {
-                photos.deleteById(pet.getCode());
-            }
-            pet.eraseOwnerData();
-        }
-        // flush now, so no pet row points at the user when it is deleted
-        pets.flush();
+        petService.eraseOwnerDataOfAllPets(me); // flushed, so no tag points at the user below
         loginAttempts.deleteByEmail(me.getEmail().toLowerCase(Locale.ROOT));
         users.delete(me);
     }

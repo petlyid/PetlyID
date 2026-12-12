@@ -19,7 +19,12 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     boolean existsByEmailIgnoreCase(String email);
 
-    List<AppUser> findByEnabledTrueOrderByEmailAsc();
+    long countByEnabledTrue();
+
+    /** The users page search: part of the email, ignoring case, optionally only one role. */
+    List<AppUser> findByEnabledTrueAndEmailContainingIgnoreCaseOrderByEmailAsc(String part);
+
+    List<AppUser> findByEnabledTrueAndEmailContainingIgnoreCaseAndRoleOrderByEmailAsc(String part, Role role);
 
     /** Users an admin removed before this time: RetentionJobs deletes them. */
     List<AppUser> findByEnabledFalseAndDisabledAtBefore(Instant before);

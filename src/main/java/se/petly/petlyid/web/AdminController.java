@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import se.petly.petlyid.archive.ArchiveService;
 import se.petly.petlyid.feedback.FeedbackService;
@@ -73,31 +76,85 @@ public class AdminController {
         this.baseUrl = baseUrl.replaceAll("/+$", "");
     }
 
+    /** Tags per page on the admin page. */
+    static final int TAGS_PER_PAGE = 10;
+
     /**
      * The admin page. The tag list can be narrowed to linked tags (claimed by an owner) or
      * unlinked ones with ?show=linked or ?show=unlinked; anything else shows every tag.
+     * ?q= searches the pet's name, the owner's email and the tag code (any part, ignoring case),
+     * and the numbers on the filter then count only the matching tags.
+     * It shows {@value #TAGS_PER_PAGE} tags at a time (?page=, from 1), each loaded with its
+     * owner in the same query; the numbers are counted by the database.
      */
     @GetMapping
     public String dashboard(@RequestParam(required = false) String show,
+                            @RequestParam(required = false) String q,
+                            @RequestParam(defaultValue = "1") int page,
                             @AuthenticationPrincipal UserDetails principal, Model model) {
-        List<Pet> all = pets.findByStatusOrderByCodeAsc(PetStatus.ACTIVE);
-        long linked = all.stream().filter(p -> p.getOwner() != null).count();
+        String search = q == null ? "" : InputLimits.cut(q.strip(), InputLimits.EMAIL);
+        String pattern = likePattern(search);
+        long all = pets.countMatching(PetStatus.ACTIVE, pattern);
+        long linked = pets.countLinkedMatching(PetStatus.ACTIVE, pattern);
         String filter = "linked".equals(show) || "unlinked".equals(show) ? show : "all";
-        List<Pet> shown = switch (filter) {
-            case "linked" -> all.stream().filter(p -> p.getOwner() != null).toList();
-            case "unlinked" -> all.stream().filter(p -> p.getOwner() == null).toList();
+        long matching = switch (filter) {
+            case "linked" -> linked;
+            case "unlinked" -> all - linked;
             default -> all;
+        };
+        int pageCount = (int) Math.max(1, (matching + TAGS_PER_PAGE - 1) / TAGS_PER_PAGE);
+        int current = Math.clamp(page, 1, pageCount); // a page past the end shows the last one
+        Pageable pageable = PageRequest.of(current - 1, TAGS_PER_PAGE);
+        List<Pet> shown = switch (filter) {
+            case "linked" -> pets.findLinkedPage(PetStatus.ACTIVE, pattern, pageable);
+            case "unlinked" -> pets.findUnlinkedPage(PetStatus.ACTIVE, pattern, pageable);
+            default -> pets.findPage(PetStatus.ACTIVE, pattern, pageable);
         };
         model.addAttribute("me", currentUser.require(principal));
         model.addAttribute("pets", shown);
         model.addAttribute("tagFilter", filter);
-        model.addAttribute("tagCountAll", all.size());
+        model.addAttribute("tagPage", current);
+        model.addAttribute("tagPageCount", pageCount);
+        String showParam = "all".equals(filter) ? null : filter;
+        model.addAttribute("showParam", showParam);
+        model.addAttribute("q", search);
+        model.addAttribute("searching", !search.isEmpty());
+        // links that keep the search (and the filter), with empty parts left out
+        model.addAttribute("linkAll", adminLink(null, search, 1));
+        model.addAttribute("linkLinked", adminLink("linked", search, 1));
+        model.addAttribute("linkUnlinked", adminLink("unlinked", search, 1));
+        model.addAttribute("linkClearSearch", adminLink(showParam, "", 1));
+        model.addAttribute("linkPrev", adminLink(showParam, search, current - 1));
+        model.addAttribute("linkNext", adminLink(showParam, search, current + 1));
+        model.addAttribute("tagCountAll", all);
         model.addAttribute("tagCountLinked", linked);
-        model.addAttribute("tagCountUnlinked", all.size() - linked);
-        model.addAttribute("userCount", users.findByEnabledTrueOrderByEmailAsc().size());
+        model.addAttribute("tagCountUnlinked", all - linked);
+        model.addAttribute("userCount", users.countByEnabledTrue());
         model.addAttribute("feedbackUnread", feedback.unreadCount());
         model.addAttribute("baseUrl", baseUrl);
         return "admin";
+    }
+
+    /** /admin with ?show=, ?q= and ?page= only when they are needed. */
+    static String adminLink(String show, String search, int page) {
+        UriComponentsBuilder link = UriComponentsBuilder.fromPath("/admin");
+        if (show != null) {
+            link.queryParam("show", show);
+        }
+        if (!search.isEmpty()) {
+            link.queryParam("q", search);
+        }
+        if (page > 1) {
+            link.queryParam("page", page);
+        }
+        return link.encode().build().toUriString();
+    }
+
+    /** "Bella" -> "%bella%", with % and _ typed by the admin matched as themselves. */
+    static String likePattern(String search) {
+        String escaped = search.toLowerCase(Locale.ROOT)
+                .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return "%" + escaped + "%";
     }
 
     // ---------- tags ----------
@@ -252,15 +309,13 @@ public class AdminController {
                             @RequestParam(required = false) Role role,
                             @AuthenticationPrincipal UserDetails principal, Model model) {
         String search = q == null ? "" : InputLimits.cut(q.strip(), InputLimits.EMAIL);
-        String needle = search.toLowerCase(Locale.ROOT);
-        List<AppUser> all = users.findByEnabledTrueOrderByEmailAsc();
-        List<AppUser> shown = all.stream()
-                .filter(u -> needle.isEmpty() || u.getEmail().toLowerCase(Locale.ROOT).contains(needle))
-                .filter(u -> role == null || u.getRole() == role)
-                .toList();
+        // searched and filtered by the database, not by loading every user
+        List<AppUser> shown = role == null
+                ? users.findByEnabledTrueAndEmailContainingIgnoreCaseOrderByEmailAsc(search)
+                : users.findByEnabledTrueAndEmailContainingIgnoreCaseAndRoleOrderByEmailAsc(search, role);
         model.addAttribute("me", currentUser.require(principal));
         model.addAttribute("users", shown);
-        model.addAttribute("total", all.size());
+        model.addAttribute("total", users.countByEnabledTrue());
         model.addAttribute("q", search);
         model.addAttribute("roleFilter", role);
         model.addAttribute("filtered", !search.isEmpty() || role != null);

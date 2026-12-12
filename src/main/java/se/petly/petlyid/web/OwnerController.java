@@ -23,16 +23,12 @@ import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetForm;
 import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.pet.PetService;
-import se.petly.petlyid.pet.PictureBackground;
-import se.petly.petlyid.pet.Species;
 import se.petly.petlyid.security.CurrentUser;
 import se.petly.petlyid.user.AppUser;
 
 import java.io.IOException;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /** Pages for logged-in owners (admins can use them too). */
 @Controller
@@ -60,11 +56,7 @@ public class OwnerController {
         List<Pet> myPets = pets.findByOwnerOrderByPetNameAsc(me);
         model.addAttribute("pets", myPets);
         // Tag code -> photo version, for pets that have a photo (the others show their cartoon)
-        Map<String, Long> photoVersions = new HashMap<>();
-        for (Pet pet : myPets) {
-            petService.photoUploadedAt(pet).ifPresent(at -> photoVersions.put(pet.getCode(), at.toEpochMilli()));
-        }
-        model.addAttribute("photoVersions", photoVersions);
+        model.addAttribute("photoVersions", petService.photoVersions(myPets));
         return "my-pets";
     }
 
@@ -161,18 +153,6 @@ public class OwnerController {
         return "success";
     }
 
-    /** The species dropdown on the edit page. */
-    @ModelAttribute("speciesOptions")
-    public Species[] speciesOptions() {
-        return Species.values();
-    }
-
-    /** The background choices on the edit page. */
-    @ModelAttribute("backgroundOptions")
-    public PictureBackground[] backgroundOptions() {
-        return PictureBackground.values();
-    }
-
     // ---------- editing a pet (own pets for owners, any pet for admins) ----------
 
     @GetMapping("/pets/{code}/edit")
@@ -263,7 +243,9 @@ public class OwnerController {
             } catch (OptimisticLockingFailureException | DataIntegrityViolationException e) {
                 // Another upload for this pet finished at the same moment (e.g. the button was
                 // pressed twice while a big photo was on its way). Each call is its own
-                // transaction, so trying once more simply replaces that photo with this one.
+                // transaction with its own persistence context (spring.jpa.open-in-view=false,
+                // so nothing from the failed one is reused), and trying once more simply
+                // replaces that photo with this one.
                 petService.setPhoto(pet.getCode(), me, upload);
             }
             redirect.addFlashAttribute(PHOTO_MESSAGE, messages.get("flash.photoSaved"));

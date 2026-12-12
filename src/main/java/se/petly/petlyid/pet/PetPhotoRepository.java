@@ -18,4 +18,8 @@ public interface PetPhotoRepository extends JpaRepository<PetPhoto, String> {
     /** Which of these tags have a photo (for the static archive, one query per page of tags). */
     @Query("select p.petCode from PetPhoto p where p.petCode in :codes")
     List<String> findCodesWithPhoto(@Param("codes") Collection<String> codes);
+
+    /** Tag code and upload time of the photos of these tags, in one query (for My pets). */
+    @Query("select p.petCode, p.uploadedAt from PetPhoto p where p.petCode in :codes")
+    List<Object[]> findUploadedAtByCodes(@Param("codes") Collection<String> codes);
 }

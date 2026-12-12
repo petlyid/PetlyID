@@ -19,10 +19,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.savedrequest.SavedRequest;
 import se.petly.petlyid.language.LanguageLoginHandler;
+import se.petly.petlyid.security.ClientIp;
 import se.petly.petlyid.security.SignIn;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetPhoto;
@@ -32,7 +34,6 @@ import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Objects;
@@ -48,6 +49,7 @@ public class PublicController {
     private final PasswordEncoder encoder;
     private final SignIn signIn;
     private final LanguageLoginHandler language;
+    private final RegisterRateLimit registerLimit;
     /** Where Spring Security keeps the page someone wanted before it sent them to log in. */
     private final RequestCache requestCache = new HttpSessionRequestCache();
     private final String privacyName;
@@ -58,7 +60,8 @@ public class PublicController {
     private final QrCodeService.Svg homeQr;
 
     public PublicController(PetService petService, AppUserRepository users, PasswordEncoder encoder,
-                            SignIn signIn, LanguageLoginHandler language, QrCodeService qr,
+                            SignIn signIn, LanguageLoginHandler language, RegisterRateLimit registerLimit,
+                            QrCodeService qr,
                             @Value("${app.base-url}") String baseUrl,
                             @Value("${app.privacy.name:}") String privacyName,
                             @Value("${app.privacy.email:}") String privacyEmail,
@@ -68,6 +71,7 @@ public class PublicController {
         this.encoder = encoder;
         this.signIn = signIn;
         this.language = language;
+        this.registerLimit = registerLimit;
         this.privacyName = privacyName.isBlank() ? null : privacyName.trim();
         this.privacyEmail = privacyEmail.isBlank() ? null : privacyEmail.trim();
         this.removedUserDays = removedUserDays;
@@ -102,6 +106,7 @@ public class PublicController {
     public String tag(@PathVariable String code, Model model) {
         Pet pet = petService.get(code);
         model.addAttribute("pet", pet);
+        model.addAttribute("noindex", true); // not for search engines (see fragments :: head)
         // null when there is no photo: the page then shows the species cartoon
         model.addAttribute("photoVersion",
                 petService.photoUploadedAt(pet).map(Instant::toEpochMilli).orElse(null));
@@ -111,14 +116,23 @@ public class PublicController {
     /**
      * The pet's photo, for the tag page. Only shown for activated tags in use, like the page.
      * Always a JPEG we made ourselves (PhotoProcessor), never the original upload.
-     * The page adds ?v=upload time, so a new photo gets a new URL and caching is safe.
+     *
+     * Browsers may keep a copy but must ask again every time (no-cache), with the ETag
+     * (the upload time) so an unchanged photo costs only a short "304 Not Modified". This way
+     * a photo the owner removed or replaced, or a tag that was unlinked, is never shown from
+     * a cache. The ?v= the pages add is just so the address changes with each new photo.
      */
     @GetMapping("/t/{code}/photo.jpg")
-    public ResponseEntity<byte[]> photo(@PathVariable String code) {
+    public ResponseEntity<byte[]> photo(@PathVariable String code, WebRequest request) {
         PetPhoto photo = petService.getPublicPhoto(code);
+        String etag = "\"" + photo.getVersionTag() + "\"";
+        if (request.checkNotModified(etag)) {
+            return null; // Spring has already set 304 and the headers
+        }
         return ResponseEntity.ok()
                 .contentType(MediaType.IMAGE_JPEG)
-                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
+                .cacheControl(CacheControl.noCache())
+                .eTag(etag)
                 .body(photo.getContent());
     }
 
@@ -136,6 +150,7 @@ public class PublicController {
             return "redirect:/my/claim/" + pet.getCode();
         }
         model.addAttribute("tag", pet.getCode());
+        model.addAttribute("noindex", true);
         return "tag-setup";
     }
 
@@ -200,13 +215,24 @@ public class PublicController {
 
     /**
      * Anyone can create an owner account. Admins are only made by other admins.
+     * Spam protection like the contact form: a hidden honeypot field, and at most
+     * RegisterRateLimit.MAX_PER_SENDER tries per IP address per hour.
      * The new owner is logged in at once and goes on with what they came for: activating the
      * tag they scanned, else My pets.
      */
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegisterForm form, BindingResult result,
-                           HttpServletRequest request, HttpServletResponse response) {
+                           HttpServletRequest request, HttpServletResponse response, Model model) {
+        if (form.getWebsite() != null && !form.getWebsite().isBlank()) {
+            // Only a bot fills in the hidden field. Make no account, and give it nothing to learn from.
+            return "redirect:/login";
+        }
         form.setTag(tagCode(form.getTag()));
+        // the visitor's real address (Cloudflare's True-Client-IP), which they can't fake
+        if (!registerLimit.tryAttempt(ClientIp.of(request))) {
+            model.addAttribute("tooMany", true);
+            return "register";
+        }
         if (!Objects.equals(form.getPassword(), form.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "error.password.mismatch");
         }
