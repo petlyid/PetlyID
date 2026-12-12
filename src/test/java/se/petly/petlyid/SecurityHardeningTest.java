@@ -82,9 +82,9 @@ class SecurityHardeningTest {
                         containsString("maxlength=\"100\" id=\"petName\""),
                         containsString("maxlength=\"100\" id=\"breed\""),
                         containsString("<textarea rows=\"4\" maxlength=\"2000\""),
-                        containsString("maxlength=\"100\" id=\"contactName\""),
-                        containsString("maxlength=\"50\" id=\"contactPhone\""),
-                        containsString("maxlength=\"255\" id=\"contactEmail\""))));
+                        containsString("maxlength=\"100\" autocomplete=\"name\" id=\"contactName\""),
+                        containsString("maxlength=\"20\" autocomplete=\"tel\""),
+                        containsString("maxlength=\"255\" autocomplete=\"email\" id=\"contactEmail\""))));
     }
 
     // ---------- max lengths: the server (someone can skip the form) ----------
@@ -95,12 +95,12 @@ class SecurityHardeningTest {
         mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("version", "0")
                         .param("petName", "B".repeat(101))
                         .param("breed", "x".repeat(101))
-                        .param("contactPhone", "1".repeat(51))
+                        .param("contactPhone", "1".repeat(21))
                         .param("description", "d".repeat(2001)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("För långt, högst 100 tecken"),
-                        containsString("För långt, högst 50 tecken"),
+                        containsString("För långt, högst 20 tecken"),
                         containsString("För långt, högst 2000 tecken"))));
         em.flush();
         em.clear();

@@ -36,8 +36,14 @@ public final class InputLimits {
     public static final int PET_NAME = 100;
     public static final int BREED = 100;
     public static final int CONTACT_NAME = 100;
-    /** pet.contact_phone is varchar(50). */
-    public static final int PHONE = 50;
+    /** pet.contact_phone is varchar(50), but a phone number is never longer than this (spaces included). */
+    public static final int PHONE = 20;
+    /**
+     * A phone number: an optional + and 6 to 15 digits (the international maximum), with spaces,
+     * dashes or brackets between them, e.g. 070-123 45 67 or +46 70 123 45 67. Empty is allowed
+     * here; whether a number is required is checked separately.
+     */
+    public static final String PHONE_PATTERN = "^$|^\\+?(?:[ ()-]*[0-9]){6,15}[ ()-]*$";
     /** pet.contact_address is varchar(300). */
     public static final int ADDRESS = 300;
     /** pet.description is varchar(2000). */

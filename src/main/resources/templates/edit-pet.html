@@ -59,16 +59,16 @@
         <h2 th:text="#{editPet.contact}">Kontakt</h2>
         <p class="hint" th:text="#{editPet.contactRequired}">Fyll i minst telefonnummer eller e-post.</p>
         <p class="hint" th:text="#{editPet.contactHint}">Bocka ur ”Visa på djurets sida” för att hålla en uppgift privat.</p>
-        <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{contactName}" maxlength="100">
+        <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{contactName}" maxlength="100" autocomplete="name">
             <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactName}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
-        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{contactPhone}" type="tel" maxlength="50">
+        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{contactPhone}" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}">
             <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactPhone}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
         <label><th:block th:text="#{editPet.email}">E-post</th:block>
-            <input th:field="*{contactEmail}" type="email" maxlength="255">
+            <input th:field="*{contactEmail}" type="email" inputmode="email" maxlength="255" autocomplete="email">
             <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
@@ -83,7 +83,7 @@
         <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{secondContactName}" maxlength="100" autocomplete="off">
             <span class="field-error" th:if="${#fields.hasErrors('secondContactName')}" th:errors="*{secondContactName}"></span>
         </label>
-        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{secondContactPhone}" type="tel" maxlength="50" autocomplete="off">
+        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{secondContactPhone}" type="tel" inputmode="tel" maxlength="20" autocomplete="off" pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}">
             <span class="field-error" th:if="${#fields.hasErrors('secondContactPhone')}" th:errors="*{secondContactPhone}"></span>
         </label>
         <p class="notice error" th:if="*{noContactShown}" th:text="#{editPet.noContact}">

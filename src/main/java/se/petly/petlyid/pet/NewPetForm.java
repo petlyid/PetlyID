@@ -1,6 +1,7 @@
 package se.petly.petlyid.pet;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import se.petly.petlyid.web.InputLimits;
@@ -22,6 +23,7 @@ public class NewPetForm {
 
     @NotBlank(message = "{steps.phoneRequired}")
     @Size(max = InputLimits.PHONE, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.PHONE_PATTERN, message = "{error.phone.invalid}")
     private String contactPhone;
 
     public String getPetName() { return petName; }

@@ -219,4 +219,16 @@ class PetStepsTest {
                         .with(user("anna@test.se").roles("OWNER")))
                 .andExpect(redirectedUrl("/pets/BELLA234/edit#photo"));
     }
+
+    @Test
+    void phoneNumbersMustLookLikePhoneNumbers() throws Exception {
+        mvc.perform(step(1).param("petName", "Bella").param("species", "DOG").param("contactPhone", "ring mig"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Skriv ett telefonnummer")));
+        mvc.perform(step(4).param("secondContactPhone", "12"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Skriv ett telefonnummer")));
+        mvc.perform(step(1).param("petName", "Bella").param("species", "DOG").param("contactPhone", "+46 (0)70-123 45 67"))
+                .andExpect(redirectedUrl("/pets/BELLA234/steps/2"));
+    }
 }

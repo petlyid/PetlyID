@@ -3,6 +3,7 @@ package se.petly.petlyid.pet;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import se.petly.petlyid.web.InputLimits;
 
@@ -30,6 +31,7 @@ public class PetForm {
     private String contactName;
 
     @Size(max = InputLimits.PHONE, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.PHONE_PATTERN, message = "{error.phone.invalid}")
     private String contactPhone;
 
     @Email(message = "{error.email.invalid}")
@@ -45,6 +47,7 @@ public class PetForm {
     private String secondContactName;
 
     @Size(max = InputLimits.PHONE, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.PHONE_PATTERN, message = "{error.phone.invalid}")
     private String secondContactPhone;
 
     /** "Show on the tag page" checkboxes. An unticked box sends nothing, which binds as false. */
