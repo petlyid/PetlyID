@@ -36,7 +36,7 @@ class SpeciesMigrationTest {
         assertThat(row(jdbc, "DOG00001")).containsEntry("species", "DOG");
         assertThat(row(jdbc, "CAT00001")).containsEntry("species", "CAT").containsEntry("breed", "Ragdoll");
         assertThat(row(jdbc, "HRS00001")).containsEntry("species", "HORSE");
-        // Kanin was a choice until V16, which turns it into OTHER named "Kanin"
+        // Kanin was a choice until V17, which turns it into OTHER named "Kanin"
         assertThat(row(jdbc, "RBT00001")).containsEntry("species", "OTHER").containsEntry("species_other", "Kanin");
         // Unknown text becomes OTHER; the text moves to the empty breed field...
         assertThat(row(jdbc, "OTH00001")).containsEntry("species", "OTHER").containsEntry("breed", "Parrot");
