@@ -738,3 +738,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 /* 8px from the heading (or its lead text) to the content in the step flow */
 .card.steps .page-head, .card.simple.steps .page-head { margin-bottom: 8px; }
 .card.steps .page-head > :last-child { margin-bottom: 0; }
+/* about 8px from a field's label to the text in it */
+.row-main .row-label { margin-bottom: 4px; }
+.row-main input { min-height: 0; height: auto; line-height: 1.35; padding: 0 0 2px; }
+.row-main textarea { padding-top: 0; line-height: 1.35; }

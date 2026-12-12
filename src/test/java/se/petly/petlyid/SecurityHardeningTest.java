@@ -81,7 +81,7 @@ class SecurityHardeningTest {
                 .andExpect(content().string(allOf(
                         containsString("maxlength=\"100\" id=\"petName\""),
                         containsString("maxlength=\"100\" id=\"breed\""),
-                        containsString("<textarea rows=\"4\" maxlength=\"2000\""),
+                        containsString("<textarea rows=\"4\" maxlength=\"200\""),
                         containsString("maxlength=\"100\" autocomplete=\"name\" id=\"contactName\""),
                         containsString("maxlength=\"20\" autocomplete=\"tel\""),
                         containsString("maxlength=\"255\" autocomplete=\"email\" id=\"contactEmail\""))));
@@ -96,12 +96,12 @@ class SecurityHardeningTest {
                         .param("petName", "B".repeat(101))
                         .param("breed", "x".repeat(101))
                         .param("contactPhone", "1".repeat(21))
-                        .param("description", "d".repeat(2001)))
+                        .param("description", "d".repeat(201)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("För långt, högst 100 tecken"),
                         containsString("För långt, högst 20 tecken"),
-                        containsString("För långt, högst 2000 tecken"))));
+                        containsString("För långt, högst 200 tecken"))));
         em.flush();
         em.clear();
         assertThat(pets.findById("BELLA234").orElseThrow().getPetName()).isEqualTo("Bella");
@@ -110,8 +110,8 @@ class SecurityHardeningTest {
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void lineBreaksCountAsOneCharacterLikeInTheBrowser() throws Exception {
-        // 1000 lines of one letter: 1999 characters in the browser, 2998 if \r\n counted as 2
-        String text = String.join("\r\n", java.util.Collections.nCopies(1000, "a"));
+        // 100 lines of one letter: 199 characters in the browser, 298 if \r\n counted as 2
+        String text = String.join("\r\n", java.util.Collections.nCopies(100, "a"));
         mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf()).param("version", "0")
                         .param("petName", "Bella").param("description", text))
                 .andExpect(status().is3xxRedirection());

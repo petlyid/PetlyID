@@ -48,8 +48,8 @@ public final class InputLimits {
     public static final String PHONE_PATTERN = "^$|^\\+?(?:[ ()-]*[0-9]){6,15}[ ()-]*$";
     /** pet.contact_address is varchar(300). */
     public static final int ADDRESS = 300;
-    /** pet.description is varchar(2000). */
-    public static final int DESCRIPTION = 2000;
+    /** What owners may write in the description (the column, varchar(2000), has room for older, longer ones). */
+    public static final int DESCRIPTION = 200;
     /** pet.code is varchar(32) (generated codes are 8 characters). */
     public static final int TAG_CODE = 32;
 

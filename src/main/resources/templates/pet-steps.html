@@ -83,12 +83,12 @@
             <div class="list-row top">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-text}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{editPet.description}">Beskrivning</span>
-                    <textarea th:field="*{description}" rows="4" maxlength="2000"
+                    <textarea th:field="*{description}" rows="4" maxlength="200"
                               th:placeholder="#{editPet.descriptionPlaceholder}"></textarea>
                     <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span></label>
             </div>
         </div>
-        <p class="list-footer" th:text="#{steps.maxChars(2000)}">Högst 2000 tecken.</p>
+        <p class="list-footer" th:text="#{steps.maxChars(200)}">Högst 200 tecken.</p>
         </th:block>
 
         <!-- ===== 4: contact, as grouped rows with an on/off switch per detail.
