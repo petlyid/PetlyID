@@ -59,7 +59,7 @@
                 <span class="visually-hidden" th:text="#{${b.messageKey}}">Ljusrosa</span>
             </label>
         </div>
-        <p class="dot-hint" th:text="${photoVersion != null} ? #{editPet.backgroundHintPhoto} : #{editPet.backgroundHint}">Syns bakom figuren.</p>
+        <p class="dot-hint" th:text="#{editPet.backgroundHint}">Färgen syns bakom bilden.</p>
         <span class="field-error" th:if="${#fields.hasErrors('${form.background}')}" th:text="#{editPet.backgroundError}">Välj en av bakgrunderna</span>
     </fieldset>
 

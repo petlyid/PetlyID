@@ -152,7 +152,8 @@ p { margin: 0 0 1rem; }
 .pet-picture .pet-photo { width: 100%; height: 100%; object-fit: cover; }
 /* With a photo the chosen colour is a frame around it (padding in %, so it scales with the picture) */
 .pet-picture:has(> .pet-photo) { padding: 4.5%; }
-.pet-picture > .pet-photo { border-radius: 14px; }
+/* aspect-ratio keeps a non-square photo square inside the frame (height: 100% let it stretch) */
+.pet-picture > .pet-photo { height: auto; aspect-ratio: 1 / 1; border-radius: 14px; }
 .pet-picture .character { width: 62%; height: auto; }
 
 /* Tag page: picture on top on phones, beside the text on wide screens. */
@@ -852,3 +853,11 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 /* The photo inside the colour frame follows the shape of its picture */
 .photo-hero .pet-picture > .pet-photo, .success-picture .pet-picture > .pet-photo, .row-pic > .pet-photo { border-radius: 50%; }
 .photo-row .pet-picture > .pet-photo, .review-pet .pet-picture > .pet-photo { border-radius: 7px; }
+
+/* Setup step 2 and the edit page: the chosen colour is a box behind the round picture,
+   not part of the picture. The picture itself is white behind the cartoon. */
+.photo-backdrop { margin: 0 0 .75rem; padding: 1.75rem 1rem; border-radius: var(--radius-lg); transition: background-color .25s ease; }
+@media (prefers-reduced-motion: reduce) { .photo-backdrop { transition: none; } }
+.photo-backdrop .photo-hero { margin-bottom: 0; }
+.photo-hero .pet-picture { background: var(--surface); box-shadow: 0 0 0 5px var(--surface); }
+.photo-hero .pet-picture:has(> .pet-photo) { padding: 0; }

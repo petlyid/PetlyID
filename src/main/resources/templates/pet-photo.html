@@ -26,7 +26,7 @@
     <p class="notice success" th:if="${photoMessage}" th:text="${photoMessage}"></p>
     <p class="notice error" th:if="${photoError}" th:text="${photoError}"></p>
     <div class="photo-row">
-        <div class="pet-picture" th:classappend="${pet.background.cssClass}">
+        <div class="pet-picture" data-bg-target th:classappend="${pet.background.cssClass}">
             <img th:if="${photoVersion != null}" class="pet-photo" th:alt="#{editPet.photoAlt(${pet.petName} ?: #{editPet.yourPet})}"
                  th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
             <img th:unless="${photoVersion != null}" class="character" alt=""
@@ -59,8 +59,10 @@
         Sidan har varit öppen för länge, så fotot sparades inte. Välj det igen.</p>
     <p class="notice success" th:if="${photoMessage}" th:text="${photoMessage}"></p>
     <p class="notice error" th:if="${photoError}" th:text="${photoError}"></p>
+    <!--/* The chosen background colour is a box behind the round picture (data-bg-target: the live preview paints it) */-->
+    <div class="photo-backdrop" data-bg-target th:classappend="${pet.background.cssClass}">
     <label class="photo-hero" for="photo-file">
-        <span class="pet-picture" th:classappend="${pet.background.cssClass}">
+        <span class="pet-picture">
             <img th:if="${photoVersion != null}" class="pet-photo" th:alt="#{editPet.photoAlt(${pet.petName} ?: #{editPet.yourPet})}"
                  th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
             <img th:unless="${photoVersion != null}" class="character" alt=""
@@ -69,6 +71,7 @@
         </span>
         <span class="photo-badge" aria-hidden="true"><svg th:replace="~{fragments :: icon-camera}"></svg></span>
     </label>
+    </div>
     <div class="heading-with-info photo-caption">
         <p class="photo-status" role="status"
            th:text="${photoVersion != null} ? #{steps.tapToChange} : #{steps.tapToChoose}">Tryck på bilden för att välja ett foto</p>
@@ -97,11 +100,11 @@
 <th:block th:fragment="script">
 <script th:src="@{/js/shrink-photo.js}"></script>
 <script>
-    // Background colour: tapping a colour paints the pet's picture at once, so the owner sees
-    // what it does before saving. The radio's data-bg is the colour's class (bg-pink, bg-rose ...).
+    // Background colour: tapping a colour paints the box behind the pet's picture at once, so the
+    // owner sees what it does before saving. The radio's data-bg is the colour's class (bg-pink ...).
     document.querySelectorAll('input[data-bg]').forEach(function (radio) {
         radio.addEventListener('change', function () {
-            document.querySelectorAll('.photo-section .pet-picture').forEach(function (picture) {
+            document.querySelectorAll('.photo-section [data-bg-target]').forEach(function (picture) {
                 document.querySelectorAll('input[data-bg]').forEach(function (r) {
                     picture.classList.remove(r.dataset.bg);
                 });
