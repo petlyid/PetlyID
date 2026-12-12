@@ -9,7 +9,7 @@
 <main class="card simple">
     <div class="page-head">
         <h1 th:text="#{tagSetup.heading}">Aktivera brickan</h1>
-        <p class="lead" th:text="#{tagSetup.lead}">Du behöver ett konto för att aktivera brickan. Har du inget än tar det en minut att skapa ett.</p>
+        <p class="lead" th:text="#{tagSetup.lead}">För att koppla brickan behöver du ett konto. Har du inget än tar det bara en minut att skapa ett.</p>
     </div>
     <a class="button block big" th:href="@{/register(tag=${tag})}" th:text="#{tagSetup.create}">Skapa ett konto</a>
     <a class="button secondary block" th:href="@{/my/claim/{c}(c=${tag})}" th:text="#{tagSetup.login}">Logga in</a>
