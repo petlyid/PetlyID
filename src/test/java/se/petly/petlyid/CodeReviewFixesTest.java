@@ -87,6 +87,21 @@ class CodeReviewFixesTest {
     }
 
     @Test
+    void contactLimitUsesTheCloudflareAddress() throws Exception {
+        // the connection address changes each time (as a faked X-Forwarded-For would), Cloudflare's doesn't
+        for (int i = 0; i < 3; i++) {
+            String ip = "10.1.1." + i;
+            mvc.perform(post("/contact").with(csrf()).header("True-Client-IP", "203.0.113.8")
+                            .with(r -> { r.setRemoteAddr(ip); return r; }).param("message", "Hej"))
+                    .andExpect(redirectedUrl("/contact?sent"));
+        }
+        mvc.perform(post("/contact").with(csrf()).header("True-Client-IP", "203.0.113.8")
+                        .with(r -> { r.setRemoteAddr("10.1.1.99"); return r; }).param("message", "Hej"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Du har skickat flera meddelanden på kort tid")));
+    }
+
+    @Test
     void storedSenderIsAKeyedHashNotAPlainSha256OfTheAddress() throws Exception {
         mvc.perform(post("/contact").with(csrf()).with(r -> { r.setRemoteAddr("192.0.2.7"); return r; })
                 .param("message", "Hej")).andExpect(redirectedUrl("/contact?sent"));
@@ -131,6 +146,11 @@ class CodeReviewFixesTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Du har gjort för många försök på kort tid")));
         assertThat(users.existsByEmailIgnoreCase("real@test.se")).isFalse();
+
+        // a made-up X-Forwarded-For can't dodge the limit when Cloudflare says who it is
+        mvc.perform(post("/register").with(csrf()).header("True-Client-IP", "203.0.113.5")
+                .with(r -> { r.setRemoteAddr("10.9.9.9"); return r; })
+                .param("email", "y").param("password", "short")).andExpect(status().isOk());
 
         // another address is not affected
         mvc.perform(post("/register").with(csrf()).with(r -> { r.setRemoteAddr("198.51.100.10"); return r; })
@@ -193,27 +213,72 @@ class CodeReviewFixesTest {
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void adminTagListIsPaged() throws Exception {
         users.save(new AppUser("admin@test.se", "{noop}secret-password", Role.ADMIN));
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < 25; i++) {
             pets.save(new Pet(String.format("PAGE%04d", i)));
         }
         em.flush();
 
+        // 10 tags per page
         mvc.perform(get("/admin").param("show", "unlinked"))
                 .andExpect(content().string(allOf(
-                        containsString(">PAGE0000<"), containsString(">PAGE0049<"),
-                        not(containsString(">PAGE0050<")),
-                        containsString("Sida 1 av 2"),
+                        containsString(">PAGE0000<"), containsString(">PAGE0009<"),
+                        not(containsString(">PAGE0010<")),
+                        containsString("Sida 1 av 3"),
                         containsString("href=\"/admin?show=unlinked&amp;page=2\""),
                         containsString("for=\"tag-count\""))));
 
         mvc.perform(get("/admin").param("show", "unlinked").param("page", "2"))
                 .andExpect(content().string(allOf(
-                        not(containsString(">PAGE0049<")), containsString(">PAGE0050<"), containsString(">PAGE0059<"),
-                        containsString("Sida 2 av 2"),
-                        containsString("href=\"/admin?show=unlinked&amp;page=1\""))));
+                        not(containsString(">PAGE0009<")), containsString(">PAGE0010<"), containsString(">PAGE0019<"),
+                        not(containsString(">PAGE0020<")),
+                        containsString("Sida 2 av 3"),
+                        containsString("href=\"/admin?show=unlinked\""),
+                        containsString("href=\"/admin?show=unlinked&amp;page=3\""))));
 
         // a page past the end shows the last page instead of an empty list
         mvc.perform(get("/admin").param("show", "unlinked").param("page", "99"))
-                .andExpect(content().string(containsString(">PAGE0059<")));
+                .andExpect(content().string(allOf(containsString(">PAGE0024<"), containsString("Sida 3 av 3"))));
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void adminCanSearchByPetNameOwnerEmailOrCode() throws Exception {
+        users.save(new AppUser("admin@test.se", "{noop}secret-password", Role.ADMIN));
+        AppUser anna = users.save(new AppUser("anna.svensson@test.se", "{noop}secret-password", Role.OWNER));
+        AppUser erik = users.save(new AppUser("erik@test.se", "{noop}secret-password", Role.OWNER));
+        Pet bella = new Pet("BELLA234");
+        bella.setOwner(anna);
+        bella.setPetName("Bella");
+        pets.save(bella);
+        Pet sigge = new Pet("SIGGE234");
+        sigge.setOwner(erik);
+        sigge.setPetName("Sigge 100%");
+        pets.save(sigge);
+        pets.save(new Pet("FREE2345"));
+        em.flush();
+
+        // pet name, any part, ignoring case
+        mvc.perform(get("/admin").param("q", "BEL"))
+                .andExpect(content().string(allOf(containsString(">BELLA234<"),
+                        not(containsString(">SIGGE234<")), not(containsString(">FREE2345<")))));
+        // owner email
+        mvc.perform(get("/admin").param("q", "svensson"))
+                .andExpect(content().string(allOf(containsString(">BELLA234<"), not(containsString(">SIGGE234<")))));
+        // tag code
+        mvc.perform(get("/admin").param("q", "free"))
+                .andExpect(content().string(allOf(containsString(">FREE2345<"), not(containsString(">BELLA234<")))));
+        // % is matched as itself, not as "anything"
+        mvc.perform(get("/admin").param("q", "%"))
+                .andExpect(content().string(allOf(containsString(">SIGGE234<"), not(containsString(">BELLA234<")))));
+        // the filter keeps the search, and its numbers count only the matches
+        mvc.perform(get("/admin").param("q", "e"))
+                .andExpect(content().string(allOf(
+                        containsString("href=\"/admin?show=linked&amp;q=e\""),
+                        containsString("value=\"e\""))));
+        mvc.perform(get("/admin").param("q", "nobody"))
+                .andExpect(content().string(containsString("Inga brickor matchar sökningen.")));
+        // without a search the links stay plain
+        mvc.perform(get("/admin"))
+                .andExpect(content().string(containsString("href=\"/admin?show=linked\"")));
     }
 }

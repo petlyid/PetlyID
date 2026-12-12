@@ -26,19 +26,26 @@ public interface PetRepository extends JpaRepository<Pet, String> {
     Optional<Pet> findById(String code);
 
     // ---------- the admin page: counts, and one page of tags at a time with their owners ----------
+    // :q is a LIKE pattern, lower case, e.g. "%bella%" ("%%" matches every tag, since the code is
+    // never empty). It is matched against the code, the pet's name and the owner's email.
 
-    long countByStatus(PetStatus status);
+    String MATCHES = " (lower(p.code) like :q escape '\\' or lower(p.petName) like :q escape '\\'"
+            + " or lower(o.email) like :q escape '\\') ";
 
-    long countByStatusAndOwnerIsNotNull(PetStatus status);
+    @Query("select count(p) from Pet p left join p.owner o where p.status = :status and" + MATCHES)
+    long countMatching(@Param("status") PetStatus status, @Param("q") String q);
 
-    @Query("select p from Pet p left join fetch p.owner where p.status = :status order by p.code")
-    List<Pet> findPageByStatus(@Param("status") PetStatus status, Pageable pageable);
+    @Query("select count(p) from Pet p join p.owner o where p.status = :status and" + MATCHES)
+    long countLinkedMatching(@Param("status") PetStatus status, @Param("q") String q);
 
-    @Query("select p from Pet p join fetch p.owner where p.status = :status order by p.code")
-    List<Pet> findLinkedPageByStatus(@Param("status") PetStatus status, Pageable pageable);
+    @Query("select p from Pet p left join fetch p.owner o where p.status = :status and" + MATCHES + "order by p.code")
+    List<Pet> findPage(@Param("status") PetStatus status, @Param("q") String q, Pageable pageable);
 
-    @Query("select p from Pet p where p.status = :status and p.owner is null order by p.code")
-    List<Pet> findUnlinkedPageByStatus(@Param("status") PetStatus status, Pageable pageable);
+    @Query("select p from Pet p join fetch p.owner o where p.status = :status and" + MATCHES + "order by p.code")
+    List<Pet> findLinkedPage(@Param("status") PetStatus status, @Param("q") String q, Pageable pageable);
+
+    @Query("select p from Pet p left join p.owner o where p.status = :status and o is null and" + MATCHES + "order by p.code")
+    List<Pet> findUnlinkedPage(@Param("status") PetStatus status, @Param("q") String q, Pageable pageable);
 
     /** Every tag, any status, one page at a time (for the static archive). Slice = no count query. */
     Slice<Pet> findAllBy(Pageable pageable);

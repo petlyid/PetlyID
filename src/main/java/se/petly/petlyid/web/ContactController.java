@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import se.petly.petlyid.feedback.FeedbackService;
+import se.petly.petlyid.security.ClientIp;
 
 /**
  * "Kontakta oss": anyone can send feedback about the website. The message is saved for
@@ -45,8 +46,8 @@ public class ContactController {
         if (result.hasErrors()) {
             return "contact";
         }
-        // getRemoteAddr is the visitor's address: server.forward-headers-strategy reads Render's proxy headers
-        if (feedback.send(form.getMessage(), form.getEmail(), request.getRemoteAddr()) == FeedbackService.Result.TOO_MANY) {
+        // the visitor's real address (Cloudflare's True-Client-IP), which they can't fake
+        if (feedback.send(form.getMessage(), form.getEmail(), ClientIp.of(request)) == FeedbackService.Result.TOO_MANY) {
             model.addAttribute("tooMany", true);
             return "contact";
         }

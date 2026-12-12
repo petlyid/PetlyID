@@ -24,6 +24,7 @@ import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.savedrequest.SavedRequest;
 import se.petly.petlyid.language.LanguageLoginHandler;
+import se.petly.petlyid.security.ClientIp;
 import se.petly.petlyid.security.SignIn;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetPhoto;
@@ -227,8 +228,8 @@ public class PublicController {
             return "redirect:/login";
         }
         form.setTag(tagCode(form.getTag()));
-        // getRemoteAddr is the visitor's address: server.forward-headers-strategy reads Render's proxy headers
-        if (!registerLimit.tryAttempt(request.getRemoteAddr())) {
+        // the visitor's real address (Cloudflare's True-Client-IP), which they can't fake
+        if (!registerLimit.tryAttempt(ClientIp.of(request))) {
             model.addAttribute("tooMany", true);
             return "register";
         }
