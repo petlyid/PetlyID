@@ -51,12 +51,12 @@ class SpeciesTest {
     }
 
     @Test
-    void editPageOffersTheFiveChoices() throws Exception {
+    void editPageOffersTheFourChoices() throws Exception {
         mvc.perform(get("/pets/BELLA234/edit").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("value=\"DOG\"")))
                 .andExpect(content().string(containsString("value=\"CAT\"")))
-                .andExpect(content().string(containsString("value=\"RABBIT\"")))
+                .andExpect(content().string(not(containsString("RABBIT"))))
                 .andExpect(content().string(containsString("value=\"HORSE\"")))
                 .andExpect(content().string(containsString("value=\"OTHER\"")));
     }
@@ -65,16 +65,16 @@ class SpeciesTest {
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void chosenSpeciesIsSavedAndShownWithItsCharacter() throws Exception {
         mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
-                        .param("petName", "Bella").param("species", "RABBIT").param("version", "0"))
+                        .param("petName", "Bella").param("species", "HORSE").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         em.flush();
         em.clear();
 
-        assertThat(pets.findById("BELLA234").orElseThrow().getSpecies()).isEqualTo(Species.RABBIT);
+        assertThat(pets.findById("BELLA234").orElseThrow().getSpecies()).isEqualTo(Species.HORSE);
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Kanin")))
-                .andExpect(content().string(containsString("/images/pets/rabbit.svg")));
+                .andExpect(content().string(containsString("Häst")))
+                .andExpect(content().string(containsString("/images/pets/horse.svg")));
     }
 
     @Test

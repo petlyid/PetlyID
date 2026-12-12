@@ -651,7 +651,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 /* Type of animal as picture tiles */
 .species-picker { margin: 0 0 1.5rem; padding: 0; border: 0; min-width: 0; }
 .species-picker legend { padding: 0; }
-.species-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; }
+.species-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
 .species-tile { position: relative; margin: 0; text-align: center; font-size: .8rem; font-weight: 500; cursor: pointer; }
 .species-tile input { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; min-height: 0; }
 .species-pic {

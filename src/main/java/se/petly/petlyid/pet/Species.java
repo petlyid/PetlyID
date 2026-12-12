@@ -7,7 +7,6 @@ package se.petly.petlyid.pet;
 public enum Species {
     DOG,
     CAT,
-    RABBIT,
     HORSE,
     OTHER;
 
