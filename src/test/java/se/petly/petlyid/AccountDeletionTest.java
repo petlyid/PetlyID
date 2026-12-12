@@ -89,8 +89,8 @@ class AccountDeletionTest {
         rex.setPetName("Rex");
         pets.save(rex);
 
-        loginAttempts.save(new LoginAttempt("anna@test.se", Instant.now()));
-        loginAttempts.save(new LoginAttempt("bertil@test.se", Instant.now()));
+        loginAttempts.save(new LoginAttempt("anna@test.se", "127.0.0.1", Instant.now()));
+        loginAttempts.save(new LoginAttempt("bertil@test.se", "127.0.0.1", Instant.now()));
         commit();
     }
 

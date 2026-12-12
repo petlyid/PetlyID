@@ -30,7 +30,7 @@ public class SecurityConfig {
                                    LanguageLoginHandler languageLoginHandler,
                                    SessionRegistry sessionRegistry) throws Exception {
         http
-            // Max 5 login attempts per email per 15 minutes (LoginAttemptService)
+            // Max 5 login attempts per email and 20 in total per visitor address per 15 minutes (LoginAttemptService)
             .addFilterBefore(new LoginRateLimitFilter(loginAttempts), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/t/**", "/login", "/register", "/privacy", "/contact",

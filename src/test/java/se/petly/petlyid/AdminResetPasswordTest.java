@@ -246,7 +246,7 @@ class AdminResetPasswordTest {
     @Test
     void resetLiftsTheLoginLockout() throws Exception {
         for (int i = 0; i < 6; i++) {
-            loginAttempts.tryAttempt("anna@test.se");
+            loginAttempts.tryAttempt("anna@test.se", "127.0.0.1");
         }
         String temporary = reset();
 
