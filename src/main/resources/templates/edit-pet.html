@@ -23,6 +23,29 @@
     </div>
     <div th:replace="~{fragments :: messages}"></div>
 
+    <!-- ===== Lost: one row with a switch. Pressing it sends the small form at once. ===== -->
+    <form id="lost" class="lost-form" method="post"
+          th:action="${pet.lost} ? @{/pets/{c}/found(c=${pet.code})} : @{/pets/{c}/lost(c=${pet.code})}">
+        <p class="notice" th:if="${lostMessage}" th:text="${lostMessage}"></p>
+        <div class="list-group">
+            <div class="list-row">
+                <span class="row-icon" th:classappend="${pet.lost} ? 'lost'"><svg th:replace="~{fragments :: icon-alert}"></svg></span>
+                <label class="row-main" for="lost-switch">
+                    <span class="row-value" th:text="#{editPet.lostRow}">Försvunnen</span>
+                    <span class="row-label lost-detail" th:if="${pet.lost}" th:text="#{editPet.lostSince(${pet.lostDate})}">Sedan 2026-12-12</span>
+                    <span class="row-label" th:unless="${pet.lost}" th:text="#{editPet.lostOff(${pet.petName} ?: #{editPet.yourPet})}">Slå på om Bella har kommit bort</span>
+                </label>
+                <!--/* A button drawn as a switch: pressing it sends the form, so it works without
+                     JavaScript and needs no checkbox. */-->
+                <button type="submit" id="lost-switch" class="switch switch-button" role="switch"
+                        th:attr="aria-checked=${pet.lost},aria-label=#{editPet.lostRow}">
+                    <span class="switch-track" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+        <p class="list-footer" th:text="${pet.lost} ? #{editPet.lostOnHint} : #{editPet.lostOffHint}">Den som skannar brickan ser då direkt att du letar.</p>
+    </form>
+
     <!-- ===== Photo: one big picture to tap, as in the setup (its own forms: pet-photo.html) ===== -->
     <div class="photo-card" id="photo">
         <th:block th:insert="~{pet-photo :: hero('edit')}"></th:block>

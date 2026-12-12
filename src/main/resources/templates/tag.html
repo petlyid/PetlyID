@@ -5,6 +5,7 @@
      Available: ${pet.petName}, species (Species enum: label, character), breed, description,
                 contactName, contactPhone, contactAddress, hasPublicContact(),
                 updatedDate, code, character
+                lost (isLost()), lostDate: the owner reported the pet lost, and since when
                 ${photoVersion}: set when the pet has a photo (null = show the species cartoon)
                 secondContactName, secondContactPhone: the optional second person, always public
      Every contact detail the owner filled in is shown (there are no show/hide switches).
@@ -22,6 +23,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
     </a>
     </th:block>
+    <!--/* Reported lost: first on the page, above the picture, so nobody who scans can miss it */-->
+    <section class="lost-banner" th:if="${pet.lost}" role="alert">
+        <h2><svg th:replace="~{fragments :: icon-alert}"></svg><span th:text="#{tag.lostTitle}">Anmäld försvunnen</span></h2>
+        <p th:text="#{tag.lostText(${pet.lostDate})}">Min ägare har letat efter mig sedan 2026-12-12.</p>
+    </section>
     <div class="pet-picture" th:classappend="${pet.background.cssClass}">
         <!--/* In the static archive the photo sits next to this page: t/CODE/photo.jpg */-->
         <img th:if="${photoVersion != null}" class="pet-photo" th:alt="#{tag.photoAlt(${pet.petName})}"
@@ -32,7 +38,7 @@
 
     <div>
         <div class="page-head">
-            <p class="eyebrow" th:text="#{tag.eyebrow}">Hej! Jag heter</p>
+            <p class="eyebrow" th:text="${pet.lost} ? #{tag.eyebrowLost} : #{tag.eyebrow}">Hej! Jag heter</p>
             <h1 th:text="${pet.petName}">Bella</h1>
             <p class="lead" th:if="${pet.species != null or pet.breed != null}">
                 <span th:if="${pet.species}" th:text="${pet.customSpecies} ?: #{${pet.species.messageKey}}">Hund</span><span
