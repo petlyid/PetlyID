@@ -142,16 +142,19 @@ class PetStepsTest {
                 .andExpect(content().string(allOf(
                         containsString("070-123 45 67"), containsString("role=\"switch\""),
                         containsString("secondContactPhone"),
-                        not(containsString("contactEmail")))));
+                        containsString("type=\"email\""))));
         mvc.perform(step(4).param("contactName", "Anna").param("_showContactName", "on")
                         .param("_showContactPhone", "on").param("showContactPhone", "true")
                         .param("contactAddress", "Storgatan 1").param("showContactAddress", "true").param("_showContactAddress", "on")
+                        .param("contactEmail", "anna@example.se").param("showContactEmail", "true").param("_showContactEmail", "on")
                         .param("secondContactName", "Erik").param("secondContactPhone", "070-765 43 21"))
                 .andExpect(redirectedUrl("/pets/BELLA234/steps/5"));
         Pet saved = pets.findById("BELLA234").orElseThrow();
         assertThat(saved.getContactName()).isEqualTo("Anna");
         assertThat(saved.isShowContactName()).isFalse();
         assertThat(saved.isShowContactAddress()).isTrue();
+        assertThat(saved.getContactEmail()).isEqualTo("anna@example.se");
+        assertThat(saved.isShowContactEmail()).isTrue();
         assertThat(saved.getSecondContactName()).isEqualTo("Erik");
         assertThat(saved.getSecondContactPhone()).isEqualTo("070-765 43 21");
 
@@ -160,6 +163,7 @@ class PetStepsTest {
                         containsString("tel:070-765 43 21"),
                         containsString("Erik: 070-765 43 21"),
                         containsString("aria-label=\"Ring Erik, 070-765 43 21\""),
+                        containsString("mailto:anna@example.se"),
                         not(containsString(">Anna<")))));
     }
 

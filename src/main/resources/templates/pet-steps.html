@@ -112,6 +112,14 @@
                     <span class="visually-hidden" th:text="#{steps.showOnPage(#{steps.yourName})}">Visa ditt namn på djurets sida</span><span class="switch-track" aria-hidden="true"></span></label>
             </div>
             <div class="list-row">
+                <span class="row-icon"><svg th:replace="~{fragments :: icon-mail}"></svg></span>
+                <label class="row-main"><span class="row-label" th:text="#{editPet.email}">E-post</span>
+                    <input th:field="*{contactEmail}" type="email" inputmode="email" maxlength="255" autocomplete="email" enterkeyhint="next" th:placeholder="#{editPet.optional}">
+                    <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span></label>
+                <label class="switch"><input type="checkbox" role="switch" th:field="*{showContactEmail}">
+                    <span class="visually-hidden" th:text="#{steps.showOnPage(#{editPet.email})}">Visa e-post på djurets sida</span><span class="switch-track" aria-hidden="true"></span></label>
+            </div>
+            <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-home}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{steps.homeAddress}">Hemadress</span>
                     <input th:field="*{contactAddress}" maxlength="300" autocomplete="street-address" enterkeyhint="next" th:placeholder="#{editPet.optional}">
@@ -178,6 +186,7 @@
         <div class="list-group">
             <a th:replace="~{:: reviewRow(${'phone'}, #{steps.mobileNumber}, ${pet.contactPhone}, null, ${pet.showContactPhone})}"></a>
             <a th:replace="~{:: reviewRow(${'person'}, #{steps.yourName}, ${pet.contactName}, null, ${pet.showContactName})}"></a>
+            <a th:replace="~{:: reviewRow(${'mail'}, #{editPet.email}, ${pet.contactEmail}, null, ${pet.showContactEmail})}"></a>
             <a th:replace="~{:: reviewRow(${'home'}, #{steps.homeAddress}, ${pet.contactAddress}, null, ${pet.showContactAddress})}"></a>
             <th:block th:if="${pet.secondContactPhone != null}">
                 <a th:replace="~{:: reviewRow(${'person'}, #{steps.secondContact}, ${pet.secondContactName ?: pet.secondContactPhone}, ${pet.secondContactName != null ? pet.secondContactPhone : null}, true)}"></a>
