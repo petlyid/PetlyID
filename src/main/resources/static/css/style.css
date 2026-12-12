@@ -34,6 +34,7 @@
 
   --green-soft: #e3f3e8;   /* "done" notices (saved, activated); pink notices are info */
   --green-ink: #1e6b3c;    /* text on --green-soft */
+  --teal: #218363;         /* the opposite of --pink on the colour wheel: switches that are on */
 
   --danger: #b42318;
   --danger-soft: #fdecea;
@@ -616,8 +617,8 @@ legend h2 { margin: 0; }
   content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
   background: #fff; box-shadow: 0 1px 2px rgba(31, 31, 35, .2), 0 2px 6px rgba(31, 31, 35, .08); transition: transform .2s;
 }
-/* On: the dark raspberry that goes with the pink (--pink-ink, white knob 9:1 contrast) */
-.switch input:checked ~ .switch-track { background: var(--pink-ink); box-shadow: none; }
+/* On: deep teal, the opposite of the pink on the colour wheel (white knob 4.8:1 contrast) */
+.switch input:checked ~ .switch-track { background: var(--teal); box-shadow: none; }
 .switch input:checked ~ .switch-track::after { transform: translateX(18px); }
 .switch input:focus-visible ~ .switch-track { outline: 3px solid var(--ink); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .switch-track, .switch-track::after { transition: none; } }
