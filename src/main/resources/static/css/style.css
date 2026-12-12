@@ -744,9 +744,9 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .link-row:hover .row-edit { color: var(--ink); }
 /* The pet on Granska: a round picture in the pet's own colour, like the avatar in iOS Settings */
 .row-pic { flex: none; width: 88px; border-radius: 50%; }
-/* on the pet row the pen sits in the top right corner */
-.list-row.hero-row { position: relative; padding-right: 3rem; }
-.hero-row .row-edit { position: absolute; top: 1rem; right: 1rem; }
+/* the pet row ends with an arrow, centred, instead of a pen */
+.link-row .chevron { flex: none; width: 20px; height: 20px; color: #8e8e93; }
+.link-row:hover .chevron { color: var(--ink); }
 .row-pic .character { width: 74%; }
 .row-pic:has(> .pet-photo) { padding: 4px; }
 .row-pic > .pet-photo { border-radius: 50%; }
