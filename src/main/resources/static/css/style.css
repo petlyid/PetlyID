@@ -35,7 +35,7 @@
   --green-soft: #e3f3e8;   /* "done" notices (saved, activated); pink notices are info */
   --green-ink: #1e6b3c;    /* text on --green-soft */
   --teal: #118f5a;         /* switches that are on (chosen by Febo) */
-  --mint: #a3f4da;         /* filled parts of the step progress bar */
+  --mint: #a3f4da;         /* icon squares in the step flow */
 
   --danger: #b42318;
   --danger-soft: #fdecea;
@@ -540,7 +540,7 @@ legend h2 { margin: 0; }
   content: ""; display: block; height: 6px;
   border-radius: 999px; background: var(--line);
 }
-.progress-bar li.done::before, .progress-bar li.current::before { background: var(--mint); }
+.progress-bar li.done::before, .progress-bar li.current::before { background: var(--pink); }
 .steps .photo-card { margin-bottom: 1.5rem; }
 .steps .photo-card .section { margin-bottom: 0; }
 .steps .form-actions { margin-top: 0; }
@@ -714,22 +714,18 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .list-group + .list-title, .list-group + .species-picker, .notice + .list-title { margin-top: 1.75rem; }
 .species-picker .list-footer.species-other { margin-bottom: .5rem; }
 
-/* ---------- step pages in the iOS Settings style: grey page, white borderless cards,
+/* ---------- step pages in the iOS Settings style: white cards with rounder corners,
    dividers that start after the icon, solid icon squares ---------- */
-body:has(main.steps, form.steps) { --bg: #f2f2f7; background: var(--bg); }
-body:has(main.steps, form.steps) .nav-wrap::before { background: rgba(242, 242, 247, .85); }
-body:has(main.steps, form.steps) .nav-wrap { border-bottom-color: transparent; }
-.steps .list-group { border: 0; border-radius: 20px; }
+.steps .list-group { border-radius: 20px; } /* on the white page the cards keep their thin border */
 .steps .list-group + .list-group { margin-top: 1.75rem; }
 .steps .list-row + .list-row { border-top: 0; position: relative; }
 .steps .list-row + .list-row::before { /* inset divider, as in iOS */
   content: ""; position: absolute; top: 0; right: 0; left: calc(1rem + 34px + .85rem);
   border-top: 1px solid #e3e3e8;
 }
-.steps .row-icon { background: var(--pink-ink); color: #fff; border-radius: 9px; }
+.steps .row-icon { background: var(--mint); color: #0b5e3b; border-radius: 9px; } /* mint square, dark green symbol so it stays readable */
 .steps .list-row:focus-within { background: #fff; }
 .steps .link-row:hover { background: #f7f7fa; }
-.steps .species-pic { background: var(--surface); }
 .steps .species-tile input:checked + .species-pic { background: var(--pink-soft); }
 .steps .chip.shown { background: transparent; padding-inline: 0; }
 .steps .chip.not-shown { background: transparent; border: 0; padding-inline: 0; }
