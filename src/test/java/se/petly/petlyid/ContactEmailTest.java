@@ -14,10 +14,11 @@ import se.petly.petlyid.user.Role;
 
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
-/** Petly ID's contact address (CONTACT_EMAIL) is in the footer of every page, as a mailto link. */
+/** Petly ID's contact address (CONTACT_EMAIL) is in the footer of the home page, the sign-in page and My pets only. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -31,7 +32,7 @@ class ContactEmailTest {
 
     @Test
     void publicPagesShowTheContactAddress() throws Exception {
-        for (String page : new String[] {"/", "/login", "/register", "/privacy"}) {
+        for (String page : new String[] {"/", "/login"}) {
             mvc.perform(get(page)).andExpect(content().string(allOf(
                     containsString("class=\"site-footer\""),
                     containsString("Kontakt"),
@@ -49,7 +50,14 @@ class ContactEmailTest {
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void loggedInPagesShowTheContactAddress() throws Exception {
         users.save(new AppUser("owner@test.se", "{noop}secret-password", Role.OWNER));
-        mvc.perform(get("/my/pets/add"))
+        mvc.perform(get("/my/pets"))
                 .andExpect(content().string(containsString(LINK)));
+    }
+
+    @Test
+    void otherPagesLeaveTheFooterOut() throws Exception {
+        for (String page : new String[] {"/register", "/privacy"}) {
+            mvc.perform(get(page)).andExpect(content().string(not(containsString("class=\"site-footer\""))));
+        }
     }
 }

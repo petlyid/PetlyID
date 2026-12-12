@@ -14,6 +14,5 @@
     <a class="button block big" th:href="@{/register(tag=${tag})}" th:text="#{tagSetup.create}">Skapa ett konto</a>
     <a class="button secondary block" th:href="@{/my/claim/{c}(c=${tag})}" th:text="#{tagSetup.login}">Logga in</a>
 </main>
-<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

@@ -120,10 +120,13 @@ class StaticArchiveTest {
 
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
-    void archivePagesShowTheContactAddress() throws Exception {
+    void onlyTheArchiveHomeShowsTheContactAddress() throws Exception {
         Map<String, String> files = exportZip();
-        for (String path : List.of("index.html", "404.html", "t/BELLA234/index.html", "t/FREE2345/index.html")) {
+        for (String path : List.of("index.html", "404.html")) { // 404 is the archive home with a note
             assertThat(files.get(path)).as(path).contains("href=\"mailto:petly.id.uf@outlook.com\"");
+        }
+        for (String path : List.of("t/BELLA234/index.html", "t/FREE2345/index.html")) {
+            assertThat(files.get(path)).as(path).doesNotContain("class=\"site-footer\"");
         }
     }
 
