@@ -46,23 +46,28 @@ public class RegisterRateLimit {
         Instant now = clock.instant();
         Instant windowStart = now.minus(WINDOW);
         if (attempts.size() > SWEEP_ABOVE) {
-            attempts.values().removeIf(times -> {
-                synchronized (times) {
-                    return times.isEmpty() || !times.peekLast().isAfter(windowStart);
-                }
-            });
-        }
-        Deque<Instant> times = attempts.computeIfAbsent(senderHash.of(ip), k -> new ArrayDeque<>());
-        synchronized (times) {
-            while (!times.isEmpty() && !times.peekFirst().isAfter(windowStart)) {
-                times.pollFirst();
+            // forget senders with no tries in the last hour (compute* runs atomically per sender)
+            for (String sender : attempts.keySet()) {
+                attempts.computeIfPresent(sender, (k, times) -> dropOld(times, windowStart).isEmpty() ? null : times);
             }
-            if (times.size() >= MAX_PER_SENDER) {
-                return false;
-            }
-            times.addLast(now);
-            return true;
         }
+        boolean[] allowed = {false};
+        attempts.compute(senderHash.of(ip), (k, times) -> {
+            Deque<Instant> recent = times == null ? new ArrayDeque<>() : dropOld(times, windowStart);
+            if (recent.size() < MAX_PER_SENDER) {
+                recent.addLast(now);
+                allowed[0] = true;
+            }
+            return recent;
+        });
+        return allowed[0];
+    }
+
+    private static Deque<Instant> dropOld(Deque<Instant> times, Instant windowStart) {
+        while (!times.isEmpty() && !times.peekFirst().isAfter(windowStart)) {
+            times.pollFirst();
+        }
+        return times;
     }
 
     /** For tests: forget every address. */
