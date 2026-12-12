@@ -608,12 +608,16 @@ legend h2 { margin: 0; }
 /* The switch: a real checkbox on top of a drawn track, so it works without JavaScript */
 .switch { position: relative; flex: none; margin: 0; }
 .switch input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
-.switch-track { display: block; width: 51px; height: 31px; border-radius: 999px; background: #d4d4d8; transition: background .2s; }
-.switch-track::after {
-  content: ""; display: block; width: 27px; height: 27px; margin: 2px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s;
+.switch-track {
+  display: block; position: relative; width: 46px; height: 28px; border-radius: 999px;
+  background: var(--line); box-shadow: inset 0 0 0 1px rgba(31, 31, 35, .08); transition: background .2s;
 }
-.switch input:checked ~ .switch-track { background: var(--green-ink); }
-.switch input:checked ~ .switch-track::after { transform: translateX(20px); }
+.switch-track::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(31, 31, 35, .2), 0 2px 6px rgba(31, 31, 35, .08); transition: transform .2s;
+}
+/* On: the dark raspberry that goes with the pink (--pink-ink, white knob 9:1 contrast) */
+.switch input:checked ~ .switch-track { background: var(--pink-ink); box-shadow: none; }
+.switch input:checked ~ .switch-track::after { transform: translateX(18px); }
 .switch input:focus-visible ~ .switch-track { outline: 3px solid var(--ink); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .switch-track, .switch-track::after { transition: none; } }
