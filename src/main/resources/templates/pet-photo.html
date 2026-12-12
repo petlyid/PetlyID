@@ -163,9 +163,7 @@
                         photo = file; // old browser: can't swap the file, so send the original
                     }
                 }
-                if (photo.size > maxBytes) {
-                    // Still too big (or the browser couldn't shrink it): undo and say so
-                    tooBigMessage.hidden = false;
+                function undo() {
                     input.value = '';
                     preview.className = before.className;
                     preview.src = before.src;
@@ -176,9 +174,16 @@
                         if (el.tagName === 'BUTTON') el.disabled = false;
                     });
                     sending = false;
+                }
+                if (photo.size > maxBytes) {
+                    // Still too big (or the browser couldn't shrink it): undo and say so
+                    tooBigMessage.hidden = false;
+                    undo();
                     return;
                 }
-                form.submit();
+                // Unsent text in the page's other form would be lost: ask first (js/unsaved-changes.js)
+                if (window.petlyLeaveGuard) window.petlyLeaveGuard.confirm(function () { form.submit(); }, undo);
+                else form.submit();
             });
         });
         // Back from the next page (bfcache): make the form usable again
