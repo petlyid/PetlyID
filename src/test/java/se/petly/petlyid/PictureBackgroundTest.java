@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetRepository;
+import se.petly.petlyid.pet.PetService;
 import se.petly.petlyid.pet.PictureBackground;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
@@ -19,6 +20,7 @@ import se.petly.petlyid.user.Role;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -36,6 +38,7 @@ class PictureBackgroundTest {
     @Autowired AppUserRepository users;
     @Autowired PetRepository pets;
     @Autowired EntityManager em;
+    @Autowired PetService petService;
 
     @BeforeEach
     void setUp() {
@@ -100,5 +103,32 @@ class PictureBackgroundTest {
             em.createNativeQuery("update pet set background = 'GOLD' where code = 'BELLA234'").executeUpdate();
             em.flush();
         });
+    }
+
+    /** A photo fills the whole picture and hides the colour, so the colours are only offered without one. */
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void coloursAreOnlyOfferedWithoutAPhoto() throws Exception {
+        mvc.perform(get("/pets/BELLA234/steps/2"))
+                .andExpect(content().string(containsString("data-bg=\"bg-rose\"")))
+                .andExpect(content().string(containsString("Syns bakom figuren tills du lägger till ett foto.")));
+
+        Pet bella = pets.findById("BELLA234").orElseThrow();
+        bella.setBackground(PictureBackground.PLUM);
+        petService.setPhoto("BELLA234", users.findByEmailIgnoreCase("owner@test.se").orElseThrow(), tinyJpeg());
+        em.flush();
+
+        for (String page : new String[] {"/pets/BELLA234/steps/2", "/pets/BELLA234/edit"}) {
+            mvc.perform(get(page))
+                    .andExpect(content().string(not(containsString("data-bg="))))
+                    .andExpect(content().string(containsString("type=\"hidden\" id=\"background\" name=\"background\" value=\"PLUM\"")));
+        }
+    }
+
+    private static byte[] tinyJpeg() throws java.io.IOException {
+        var image = new java.awt.image.BufferedImage(400, 400, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "jpg", out);
+        return out.toByteArray();
     }
 }

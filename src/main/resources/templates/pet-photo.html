@@ -97,6 +97,20 @@
 <th:block th:fragment="script">
 <script th:src="@{/js/shrink-photo.js}"></script>
 <script>
+    // Background colour: tapping a colour paints the pet's picture at once, so the owner sees
+    // what it does before saving. The radio's data-bg is the colour's class (bg-pink, bg-rose ...).
+    document.querySelectorAll('input[data-bg]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            document.querySelectorAll('.photo-section .pet-picture').forEach(function (picture) {
+                document.querySelectorAll('input[data-bg]').forEach(function (r) {
+                    picture.classList.remove(r.dataset.bg);
+                });
+                picture.classList.add(radio.dataset.bg);
+            });
+        });
+    });
+</script>
+<script>
     // Send the photo as soon as it is chosen: show it right away, say it is being saved and
     // block a second upload while the first is on its way. Big photos are first shrunk in the
     // browser (js/shrink-photo.js) so they fit the upload limit and send quickly; a file that is

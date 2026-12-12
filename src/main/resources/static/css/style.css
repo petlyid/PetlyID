@@ -787,3 +787,8 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 /* For someone who found a pet: there, but quiet */
 .finder-note { margin: auto 0 0; padding-top: 2.5rem; color: var(--muted); }
 .finder-note strong { display: block; color: var(--ink-soft); font-weight: 600; }
+
+/* Step 2: the short line under the colour dots, and the circle fading to a new colour */
+.dot-hint { margin: .7rem auto 0; max-width: 300px; font-size: .85rem; color: var(--muted); }
+.photo-section .pet-picture { transition: background-color .25s ease; }
+@media (prefers-reduced-motion: reduce) { .photo-section .pet-picture { transition: none; } }
