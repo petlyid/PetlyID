@@ -62,7 +62,7 @@
      the contact address (${contactEmail}, from CONTACT_EMAIL; nothing when it is empty) instead. -->
 <footer th:fragment="footer" class="site-footer" th:if="${archive != true or contactEmail != null}">
     <th:block th:unless="${archive}">
-    <span class="no-dot" th:text="#{footer.question}">Frågor eller feedback?</span>
+    <span class="no-dot" th:text="#{footer.question}">Frågor eller synpunkter?</span>
     <a th:href="@{/contact}" th:text="#{footer.contactLink}">Kontakta oss</a>
     </th:block>
     <th:block th:if="${archive}">

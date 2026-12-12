@@ -9,7 +9,7 @@
     <a class="back-link" th:href="@{/admin}" th:text="#{adminUsers.back}">← Admin</a>
     <h1 th:text="#{feedback.title}">Feedback</h1>
     <p class="muted" th:text="${messages.isEmpty()} ? #{feedback.none}
-            : (${unread == 0} ? #{feedback.allRead(${messages.size()})} : #{feedback.unreadOf(${unread}, ${messages.size()})})">2 olästa av 5</p>
+            : (${unread == 0} ? #{feedback.allRead(${messages.size()})} : #{feedback.unreadOf(${unread}, ${messages.size()})})">Olästa: 2 av 5</p>
 
     <ul class="feedback-list" th:unless="${messages.isEmpty()}">
         <li th:each="f : ${messages}" class="feedback-item" th:classappend="${f.unread} ? 'unread'">
