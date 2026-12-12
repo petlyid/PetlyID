@@ -37,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class MarkLostTest {
 
-    private static final String LOST_TITLE = "Anmäld som försvunnen";
+    private static final String LOST_TITLE = "Anmäld försvunnen";
 
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;

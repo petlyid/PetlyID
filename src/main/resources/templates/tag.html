@@ -24,7 +24,7 @@
     </th:block>
     <!--/* Reported lost: first on the page, above the picture, so nobody who scans can miss it */-->
     <section class="lost-banner" th:if="${pet.lost}" role="alert">
-        <h2><svg th:replace="~{fragments :: icon-alert}"></svg><span th:text="#{tag.lostTitle}">Anmäld som försvunnen</span></h2>
+        <h2><svg th:replace="~{fragments :: icon-alert}"></svg><span th:text="#{tag.lostTitle}">Anmäld försvunnen</span></h2>
         <p th:text="#{tag.lostText(${pet.lostDate})}">Min ägare har letat efter mig sedan 2026-12-12.</p>
     </section>
     <div class="pet-picture" th:classappend="${pet.background.cssClass}">

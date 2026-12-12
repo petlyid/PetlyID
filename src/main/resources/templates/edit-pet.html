@@ -21,12 +21,12 @@
         <p class="notice" th:if="${lostMessage != null and !pet.lost}" th:text="${lostMessage}"></p>
         <th:block th:unless="${pet.lost}">
             <h2 th:text="#{editPet.lostHeading}">Har djuret kommit bort?</h2>
-            <p class="hint" th:text="#{editPet.lostHint}">Anmäl det som försvunnet …</p>
-            <button type="submit" class="danger" form="mark-lost" th:text="#{editPet.markLost}">Anmäl som försvunnet</button>
+            <p class="hint" th:text="#{editPet.lostHint}">Anmäl djuret försvunnet …</p>
+            <button type="submit" class="danger" form="mark-lost" th:text="#{editPet.markLost}">Anmäl försvunnet</button>
         </th:block>
         <th:block th:if="${pet.lost}">
-            <h2><svg th:replace="~{fragments :: icon-alert}"></svg><span th:text="#{tag.lostTitle}">Anmäld som försvunnen</span></h2>
-            <p th:text="#{editPet.lostNow(${pet.lostDate})}">Anmält som försvunnet sedan 2026-12-12.</p>
+            <h2><svg th:replace="~{fragments :: icon-alert}"></svg><span th:text="#{tag.lostTitle}">Anmäld försvunnen</span></h2>
+            <p th:text="#{editPet.lostNow(${pet.lostDate})}">Anmält försvunnet sedan 2026-12-12.</p>
             <button type="submit" form="mark-found" th:text="#{editPet.markFound}">Hittat! Ta bort anmälan</button>
         </th:block>
     </div>
