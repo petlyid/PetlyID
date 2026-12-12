@@ -531,13 +531,11 @@ legend h2 { margin: 0; }
 
 /* ---------- welcome screen for a scanned new tag (tag-unclaimed.html) ---------- */
 .welcome-screen { padding-top: clamp(2rem, 8vh, 5rem); }
-/* The two dogs side by side in a pink pill */
 .welcome-picture {
-  display: flex; align-items: center; justify-content: center; gap: .5rem;
-  width: 240px; height: 148px; margin: 0 auto 1.75rem;
-  background: var(--pink-soft); border-radius: 999px;
+  display: grid; place-items: center; width: 148px; height: 148px; margin: 0 auto 1.75rem;
+  background: var(--pink-soft); border-radius: 50%;
 }
-.welcome-picture img { width: 88px; height: auto; }
+.welcome-picture img { width: 62%; height: auto; }
 .welcome-screen h1 { margin-top: 0; }
 .welcome-screen .lead { margin-bottom: 2.25rem; }
 /* For someone who found a pet: there, but quiet */
