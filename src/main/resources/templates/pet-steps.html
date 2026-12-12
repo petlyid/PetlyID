@@ -91,48 +91,36 @@
         <p class="list-footer" th:text="#{steps.maxChars(200)}">Högst 200 tecken.</p>
         </th:block>
 
-        <!-- ===== 4: contact, as grouped rows with an on/off switch per detail.
-             Switch on = shown on the pet's page. The second contact person is always shown. ===== -->
+        <!-- ===== 4: contact, as grouped rows. No switches here (Febo): everything filled in is
+             shown on the pet's page, and the text under the card says so. Hiding is done on the edit page. ===== -->
         <th:block th:if="${step == 4}">
-        <h2 class="list-title" th:text="#{steps.aboutYou}">Om dig</h2>
+        <h2 class="list-title" th:text="#{steps.aboutYou}">Dina kontaktuppgifter</h2>
         <div class="list-group">
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-phone}"></svg></span>
                 <div class="row-main"><span class="row-label" th:text="#{steps.mobileNumber}">Telefonnummer</span>
                     <span class="row-value" th:text="${pet.contactPhone}">070-123 45 67</span></div>
-                <label class="switch"><input type="checkbox" role="switch" th:field="*{showContactPhone}">
-                    <span class="visually-hidden" th:text="#{steps.showOnPage(#{steps.mobileNumber})}">Visa telefonnummer på djurets sida</span><span class="switch-track" aria-hidden="true"></span></label>
             </div>
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-person}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{steps.yourName}">Ditt namn</span>
                     <input th:field="*{contactName}" maxlength="100" autocomplete="name" enterkeyhint="next" th:placeholder="#{editPet.optional}">
                     <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span></label>
-                <label class="switch"><input type="checkbox" role="switch" th:field="*{showContactName}">
-                    <span class="visually-hidden" th:text="#{steps.showOnPage(#{steps.yourName})}">Visa ditt namn på djurets sida</span><span class="switch-track" aria-hidden="true"></span></label>
             </div>
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-mail}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{editPet.email}">E-post</span>
                     <input th:field="*{contactEmail}" type="email" inputmode="email" maxlength="255" autocomplete="email" enterkeyhint="next" th:placeholder="#{editPet.optional}">
                     <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span></label>
-                <label class="switch"><input type="checkbox" role="switch" th:field="*{showContactEmail}">
-                    <span class="visually-hidden" th:text="#{steps.showOnPage(#{editPet.email})}">Visa e-post på djurets sida</span><span class="switch-track" aria-hidden="true"></span></label>
             </div>
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-home}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{steps.homeAddress}">Hemadress</span>
                     <input th:field="*{contactAddress}" maxlength="300" autocomplete="street-address" enterkeyhint="next" th:placeholder="#{editPet.optional}">
                     <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span></label>
-                <label class="switch"><input type="checkbox" role="switch" th:field="*{showContactAddress}">
-                    <span class="visually-hidden" th:text="#{steps.showOnPage(#{steps.homeAddress})}">Visa hemadress på djurets sida</span><span class="switch-track" aria-hidden="true"></span></label>
             </div>
         </div>
-        <!-- A small legend with the real switch in both states -->
-        <ul class="list-footer switch-legend">
-            <li><span class="switch-track mini on" aria-hidden="true"></span><span th:text="#{steps.legendOn}">Visas på djurets sida</span></li>
-            <li><span class="switch-track mini" aria-hidden="true"></span><span th:text="#{steps.legendOff}">Sparas, men visas inte</span></li>
-        </ul>
+        <p class="list-footer" th:text="#{steps.publicHint}">Det du fyller i här syns för alla som skannar brickan.</p>
 
         <h2 class="list-title" th:text="#{steps.secondContact}">Extra kontaktperson</h2>
         <div class="list-group">

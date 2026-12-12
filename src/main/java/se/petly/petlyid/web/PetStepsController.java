@@ -50,8 +50,7 @@ public class PetStepsController {
             Set.of("version", "petName", "species", "speciesOther", "contactPhone"),
             Set.of("version", "background"),
             Set.of("version", "breed", "description"),
-            Set.of("version", "showContactPhone", "contactName", "showContactName",
-                    "contactEmail", "showContactEmail", "contactAddress", "showContactAddress", "secondContactName", "secondContactPhone"));
+            Set.of("version", "contactName", "contactEmail", "contactAddress", "secondContactName", "secondContactPhone"));
 
     private final PetService petService;
     private final CurrentUser currentUser;
@@ -109,6 +108,12 @@ public class PetStepsController {
         }
         if (step == 1 && isBlank(form.getContactPhone()) && !result.hasFieldErrors("contactPhone")) {
             result.rejectValue("contactPhone", "steps.phoneRequired");
+        }
+        if (step == 4) { // no switches in the flow: what the owner fills in here is shown (Febo)
+            form.setShowContactPhone(true);
+            form.setShowContactName(true);
+            form.setShowContactEmail(true);
+            form.setShowContactAddress(true);
         }
         model.addAllAttributes(result.getModel());
 

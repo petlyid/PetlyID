@@ -134,24 +134,27 @@ class PetStepsTest {
     }
 
     @Test
-    void contactStepSavesChoicesAndTheSecondPerson() throws Exception {
+    void contactStepShowsEverythingFilledInAndTheSecondPerson() throws Exception {
         Pet bella = pets.findById("BELLA234").orElseThrow();
         bella.setContactPhone("070-123 45 67");
+        bella.setShowContactName(false); // hidden earlier on the edit page: the flow shows it again
         pets.save(bella);
         mvc.perform(get("/pets/BELLA234/steps/4").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(content().string(allOf(
-                        containsString("070-123 45 67"), containsString("role=\"switch\""),
+                        containsString("070-123 45 67"), not(containsString("role=\"switch\"")),
+                        containsString("Det du fyller i här syns för alla som skannar brickan."),
                         containsString("secondContactPhone"),
                         containsString("type=\"email\""))));
-        mvc.perform(step(4).param("contactName", "Anna").param("_showContactName", "on")
-                        .param("_showContactPhone", "on").param("showContactPhone", "true")
-                        .param("contactAddress", "Storgatan 1").param("showContactAddress", "true").param("_showContactAddress", "on")
-                        .param("contactEmail", "anna@example.se").param("showContactEmail", "true").param("_showContactEmail", "on")
+        mvc.perform(step(4).param("contactName", "Anna")
+                        .param("contactAddress", "Storgatan 1")
+                        .param("contactEmail", "anna@example.se")
+                        .param("showContactPhone", "false") // not a field of this step: ignored
                         .param("secondContactName", "Erik").param("secondContactPhone", "070-765 43 21"))
                 .andExpect(redirectedUrl("/pets/BELLA234/steps/5"));
         Pet saved = pets.findById("BELLA234").orElseThrow();
         assertThat(saved.getContactName()).isEqualTo("Anna");
-        assertThat(saved.isShowContactName()).isFalse();
+        assertThat(saved.isShowContactName()).isTrue();
+        assertThat(saved.isShowContactPhone()).isTrue();
         assertThat(saved.isShowContactAddress()).isTrue();
         assertThat(saved.getContactEmail()).isEqualTo("anna@example.se");
         assertThat(saved.isShowContactEmail()).isTrue();
@@ -164,7 +167,8 @@ class PetStepsTest {
                         containsString("Erik: 070-765 43 21"),
                         containsString("aria-label=\"Ring Erik, 070-765 43 21\""),
                         containsString("mailto:anna@example.se"),
-                        not(containsString(">Anna<")))));
+                        containsString("Anna: 070-123 45 67"),
+                        containsString("Storgatan 1"))));
     }
 
     @Test
