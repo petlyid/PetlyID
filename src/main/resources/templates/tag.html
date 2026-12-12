@@ -45,12 +45,15 @@
             <h2 class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>
                 <!--/* The owner's name goes on the call button; only without a phone shown is it up here */-->
                 <span th:text="${pet.publicContactName != null and pet.publicContactPhone == null} ? #{tag.contactOwnerNamed(${pet.publicContactName})} : #{tag.contactOwner}">Kontakta min ägare</span></h2>
-            <a class="button block big" th:if="${pet.publicContactPhone}" th:href="'tel:' + ${pet.publicContactPhone}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.publicContactName != null} ? #{tag.callSecond(${pet.publicContactName}, ${pet.publicContactPhone})} : #{tag.call(${pet.publicContactPhone})}">Ring Anna, 070-123 45 67</span></a>
+            <!--/* Call buttons show just "Anna: 070-…" (or the number alone); screen readers hear "Ring Anna, 070-…" */-->
+            <a class="button block big" th:if="${pet.publicContactPhone}" th:href="'tel:' + ${pet.publicContactPhone}"
+               th:attr="aria-label=${pet.publicContactName != null} ? #{tag.callSecond(${pet.publicContactName}, ${pet.publicContactPhone})} : #{tag.call(${pet.publicContactPhone})}">
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.publicContactName != null} ? #{tag.callLabel(${pet.publicContactName}, ${pet.publicContactPhone})} : ${pet.publicContactPhone}">Anna: 070-123 45 67</span></a>
             <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}">
                 <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="#{tag.email(${pet.publicContactEmail})}">Mejla anna@example.se</span></a>
-            <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="'tel:' + ${pet.secondContactPhone}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">Ring Erik 070-765 43 21</span></a>
+            <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="'tel:' + ${pet.secondContactPhone}"
+               th:attr="aria-label=${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.secondContactName != null} ? #{tag.callLabel(${pet.secondContactName}, ${pet.secondContactPhone})} : ${pet.secondContactPhone}">Erik: 070-765 43 21</span></a>
             <p class="contact-address" th:if="${pet.publicContactAddress}">
                 <span class="hint" th:text="#{tag.address}">Adress</span><br>
                 <span th:text="${pet.publicContactAddress}">Storgatan 1, 123 45 Staden</span></p>

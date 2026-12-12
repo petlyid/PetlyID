@@ -140,7 +140,7 @@ class PetStepsTest {
         pets.save(bella);
         mvc.perform(get("/pets/BELLA234/steps/4").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(content().string(allOf(
-                        containsString("Visa 070-123 45 67 på djurets sida"),
+                        containsString("070-123 45 67"), containsString("role=\"switch\""),
                         containsString("secondContactPhone"),
                         not(containsString("contactEmail")))));
         mvc.perform(step(4).param("contactName", "Anna").param("_showContactName", "on")
@@ -158,7 +158,8 @@ class PetStepsTest {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(allOf(
                         containsString("tel:070-765 43 21"),
-                        containsString("Ring Erik, 070-765 43 21"),
+                        containsString("Erik: 070-765 43 21"),
+                        containsString("aria-label=\"Ring Erik, 070-765 43 21\""),
                         not(containsString(">Anna<")))));
     }
 

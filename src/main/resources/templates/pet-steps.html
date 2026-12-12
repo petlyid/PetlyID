@@ -76,36 +76,53 @@
             </label>
         </div>
 
-        <!-- ===== 4: contact: what to show about the owner, and an optional second person ===== -->
+        <!-- ===== 4: contact, as grouped rows with an on/off switch per detail (like iOS Settings).
+             Switch on = shown on the pet's page. The second contact person is always shown. ===== -->
         <th:block th:if="${step == 4}">
-        <div class="panel">
-            <h2 th:text="#{steps.aboutYou}">Om dig</h2>
-            <p class="hint" th:text="#{steps.contactHint}">Bocka ur ”Visa på djurets sida” för att hålla en uppgift privat.</p>
-            <label class="check check-first"><input type="checkbox" th:field="*{showContactPhone}">
-                <th:block th:text="#{steps.showPhone(${pet.contactPhone} ?: '')}">Visa 070-123 45 67 på djurets sida</th:block></label>
-            <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <span class="hint" th:text="#{editPet.optional}">Frivilligt</span>
-                <input th:field="*{contactName}" maxlength="100" autocomplete="name">
-                <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span>
-            </label>
-            <label class="check"><input type="checkbox" th:field="*{showContactName}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
-            <label><th:block th:text="#{editPet.address}">Adress</th:block> <span class="hint" th:text="#{editPet.optional}">Frivilligt</span>
-                <textarea th:field="*{contactAddress}" rows="2" maxlength="300" autocomplete="street-address"></textarea>
-                <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span>
-            </label>
-            <label class="check"><input type="checkbox" th:field="*{showContactAddress}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
+        <h2 class="list-title" th:text="#{steps.aboutYou}">Om dig</h2>
+        <div class="list-group">
+            <div class="list-row">
+                <span class="row-icon"><svg th:replace="~{fragments :: icon-phone}"></svg></span>
+                <div class="row-main"><span class="row-label" th:text="#{editPet.phone}">Telefon</span>
+                    <span class="row-value" th:text="${pet.contactPhone}">070-123 45 67</span></div>
+                <label class="switch"><input type="checkbox" role="switch" th:field="*{showContactPhone}">
+                    <span class="visually-hidden" th:text="#{steps.showOnPage(#{editPet.phone})}">Visa telefon på djurets sida</span><span class="switch-track" aria-hidden="true"></span></label>
+            </div>
+            <div class="list-row">
+                <span class="row-icon"><svg th:replace="~{:: icon-person}"></svg></span>
+                <label class="row-main"><span class="row-label" th:text="#{steps.yourName}">Ditt namn</span>
+                    <input th:field="*{contactName}" maxlength="100" autocomplete="name" th:placeholder="#{editPet.optional}">
+                    <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span></label>
+                <label class="switch"><input type="checkbox" role="switch" th:field="*{showContactName}">
+                    <span class="visually-hidden" th:text="#{steps.showOnPage(#{steps.yourName})}">Visa ditt namn på djurets sida</span><span class="switch-track" aria-hidden="true"></span></label>
+            </div>
+            <div class="list-row">
+                <span class="row-icon"><svg th:replace="~{:: icon-home}"></svg></span>
+                <label class="row-main"><span class="row-label" th:text="#{editPet.address}">Adress</span>
+                    <input th:field="*{contactAddress}" maxlength="300" autocomplete="street-address" th:placeholder="#{editPet.optional}">
+                    <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span></label>
+                <label class="switch"><input type="checkbox" role="switch" th:field="*{showContactAddress}">
+                    <span class="visually-hidden" th:text="#{steps.showOnPage(#{editPet.address})}">Visa adress på djurets sida</span><span class="switch-track" aria-hidden="true"></span></label>
+            </div>
         </div>
-        <div class="panel">
-            <h2 th:text="#{steps.secondContact}">Extra kontaktperson</h2>
-            <p class="hint" th:text="#{steps.secondContactHint}">Någon mer att ringa om du inte svarar. Visas på djurets sida.</p>
-            <label><th:block th:text="#{editPet.contactName}">Namn</th:block>
-                <input th:field="*{secondContactName}" maxlength="100" autocomplete="off">
-                <span class="field-error" th:if="${#fields.hasErrors('secondContactName')}" th:errors="*{secondContactName}"></span>
-            </label>
-            <label><th:block th:text="#{editPet.phone}">Telefon</th:block>
-                <input th:field="*{secondContactPhone}" type="tel" maxlength="50" autocomplete="off">
-                <span class="field-error" th:if="${#fields.hasErrors('secondContactPhone')}" th:errors="*{secondContactPhone}"></span>
-            </label>
+        <p class="list-footer" th:text="#{steps.switchHint}">Påslaget visas på djurets sida. Det som är avslaget sparas, men syns inte för den som hittar djuret.</p>
+
+        <h2 class="list-title" th:text="#{steps.secondContact}">Extra kontaktperson</h2>
+        <div class="list-group">
+            <div class="list-row">
+                <span class="row-icon"><svg th:replace="~{:: icon-person}"></svg></span>
+                <label class="row-main"><span class="row-label" th:text="#{editPet.contactName}">Namn</span>
+                    <input th:field="*{secondContactName}" maxlength="100" autocomplete="off" th:placeholder="#{steps.secondNamePlaceholder}">
+                    <span class="field-error" th:if="${#fields.hasErrors('secondContactName')}" th:errors="*{secondContactName}"></span></label>
+            </div>
+            <div class="list-row">
+                <span class="row-icon"><svg th:replace="~{fragments :: icon-phone}"></svg></span>
+                <label class="row-main"><span class="row-label" th:text="#{editPet.phone}">Telefon</span>
+                    <input th:field="*{secondContactPhone}" type="tel" maxlength="50" autocomplete="off" th:placeholder="#{editPet.optional}">
+                    <span class="field-error" th:if="${#fields.hasErrors('secondContactPhone')}" th:errors="*{secondContactPhone}"></span></label>
+            </div>
         </div>
+        <p class="list-footer" th:text="#{steps.secondContactHint}">Någon mer att ringa om du inte svarar. Visas på djurets sida.</p>
         </th:block>
     </form>
 
@@ -174,6 +191,8 @@
 <footer th:replace="~{fragments :: footer}"></footer>
 
 <th:block th:remove="all">
+<svg th:fragment="icon-person" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4 3.9-6.5 7.5-6.5s6.7 2.5 7.5 6.5"/></svg>
+<svg th:fragment="icon-home" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5"/></svg>
 <!--/* A review section's heading with its "Change" link */-->
 <div class="review-head" th:fragment="reviewHead(title, toStep)">
     <h2 th:text="${title}">Djuret</h2>
