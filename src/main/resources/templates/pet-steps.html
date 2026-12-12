@@ -144,7 +144,6 @@
 
     <!-- ===== 5: review: one row per part, tap a row to change it ===== -->
     <th:block th:if="${step == lastStep}">
-        <h2 class="list-title" th:text="#{steps.name1}">Djuret</h2>
         <div class="list-group">
             <a class="list-row link-row hero-row" th:href="@{/pets/{c}/steps/1(c=${pet.code})}">
                 <span class="row-pic pet-picture" th:classappend="${pet.background.cssClass}">
@@ -155,6 +154,8 @@
                     <span class="row-label" th:if="${pet.species}"><th:block th:text="${pet.customSpecies} ?: #{${pet.species.messageKey}}">Hund</th:block><th:block th:if="${pet.breed}" th:text="' · ' + ${pet.breed}"> · Labrador</th:block></span></span>
                 <svg th:replace="~{fragments :: icon-chevron}"></svg>
             </a>
+        </div>
+        <div class="list-group">
             <a class="list-row link-row" th:href="@{/pets/{c}/steps/2(c=${pet.code})}">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-camera}"></svg></span>
                 <span class="row-main"><span class="row-label" th:text="#{steps.name2}">Foto</span>
