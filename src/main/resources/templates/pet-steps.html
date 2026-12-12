@@ -139,7 +139,7 @@
         </th:block>
     </form>
 
-    <!-- ===== 5: review: one row per part, tap a row to change it ===== -->
+    <!-- ===== 5: review: one row per part, tap a row (the pen) to change it ===== -->
     <th:block th:if="${step == lastStep}">
         <div class="list-group">
             <a class="list-row link-row hero-row" th:href="@{/pets/{c}/steps/1(c=${pet.code})}">
@@ -149,7 +149,7 @@
                 </span>
                 <span class="row-main"><span class="row-value strong" th:text="${pet.petName}">Bella</span>
                     <span class="row-label" th:if="${pet.species}"><th:block th:text="${pet.customSpecies} ?: #{${pet.species.messageKey}}">Hund</th:block><th:block th:if="${pet.breed}" th:text="' · ' + ${pet.breed}"> · Labrador</th:block></span></span>
-                <svg th:replace="~{fragments :: icon-chevron}"></svg>
+                <svg th:replace="~{fragments :: icon-row-edit}"></svg>
             </a>
         </div>
         <div class="list-group">
@@ -157,13 +157,13 @@
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-camera}"></svg></span>
                 <span class="row-main"><span class="row-label" th:text="#{steps.name2}">Foto</span>
                     <span class="row-value" th:text="${photoVersion != null} ? #{steps.photoAdded} : #{steps.noPhotoYet}">Inget foto än</span></span>
-                <svg th:replace="~{fragments :: icon-chevron}"></svg>
+                <svg th:replace="~{fragments :: icon-row-edit}"></svg>
             </a>
             <a class="list-row link-row" th:href="@{/pets/{c}/steps/3(c=${pet.code})}">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-text}"></svg></span>
                 <span class="row-main"><span class="row-label" th:text="#{editPet.description}">Beskrivning</span>
                     <span class="row-value clamp" th:text="${pet.description} ?: #{steps.empty}">Snäll, lite blyg.</span></span>
-                <svg th:replace="~{fragments :: icon-chevron}"></svg>
+                <svg th:replace="~{fragments :: icon-row-edit}"></svg>
             </a>
         </div>
 
@@ -194,14 +194,14 @@
 <script th:replace="~{fragments :: enterNext}"></script>
 
 <th:block th:remove="all">
-<!--/* One contact detail on the review step: icon, label, value, and › to step 4 */-->
+<!--/* One contact detail on the review step: icon, label, value, and a pen that leads to step 4 */-->
 <a class="list-row link-row" th:fragment="reviewRow(icon, label, value, value2)" th:if="${value != null}"
    th:href="@{/pets/{c}/steps/4(c=${pet.code})}">
     <span class="row-icon"><svg th:replace="~{fragments :: icon-__${icon}__}"></svg></span>
     <span class="row-main"><span class="row-label" th:text="${label}">Telefon</span>
         <span class="row-value" th:text="${value}">070-123 45 67</span>
         <span class="row-value" th:if="${value2 != null}" th:text="${value2}">070-765 43 21</span></span>
-    <svg th:replace="~{fragments :: icon-chevron}"></svg>
+    <svg th:replace="~{fragments :: icon-row-edit}"></svg>
 </a>
 </th:block>
 <th:block th:replace="~{fragments :: leaveSheet}"></th:block>
