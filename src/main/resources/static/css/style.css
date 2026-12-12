@@ -756,6 +756,11 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
    dividers that start after the icon, solid icon squares ---------- */
 .steps .list-group { border-radius: 20px; } /* on the white page the cards keep their thin border */
 .steps .list-group + .list-group { margin-top: 1.75rem; }
+/* The pet row on Granska stands on the page itself, with no card around it */
+.steps .list-group.plain { border: 0; border-radius: 0; overflow: visible; background: none; }
+.steps .list-group.plain .hero-row { padding: .25rem 1rem .25rem 0; } /* pen lines up with the pens in the cards below */
+.steps .list-group.plain .link-row:hover { background: none; }
+.steps .list-group.plain + .list-group { margin-top: 1.25rem; }
 .steps .list-row + .list-row { border-top: 0; position: relative; }
 .steps .list-row + .list-row::before { /* inset divider, as in iOS */
   content: ""; position: absolute; top: 0; right: 0; left: calc(1rem + 24px + .85rem);
