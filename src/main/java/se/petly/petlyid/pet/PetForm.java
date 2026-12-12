@@ -48,11 +48,6 @@ public class PetForm {
     @Pattern(regexp = InputLimits.PHONE_PATTERN, message = "{error.phone.invalid}")
     private String secondContactPhone;
 
-    /** "Show on the tag page" checkboxes. An unticked box sends nothing, which binds as false. */
-    private boolean showContactName;
-    private boolean showContactPhone;
-    private boolean showContactAddress;
-
     /** The pet's version when the form was shown; sent back in a hidden field. */
     private Long version;
 
@@ -67,10 +62,7 @@ public class PetForm {
         f.description = pet.getDescription();
         f.contactName = pet.getContactName();
         f.contactPhone = pet.getContactPhone();
-        f.showContactName = pet.isShowContactName();
-        f.showContactPhone = pet.isShowContactPhone();
         f.contactAddress = pet.getContactAddress();
-        f.showContactAddress = pet.isShowContactAddress();
         f.secondContactName = pet.getSecondContactName();
         f.secondContactPhone = pet.getSecondContactPhone();
         return f;
@@ -85,10 +77,7 @@ public class PetForm {
         pet.setDescription(clean(description));
         pet.setContactName(clean(contactName));
         pet.setContactPhone(clean(contactPhone));
-        pet.setShowContactName(showContactName);
-        pet.setShowContactPhone(true); // the phone number is always public
         pet.setContactAddress(clean(contactAddress));
-        pet.setShowContactAddress(showContactAddress);
         pet.setSecondContactName(clean(secondContactName));
         pet.setSecondContactPhone(clean(secondContactPhone));
     }
@@ -121,10 +110,6 @@ public class PetForm {
     public void setContactName(String contactName) { this.contactName = contactName; }
     public String getContactPhone() { return contactPhone; }
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
-    public boolean isShowContactName() { return showContactName; }
-    public void setShowContactName(boolean showContactName) { this.showContactName = showContactName; }
-    public boolean isShowContactPhone() { return showContactPhone; }
-    public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
 
     public String getSecondContactName() { return secondContactName; }
     public void setSecondContactName(String secondContactName) { this.secondContactName = secondContactName; }
@@ -133,11 +118,9 @@ public class PetForm {
 
     public String getContactAddress() { return contactAddress; }
     public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
-    public boolean isShowContactAddress() { return showContactAddress; }
-    public void setShowContactAddress(boolean showContactAddress) { this.showContactAddress = showContactAddress; }
 
     /** The owner's phone number is required, so whoever finds the pet can always call.
-     *  It is always shown on the pet's page (see applyTo). The rest is optional. */
+     *  Everything filled in is shown on the pet's page. The rest is optional. */
     @AssertTrue(message = "{error.contact.required}")
     public boolean isPhoneGiven() {
         return clean(contactPhone) != null;

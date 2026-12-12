@@ -137,7 +137,6 @@ class PetStepsTest {
     void contactStepShowsEverythingFilledInAndTheSecondPerson() throws Exception {
         Pet bella = pets.findById("BELLA234").orElseThrow();
         bella.setContactPhone("070-123 45 67");
-        bella.setShowContactName(false); // hidden earlier on the edit page: the flow shows it again
         pets.save(bella);
         mvc.perform(get("/pets/BELLA234/steps/4").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(content().string(allOf(
@@ -148,14 +147,10 @@ class PetStepsTest {
         mvc.perform(step(4).param("contactName", "Anna")
                         .param("contactAddress", "Storgatan 1")
                         .param("contactEmail", "anna@example.se") // pets have no email any more: ignored
-                        .param("showContactPhone", "false") // not a field of this step: ignored
                         .param("secondContactName", "Erik").param("secondContactPhone", "070-765 43 21"))
                 .andExpect(redirectedUrl("/pets/BELLA234/steps/5"));
         Pet saved = pets.findById("BELLA234").orElseThrow();
         assertThat(saved.getContactName()).isEqualTo("Anna");
-        assertThat(saved.isShowContactName()).isTrue();
-        assertThat(saved.isShowContactPhone()).isTrue();
-        assertThat(saved.isShowContactAddress()).isTrue();
         assertThat(saved.getSecondContactName()).isEqualTo("Erik");
         assertThat(saved.getSecondContactPhone()).isEqualTo("070-765 43 21");
 
@@ -180,7 +175,7 @@ class PetStepsTest {
     }
 
     @Test
-    void reviewShowsWhatIsShownAndHidden() throws Exception {
+    void reviewListsTheContactDetailsWithoutShownOrHidden() throws Exception {
         Pet bella = pets.findById("BELLA234").orElseThrow();
         bella.setContactPhone("070-123 45 67");
         bella.setContactAddress("Storgatan 1");
@@ -188,8 +183,9 @@ class PetStepsTest {
         mvc.perform(get("/pets/BELLA234/steps/5").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(content().string(allOf(
                         containsString("070-123 45 67"),
-                        containsString("Visas"),
-                        containsString("Dold"),
+                        containsString("Storgatan 1"),
+                        not(containsString(">Visas<")),
+                        not(containsString(">Dold<")),
                         containsString("/pets/BELLA234/steps/done"))));
         mvc.perform(get("/pets/BELLA234/steps/done").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(content().string(containsString("Klart! Bellas sida är redo")));

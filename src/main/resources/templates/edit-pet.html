@@ -41,10 +41,6 @@
 
     <form id="edit-form" th:action="@{/pets/{c}/edit(c=${pet.code})}" th:object="${form}" method="post">
         <input type="hidden" th:field="*{version}">
-        <!--/* Shown or hidden is not changed on this page (the setup has no switches either):
-             the current choices are sent back as they are. */-->
-        <input type="hidden" th:field="*{showContactName}">
-        <input type="hidden" th:field="*{showContactAddress}">
 
         <!-- ===== The pet ===== -->
         <h2 class="list-title" th:text="#{editPet.about}">Om djuret</h2>
