@@ -206,9 +206,13 @@ p { margin: 0 0 1rem; }
 
 /* My pets: "Lost" on the tile (white on --danger is 6.6:1) */
 .chip.lost {
-  align-self: flex-start; display: inline-flex; align-items: center; margin: .3rem 0 .2rem;
-  /* more room on top than below: the font sits high in its line, so this centres the letters */
-  padding: .47rem .75rem .19rem; line-height: 1; background: var(--danger); color: #ffffff;
+  align-self: flex-start; margin: .35rem 0 .15rem;
+  padding: .3rem .7rem; line-height: 1.2; background: var(--danger); color: #ffffff;
+}
+/* Where the browser can, trim the empty space above the capitals and below the baseline, so the
+   letters sit exactly in the middle whatever font the phone uses (system fonts differ). Same height. */
+@supports (text-box: trim-both cap alphabetic) {
+  .chip.lost { text-box: trim-both cap alphabetic; padding: .48rem .7rem; }
 }
 
 /* ---------- start page: a QR code in a pink circle ---------- */
