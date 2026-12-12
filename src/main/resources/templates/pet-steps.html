@@ -11,11 +11,11 @@
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card steps">
-    <div th:replace="~{fragments :: progress(${step}, ${lastStep})}"></div>
+    <div th:replace="~{fragments :: progress(${step}, ${lastStep}, ${step > 1} ? @{/pets/{c}/steps/{s}(c=${pet.code},s=${step - 1})} : null)}"></div>
 
     <div class="page-head">
         <h1 th:text="#{steps.heading__${step}__(${pet.petName} ?: #{editPet.yourPet})}">Berätta om Bella</h1>
-        <p class="lead small" th:text="#{steps.lead__${step}__(${pet.petName} ?: #{editPet.yourPet})}">Det här visas för den som hittar djuret.</p>
+        <p class="lead small" th:unless="${step == 3}" th:text="#{steps.lead__${step}__(${pet.petName} ?: #{editPet.yourPet})}">Det här visas för den som hittar djuret.</p>
     </div>
     <div th:replace="~{fragments :: messages}"></div>
 
@@ -163,14 +163,11 @@
                 th:text="${step == lastStep - 1} ? #{steps.toReview} : #{steps.next}">Nästa</button>
         <a th:if="${step == lastStep}" class="button block big" th:href="@{/pets/{c}/steps/done(c=${pet.code})}"
            th:text="#{steps.finish}">Klar</a>
-        <div class="button-row">
-            <a th:if="${step > 1}" class="button secondary" th:href="@{/pets/{c}/steps/{s}(c=${pet.code},s=${step - 1})}"
-               th:text="#{steps.back}">Tillbaka</a>
-            <a th:if="${step > 1 and step < lastStep}" class="button secondary"
-               th:href="@{/pets/{c}/steps/{s}(c=${pet.code},s=${step + 1})}" th:text="#{steps.skip}">Hoppa över</a>
-            <a th:if="${step == 1}" class="button secondary" th:href="@{/my/pets}"
-               th:text="#{steps.later}">Fortsätt senare</a>
-        </div>
+        <!--/* Back is the arrow at the top */-->
+        <a th:if="${step > 1 and step < lastStep}" class="button secondary block"
+           th:href="@{/pets/{c}/steps/{s}(c=${pet.code},s=${step + 1})}" th:text="#{steps.skip}">Hoppa över</a>
+        <a th:if="${step == 1}" class="button secondary block" th:href="@{/my/pets}"
+           th:text="#{steps.later}">Fortsätt senare</a>
     </div>
 </main>
 <th:block th:if="${step == 2}"><script th:replace="~{pet-photo :: script}"></script></th:block>

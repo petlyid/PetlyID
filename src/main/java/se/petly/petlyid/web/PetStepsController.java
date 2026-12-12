@@ -133,7 +133,7 @@ public class PetStepsController {
         String name = pet.getPetName() == null ? messages.get("editPet.yourPet") : pet.getPetName();
         model.addAttribute("pet", pet);
         model.addAttribute("heading", messages.get("steps.doneHeading", name));
-        model.addAttribute("text", messages.get("steps.doneText", name));
+        model.addAttribute("text", messages.get("steps.doneText"));
         model.addAttribute("primaryLabel", messages.get("steps.seePage"));
         model.addAttribute("primaryHref", "/t/" + pet.getCode());
         model.addAttribute("secondaryLabel", messages.get("editPet.myPets"));

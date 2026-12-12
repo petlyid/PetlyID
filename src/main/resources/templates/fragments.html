@@ -65,14 +65,19 @@
 </footer>
 
 <!-- The progress bar of the step-by-step pet form (claim.html is step 1, pet-steps.html the rest):
-     "Steg 2 av 5" and one segment per step, named by steps.name1, steps.name2, ... -->
-    <div class="progress" th:fragment="progress(step, lastStep)">
-        <p class="progress-count" th:text="#{steps.count(${step}, ${lastStep})}">Steg 2 av 4</p>
+     "Steg 4 av 5 – Kontakt" and one segment per step, named by steps.name1, steps.name2, ...
+     backHref (or null): the back arrow beside the heading. -->
+    <div class="progress" th:fragment="progress(step, lastStep, backHref)">
+        <div class="progress-head">
+            <a th:if="${backHref}" class="back-arrow" th:href="${backHref}" th:attr="aria-label=#{steps.back}" th:title="#{steps.back}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></a>
+            <p class="progress-count" th:text="#{steps.countNamed(${step}, ${lastStep}, #{steps.name__${step}__})}">Steg 4 av 5 – Kontakt</p>
+        </div>
         <ol class="progress-bar" th:attr="aria-label=#{steps.progress}">
             <li th:each="i : ${#numbers.sequence(1, lastStep)}"
                 th:classappend="${i < step} ? 'done' : (${i == step} ? 'current' : '')"
                 th:attr="aria-current=${i == step} ? 'step' : null">
-                <span th:text="#{steps.name__${i}__}">Djuret</span>
+                <span class="visually-hidden" th:text="#{steps.name__${i}__}">Djuret</span>
             </li>
         </ol>
     </div>

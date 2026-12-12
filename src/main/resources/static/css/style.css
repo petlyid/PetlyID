@@ -531,21 +531,14 @@ legend h2 { margin: 0; }
 
 /* ---------- step-by-step form (pet-steps.html): progress bar and review ---------- */
 .progress { margin: 0 .5rem 1.75rem; }
-.progress-count { margin: 0 0 .5rem; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--pink-ink); }
+.progress-head { display: flex; align-items: center; gap: .5rem; min-height: 40px; margin-bottom: .6rem; }
+.progress-count { margin: 0; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--pink-ink); }
 .progress-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .375rem; margin: 0; padding: 0; list-style: none; }
-.progress-bar li { min-width: 0; font-size: .75rem; color: var(--muted); }
 .progress-bar li::before {
-  content: ""; display: block; height: 6px; margin-bottom: .4rem;
+  content: ""; display: block; height: 6px;
   border-radius: 999px; background: var(--line);
 }
 .progress-bar li.done::before, .progress-bar li.current::before { background: var(--pink); }
-.progress-bar li.current { color: var(--ink); font-weight: 600; }
-.progress-bar span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* On a phone only the current step's name is shown under the bar (the count above says the rest) */
-@media (max-width: 420px) {
-  .progress-bar li:not(.current) span { visibility: hidden; }
-  .progress-bar li.current span { overflow: visible; }
-}
 .steps .photo-card { margin-bottom: 1.5rem; }
 .steps .photo-card .section { margin-bottom: 0; }
 .steps .form-actions { margin-top: 0; }
@@ -570,3 +563,29 @@ legend h2 { margin: 0; }
 .card.simple.steps .page-head { margin-bottom: 2rem; }
 .check.check-first { margin-top: 0; margin-bottom: 1.5rem; }
 .panel .sub-heading { margin: 2rem 0 .25rem; font-size: 1rem; font-weight: 600; }
+
+/* Back arrow beside "Steg 3 av 5 – Om djuret" */
+.back-arrow {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: 40px; height: 40px; margin-left: -.6rem; border-radius: 999px; color: var(--ink);
+}
+.back-arrow:hover { background: var(--pink-soft); color: var(--pink-ink); }
+.back-arrow svg { width: 22px; height: 22px; }
+
+/* A small round "i" that opens a short explanation (a <details>, so no JavaScript needed) */
+/* The "i" sits at the right end of the heading; the text opens below the heading */
+.heading-with-info { position: relative; }
+.heading-with-info h2 {
+  margin: 0 0 .75rem; padding-right: 2.5rem;
+  font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.info-tip > summary {
+  position: absolute; top: -.4rem; right: 0;
+  list-style: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border: 1.5px solid var(--line-strong); border-radius: 999px;
+  font: italic 700 .9rem/1 Georgia, serif; color: var(--muted); background: var(--surface);
+}
+.info-tip > summary::-webkit-details-marker { display: none; }
+.info-tip[open] > summary, .info-tip > summary:hover { color: var(--pink-ink); border-color: var(--pink-ink); background: var(--pink-soft); }
+.info-tip .hint { margin: 0 0 1rem; }
