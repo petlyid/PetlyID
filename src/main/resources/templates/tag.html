@@ -3,7 +3,7 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!-- What a VISITOR sees after scanning an activated tag. Design freely.
      Available: ${pet.petName}, species (Species enum: label, character), breed, description,
-                contactName, contactPhone, contactAddress, hasPublicContact(),
+                contactName, contactPhone, contactAddress (street), contactPostcodeAndCity, hasContactAddress(), hasPublicContact(),
                 updatedDate, code, character
                 lost (isLost()), lostDate: the owner reported the pet lost, and since when
                 ${photoVersion}: set when the pet has a photo (null = show the species cartoon)
@@ -69,8 +69,8 @@
                th:attr="aria-label=${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">
                 <svg th:replace="~{fragments :: icon-phone}"></svg><span class="tel" th:text="${pet.secondContactPhone}">070-765 43 21</span></a>
             </th:block>
-            <p class="contact-address" th:if="${pet.contactAddress}">
-                <span class="hint" th:text="#{tag.address}">Adress</span><span th:text="${pet.contactAddress}">Storgatan 1, 123 45 Staden</span></p>
+            <p class="contact-address" th:if="${pet.hasContactAddress()}">
+                <span class="hint" th:text="#{tag.address}">Adress</span><span th:if="${pet.contactAddress}" th:text="${pet.contactAddress}">Storgatan 1</span><span th:if="${pet.contactPostcodeAndCity}" th:text="${pet.contactPostcodeAndCity}">123 45 Staden</span></p>
             <p class="muted" th:unless="${pet.hasPublicContact()}" th:text="#{tag.noContact}">Min ägare har inte delat något telefonnummer eller någon e-post här.</p>
         </section>
 

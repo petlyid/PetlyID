@@ -65,7 +65,7 @@ class TextOnlyFieldsTest {
     void ordinaryNamesAndAddressesAreSaved() throws Exception {
         mvc.perform(save().param("petName", "Åsa-Märta").param("breed", "Blandras, terrier")
                         .param("contactName", "Siobhán O'Brien").param("secondContactName", "Dr. Zoë Ek")
-                        .param("contactAddress", "Storgatan 12 B, 123 45 Lund")
+                        .param("contactAddress", "Storgatan 12 B").param("contactPostcode", "123 45").param("contactCity", "Upplands Väsby")
                         .param("description", "Född 2019! Tål inte nötter :) <3"))
                 .andExpect(redirectedUrl("/pets/BELLA234/edit"));
         Pet pet = pets.findById("BELLA234").orElseThrow();
@@ -73,7 +73,8 @@ class TextOnlyFieldsTest {
         assertThat(pet.getBreed()).isEqualTo("Blandras, terrier");
         assertThat(pet.getContactName()).isEqualTo("Siobhán O'Brien");
         assertThat(pet.getSecondContactName()).isEqualTo("Dr. Zoë Ek");
-        assertThat(pet.getContactAddress()).isEqualTo("Storgatan 12 B, 123 45 Lund");
+        assertThat(pet.getContactAddress()).isEqualTo("Storgatan 12 B");
+        assertThat(pet.getContactCity()).isEqualTo("Upplands Väsby");
         assertThat(pet.getDescription()).isEqualTo("Född 2019! Tål inte nötter :) <3");
     }
 

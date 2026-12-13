@@ -152,6 +152,33 @@
 <!-- Small icons for the grouped rows -->
 <svg th:fragment="icon-person" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4 3.9-6.5 7.5-6.5s6.7 2.5 7.5 6.5"/></svg>
 <svg th:fragment="icon-home" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5"/></svg>
+
+<!--/* The home address (edit page and setup step 4): street, postcode and town, one row each (the
+     last two without an icon, so they read as part of the address). Optional, but all three or none (Febo; CompleteAddress on the server).
+     data-together="address" makes form-errors.js require the other two as soon as one is filled. */-->
+<th:block th:fragment="addressRows">
+            <div class="list-row">
+                <span class="row-icon"><svg th:replace="~{fragments :: icon-home}"></svg></span>
+                <label class="row-main"><span class="row-label" th:text="#{steps.street}">Gatuadress</span>
+                    <input th:field="*{contactAddress}" data-together="address" th:data-required="#{error.address.streetRequired}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).ADDRESS}" th:pattern="${T(se.petly.petlyid.web.InputLimits).ADDRESS_HTML_PATTERN}" th:title="#{error.addressChars}" autocomplete="address-line1" enterkeyhint="next" th:placeholder="#{editPet.optional}"
+                           th:attr="aria-invalid=${#fields.hasErrors('contactAddress')} ? 'true' : null">
+                    <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span></label>
+            </div>
+            <div class="list-row address-row">
+                <span class="row-icon" aria-hidden="true"></span>
+                <label class="row-main"><span class="row-label" th:text="#{steps.postcode}">Postnummer</span>
+                    <input th:field="*{contactPostcode}" data-together="address" th:data-required="#{error.address.postcodeRequired}" inputmode="numeric" th:maxlength="${T(se.petly.petlyid.web.InputLimits).POSTCODE}" th:pattern="${T(se.petly.petlyid.web.InputLimits).POSTCODE_HTML_PATTERN}" th:title="#{error.address.postcodeFormat}" autocomplete="postal-code" enterkeyhint="next" placeholder="123 45"
+                           th:attr="aria-invalid=${#fields.hasErrors('contactPostcode')} ? 'true' : null">
+                    <span class="field-error" th:if="${#fields.hasErrors('contactPostcode')}" th:errors="*{contactPostcode}"></span></label>
+            </div>
+            <div class="list-row address-row">
+                <span class="row-icon" aria-hidden="true"></span>
+                <label class="row-main"><span class="row-label" th:text="#{steps.city}">Ort</span>
+                    <input th:field="*{contactCity}" data-together="address" th:data-required="#{error.address.cityRequired}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).CITY}" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="address-level2" enterkeyhint="next" placeholder="Umeå"
+                           th:attr="aria-invalid=${#fields.hasErrors('contactCity')} ? 'true' : null">
+                    <span class="field-error" th:if="${#fields.hasErrors('contactCity')}" th:errors="*{contactCity}"></span></label>
+            </div>
+</th:block>
 <svg th:fragment="icon-tag" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>
 <svg th:fragment="icon-text" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
 <svg th:fragment="icon-info" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.01"/></svg>

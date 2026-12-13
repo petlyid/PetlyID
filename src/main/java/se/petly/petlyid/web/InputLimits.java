@@ -54,8 +54,17 @@ public final class InputLimits {
     public static final String PHONE_PATTERN = "^$|^(?:[ ()-]*[0-9]){10}[ ()-]*$";
     /** The same rule for the pattern="..." attribute in the forms (see {@link #TEXT_HTML_PATTERN}). */
     public static final String PHONE_HTML_PATTERN = "(?:[ \\(\\)\\-]*[0-9]){10}[ \\(\\)\\-]*";
-    /** pet.contact_address is varchar(300), which leaves room for addresses saved before. */
+    /** The street address. pet.contact_address is varchar(300), which leaves room for addresses saved before. */
     public static final int ADDRESS = 40;
+    /** The town (pet.contact_city is varchar(100)). Fits the longest Swedish postal towns. */
+    public static final int CITY = 25;
+    /** "123 45": five digits with an optional space. */
+    public static final int POSTCODE = 6;
+    /** A Swedish postcode, five digits, typed as "12345" or "123 45" (saved as "123 45").
+     *  Empty is allowed here; whether it is required is checked by {@code CompleteAddress}. */
+    public static final String POSTCODE_PATTERN = "^$|^\\s*[0-9]{3} ?[0-9]{2}\\s*$";
+    /** The same rule for the pattern="..." attribute in the forms. */
+    public static final String POSTCODE_HTML_PATTERN = "\\s*[0-9]{3} ?[0-9]{2}\\s*";
     /**
      * Names and the breed: letters only (å, ä, ö, é and so on included), with spaces, hyphens,
      * apostrophes, full stops and commas between words, e.g. "Anna-Karin", "O'Brien",

@@ -125,13 +125,14 @@ class ContactVisibilityTest {
         mvc.perform(post("/pets/BELLA234/edit").with(csrf())
                         .param("version", "0").param("petName", "Bella")
                         .param("contactName", "Erik").param("contactPhone", "0709999999")
-                        .param("contactAddress", "Lillgatan 2"))
+                        .param("contactAddress", "Lillgatan 2").param("contactPostcode", "21122").param("contactCity", "Malmö"))
                 .andExpect(status().is3xxRedirection());
         commit();
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(containsString("Erik")))
                 .andExpect(content().string(containsString("0709999999")))
-                .andExpect(content().string(containsString("Lillgatan 2")));
+                .andExpect(content().string(containsString("Lillgatan 2")))
+                .andExpect(content().string(containsString("211 22 Malmö")));
     }
 
     // ---------- helpers ----------

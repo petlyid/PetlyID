@@ -961,3 +961,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .have-account { margin: 1.75rem 0 0; text-align: center; color: var(--muted); }
 .card.simple .have-account + .button.block { margin-top: .5rem; }
 .card.simple .setup-top h1 { text-align: center; }
+
+/* ---------- home address: street, postcode and town; the last two without an icon ---------- */
+.address-row .row-icon { visibility: hidden; } /* an empty space, so the fields line up with the street */
+.contact-address span:not(.hint) { display: block; }

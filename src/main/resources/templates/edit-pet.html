@@ -115,12 +115,7 @@
                     <input th:field="*{contactName}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).CONTACT_NAME}" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="name" enterkeyhint="next" th:placeholder="#{editPet.optional}">
                     <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span></label>
             </div>
-            <div class="list-row">
-                <span class="row-icon"><svg th:replace="~{fragments :: icon-home}"></svg></span>
-                <label class="row-main"><span class="row-label" th:text="#{steps.homeAddress}">Hemadress</span>
-                    <input th:field="*{contactAddress}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).ADDRESS}" th:pattern="${T(se.petly.petlyid.web.InputLimits).ADDRESS_HTML_PATTERN}" th:title="#{error.addressChars}" autocomplete="street-address" enterkeyhint="next" th:placeholder="#{editPet.optional}">
-                    <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span></label>
-            </div>
+            <th:block th:replace="~{fragments :: addressRows}"></th:block>
         </div>
         <p class="list-footer" th:text="#{steps.publicHint}">Det du fyller i här syns för alla som skannar brickan.</p>
 

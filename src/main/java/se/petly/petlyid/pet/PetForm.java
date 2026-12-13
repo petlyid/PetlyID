@@ -8,6 +8,7 @@ import se.petly.petlyid.web.InputLimits;
 
 /** What an owner (or admin) can change on a pet. Add a field here, in Pet, in the
  *  database (new Flyway file) and in the templates to show/edit it. */
+@CompleteAddress
 public class PetForm {
 
     @NotBlank(message = "{error.petName.required}")
@@ -40,10 +41,17 @@ public class PetForm {
     @Pattern(regexp = InputLimits.PHONE_PATTERN, message = "{error.phone.invalid}")
     private String contactPhone;
 
-    /** Optional: the owner's home address. */
+    /** Optional: the owner's home address, as street, postcode and town (all three or none, see CompleteAddress). */
     @Size(max = InputLimits.ADDRESS, message = "{error.tooLong}")
     @Pattern(regexp = InputLimits.ADDRESS_PATTERN, message = "{error.addressChars}")
     private String contactAddress;
+
+    @Pattern(regexp = InputLimits.POSTCODE_PATTERN, message = "{error.address.postcodeFormat}")
+    private String contactPostcode;
+
+    @Size(max = InputLimits.CITY, message = "{error.tooLong}")
+    @Pattern(regexp = InputLimits.TEXT_PATTERN, message = "{error.lettersOnly}")
+    private String contactCity;
 
     /** An optional second person to call. Shown on the pet's page when filled in. */
     @Size(max = InputLimits.CONTACT_NAME, message = "{error.tooLong}")
@@ -69,6 +77,8 @@ public class PetForm {
         f.contactName = pet.getContactName();
         f.contactPhone = pet.getContactPhone();
         f.contactAddress = pet.getContactAddress();
+        f.contactPostcode = pet.getContactPostcode();
+        f.contactCity = pet.getContactCity();
         f.secondContactName = pet.getSecondContactName();
         f.secondContactPhone = pet.getSecondContactPhone();
         return f;
@@ -84,8 +94,18 @@ public class PetForm {
         pet.setContactName(clean(contactName));
         pet.setContactPhone(clean(contactPhone));
         pet.setContactAddress(clean(contactAddress));
+        pet.setContactPostcode(postcode(contactPostcode));
+        pet.setContactCity(clean(contactCity));
         pet.setSecondContactName(clean(secondContactName));
         pet.setSecondContactPhone(clean(secondContactPhone));
+    }
+
+    /** "12345" or "123 45" becomes "123 45". */
+    private static String postcode(String s) {
+        String t = clean(s);
+        if (t == null) return null;
+        String digits = t.replace(" ", "");
+        return digits.length() == 5 ? digits.substring(0, 3) + " " + digits.substring(3) : t;
     }
 
     private static String clean(String s) {
@@ -124,6 +144,10 @@ public class PetForm {
 
     public String getContactAddress() { return contactAddress; }
     public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
+    public String getContactPostcode() { return contactPostcode; }
+    public void setContactPostcode(String contactPostcode) { this.contactPostcode = contactPostcode; }
+    public String getContactCity() { return contactCity; }
+    public void setContactCity(String contactCity) { this.contactCity = contactCity; }
 
     /** The owner's phone number is required, so whoever finds the pet can always call.
      *  Everything filled in is shown on the pet's page. The rest is optional. */

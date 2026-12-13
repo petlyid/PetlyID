@@ -73,6 +73,8 @@ public class DataExportService {
             tag.put("contactName", pet.getContactName());
             tag.put("contactPhone", pet.getContactPhone());
             tag.put("contactAddress", pet.getContactAddress());
+            tag.put("contactPostcode", pet.getContactPostcode());
+            tag.put("contactCity", pet.getContactCity());
             tag.put("secondContactName", pet.getSecondContactName());
             tag.put("secondContactPhone", pet.getSecondContactPhone());
             tag.put("photo", photoFile);

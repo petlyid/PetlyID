@@ -64,7 +64,11 @@ public class Pet implements Persistable<String> {
 
     private String contactName;
     private String contactPhone;
+    /** The street part of the address ("Storgatan 12"). Older tags may still have the whole address here on one line. */
     private String contactAddress;
+    /** "123 45", always with the space. Required together with the street and the town. */
+    private String contactPostcode;
+    private String contactCity;
 
     /** An optional second person to call (name and phone), shown on the pet's page when filled in. */
     private String secondContactName;
@@ -148,6 +152,8 @@ public class Pet implements Persistable<String> {
         contactName = null;
         contactPhone = null;
         contactAddress = null;
+        contactPostcode = null;
+        contactCity = null;
         secondContactName = null;
         secondContactPhone = null;
         lostSince = null;
@@ -241,6 +247,21 @@ public class Pet implements Persistable<String> {
     public void setSecondContactPhone(String secondContactPhone) { this.secondContactPhone = secondContactPhone; }
     public String getContactAddress() { return contactAddress; }
     public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
+    public String getContactPostcode() { return contactPostcode; }
+    public void setContactPostcode(String contactPostcode) { this.contactPostcode = contactPostcode; }
+    public String getContactCity() { return contactCity; }
+    public void setContactCity(String contactCity) { this.contactCity = contactCity; }
+
+    /** "123 45 Lund", the second line of the address; null when neither is filled in. */
+    public String getContactPostcodeAndCity() {
+        String line = ((contactPostcode == null ? "" : contactPostcode) + " " + (contactCity == null ? "" : contactCity)).trim();
+        return line.isEmpty() ? null : line;
+    }
+
+    /** True if any part of the address is filled in (the pet's page then shows it). */
+    public boolean hasContactAddress() {
+        return contactAddress != null || getContactPostcodeAndCity() != null;
+    }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }
