@@ -707,7 +707,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .species-pic img { width: 70%; height: auto; }
 .species-tile input:checked + .species-pic { background: var(--pink-soft); border-color: var(--pink-ink); }
 .species-tile input:checked ~ span:last-child { color: var(--pink-ink); font-weight: 600; }
-/* "Vilket djur?" appears only when Annat is picked */
+/* "Vilken typ av djur?" appears only when Annat is picked */
 .species-picker .species-other { display: none; }
 .species-picker:has(input[value=OTHER]:checked) .species-other { display: block; }
 .species-picker .list-group.species-other { margin-top: 1rem; }
