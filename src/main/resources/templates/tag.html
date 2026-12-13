@@ -56,16 +56,19 @@
 
         <section class="contact">
             <h2 class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>
-                <!--/* The owner's name goes on the call button; only without a phone shown is it up here */-->
-                <span th:text="${pet.contactName != null and pet.contactPhone == null} ? #{tag.contactOwnerNamed(${pet.contactName})} : #{tag.contactOwner}">Kontakta min ägare</span></h2>
-            <!--/* Call buttons show just "Anna: 070-…" (or the number alone); screen readers hear "Ring Anna, 070-…".
-                 The number never breaks in the middle: with a long name it goes to its own line. */-->
+                <!--/* The names are above the buttons (Febo): "Kontakta min ägare Anna", the button with the
+                     number, then "eller Erik" and Erik's button. Screen readers hear "Ring Anna, 070-…". */-->
+                <span th:text="${pet.contactName != null} ? #{tag.contactOwnerNamed(${pet.contactName})} : #{tag.contactOwner}">Kontakta min ägare Anna</span></h2>
             <a class="button block big" th:if="${pet.contactPhone}" th:href="${preview} ? null : 'tel:' + ${pet.contactPhone}"
                th:attr="aria-label=${pet.contactName != null} ? #{tag.callSecond(${pet.contactName}, ${pet.contactPhone})} : #{tag.call(${pet.contactPhone})}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span><span th:if="${pet.contactName != null}" th:text="#{tag.callName(${pet.contactName})}">Anna:</span> <span class="tel" th:text="${pet.contactPhone}">070-123 45 67</span></span></a>
-            <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="${preview} ? null : 'tel:' + ${pet.secondContactPhone}"
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span class="tel" th:text="${pet.contactPhone}">070-123 45 67</span></a>
+            <th:block th:if="${pet.secondContactPhone}">
+            <p class="contact-or" th:if="${pet.secondContactName != null or pet.contactPhone != null}"
+               th:text="${pet.contactPhone == null} ? ${pet.secondContactName} : (${pet.secondContactName != null} ? #{tag.orName(${pet.secondContactName})} : #{tag.or})">eller Erik</p>
+            <a class="button secondary block" th:href="${preview} ? null : 'tel:' + ${pet.secondContactPhone}"
                th:attr="aria-label=${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span><span th:if="${pet.secondContactName != null}" th:text="#{tag.callName(${pet.secondContactName})}">Erik:</span> <span class="tel" th:text="${pet.secondContactPhone}">070-765 43 21</span></span></a>
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span class="tel" th:text="${pet.secondContactPhone}">070-765 43 21</span></a>
+            </th:block>
             <p class="contact-address" th:if="${pet.contactAddress}">
                 <span class="hint" th:text="#{tag.address}">Adress</span><span th:text="${pet.contactAddress}">Storgatan 1, 123 45 Staden</span></p>
             <p class="muted" th:unless="${pet.hasPublicContact()}" th:text="#{tag.noContact}">Min ägare har inte delat något telefonnummer eller någon e-post här.</p>

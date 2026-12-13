@@ -157,10 +157,10 @@ class PetStepsTest {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(allOf(
                         containsString("tel:070-765 43 21"),
-                        containsString("Erik:</span> <span class=\"tel\">070-765 43 21"),
+                        containsString("eller Erik</p>"),
                         containsString("aria-label=\"Ring Erik, 070-765 43 21\""),
                         not(containsString("anna@example.se")),
-                        containsString("Anna:</span> <span class=\"tel\">070-123 45 67"),
+                        containsString("Kontakta min ägare Anna</span>"),
                         containsString("Storgatan 1"))));
     }
 

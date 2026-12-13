@@ -132,6 +132,9 @@ p { margin: 0 0 1rem; }
 /* Tag page: the call and email buttons sit right on the page, no card around them */
 .contact { margin: 0 0 1.75rem; }
 .contact .button.block:last-child { margin-bottom: 0; }
+/* "eller Erik" between the two call buttons, in the same style as "Kontakta min ägare Anna" */
+.contact-or { margin: 1rem 0 .5rem; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere; }
+.contact > .panel-title { overflow-wrap: anywhere; }
 .form-actions { margin-top: 1.75rem; }
 .footnote { padding: 0; }
 .section > :last-child, .panel > :last-child { margin-bottom: 0; }
@@ -174,7 +177,6 @@ p { margin: 0 0 1rem; }
 .profile > div { min-width: 0; }
 .profile h1, .profile .lead, .contact .button, .contact-address, .about-text { overflow-wrap: anywhere; }
 .contact .button { text-align: center; }
-.contact .button > span { min-width: 0; }
 .contact .tel { white-space: nowrap; }
 /* "Om mig" is cut after four lines until "Visa mer" is pressed */
 .about-text.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
