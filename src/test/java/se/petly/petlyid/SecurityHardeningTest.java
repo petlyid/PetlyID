@@ -82,10 +82,10 @@ class SecurityHardeningTest {
         assertThat(field(page, "petName")).contains("maxlength=\"20\"");
         assertThat(field(page, "breed")).contains("maxlength=\"30\"");
         assertThat(field(page, "description")).contains("maxlength=\"200\"");
-        assertThat(field(page, "contactName")).contains("maxlength=\"15\"");
+        assertThat(field(page, "contactName")).contains("maxlength=\"40\"");
         assertThat(field(page, "contactPhone")).contains("maxlength=\"16\"");
         assertThat(field(page, "contactAddress")).contains("maxlength=\"40\"");
-        assertThat(field(page, "secondContactName")).contains("maxlength=\"15\"");
+        assertThat(field(page, "secondContactName")).contains("maxlength=\"40\"");
         assertThat(field(page, "secondContactPhone")).contains("maxlength=\"16\"");
     }
 

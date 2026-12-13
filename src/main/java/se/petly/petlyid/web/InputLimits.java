@@ -43,8 +43,9 @@ public final class InputLimits {
     public static final int BREED = 30;
     /** The owner's own name for the animal when they pick Annat ("Marsvin"). */
     public static final int SPECIES_OTHER = 20;
-    /** The owner's and the extra contact's names: one line on the call button ("Anna: 070-123 45 67"). */
-    public static final int CONTACT_NAME = 15;
+    /** The owner's and the extra contact's names (Febo: back to 40). They are shown above the call
+     *  buttons ("Kontakta min ägare Anna", "eller Erik"), where a long name wraps onto a second line. */
+    public static final int CONTACT_NAME = 40;
     /** pet.contact_phone is varchar(50); 10 digits with spaces and dashes fit in this. */
     public static final int PHONE = 16;
     /**

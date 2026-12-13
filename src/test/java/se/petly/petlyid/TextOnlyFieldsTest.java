@@ -115,8 +115,7 @@ class TextOnlyFieldsTest {
             int expected = switch (id) {
                 case "petName", "speciesOther" -> 20;
                 case "breed" -> 30;
-                case "contactName", "secondContactName" -> 15;
-                default -> 40; // the address
+                default -> 40; // the address and the contact names
             };
             assertThat(maxlength(tag)).as(id).isEqualTo(expected);
             assertThat(tag).as(id).contains("pattern=\"[\\p{L}");
