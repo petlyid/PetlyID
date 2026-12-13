@@ -113,12 +113,14 @@ public class PetStepsController {
         return "redirect:/pets/" + pet.getCode() + "/steps/" + (step + 1);
     }
 
-    /** The end: the same big "done" screen as after activating a tag. */
+    /** The end, after "Ser bra ut!" on the preview: the same big "done" screen as after activating a tag, with the photo if there is one. */
     @GetMapping("/pets/{code}/steps/done")
     public String done(@PathVariable String code, @AuthenticationPrincipal UserDetails principal, Model model) {
         Pet pet = petService.getEditable(code, currentUser.require(principal));
         String name = pet.getPetName() == null ? messages.get("editPet.yourPet") : pet.getPetName();
         model.addAttribute("pet", pet);
+        model.addAttribute("photoVersion",
+                petService.photoUploadedAt(pet).map(Instant::toEpochMilli).orElse(null));
         model.addAttribute("heading", messages.get("steps.doneHeading", name));
         model.addAttribute("text", messages.get("steps.doneText"));
         model.addAttribute("primaryLabel", messages.get("steps.seePage"));
