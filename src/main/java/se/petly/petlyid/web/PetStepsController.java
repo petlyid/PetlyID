@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import se.petly.petlyid.pet.Pet;
@@ -65,20 +66,37 @@ public class PetStepsController {
 
     @GetMapping("/pets/{code}/steps/{step}")
     public String show(@PathVariable String code, @PathVariable int step,
+                       @RequestParam(required = false) String back,
                        @AuthenticationPrincipal UserDetails principal, Model model) {
         checkStep(step);
         Pet pet = petService.getEditable(code, currentUser.require(principal));
         model.addAttribute("form", PetForm.from(pet));
+        model.addAttribute("backToList", isBackToList(back, step));
         return stepPage(pet, step, model);
+    }
+
+    /**
+     * "Ändra uppgifter" on the preview: the list of details, one row per part. A row opens its
+     * step with back=review, and saving that step comes back here instead of going on.
+     */
+    @GetMapping("/pets/{code}/steps/review")
+    public String editList(@PathVariable String code,
+                           @AuthenticationPrincipal UserDetails principal, Model model) {
+        Pet pet = petService.getEditable(code, currentUser.require(principal));
+        model.addAttribute("editList", true);
+        return stepPage(pet, LAST_STEP, model);
     }
 
     /** Saves this step's fields and goes on to the next step. */
     @PostMapping("/pets/{code}/steps/{step}")
     public String save(@PathVariable String code, @PathVariable int step, HttpServletRequest request,
+                       @RequestParam(required = false) String back,
                        @AuthenticationPrincipal UserDetails principal, Model model) {
         if (step < 1 || step >= LAST_STEP) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        boolean backToList = isBackToList(back, step);
+        model.addAttribute("backToList", backToList);
         AppUser me = currentUser.require(principal);
         Pet pet = petService.getEditable(code, me); // checks permission before anything else
 
@@ -110,15 +128,17 @@ public class PetStepsController {
             model.addAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
             return stepPage(pet, step, model);
         }
-        return "redirect:/pets/" + pet.getCode() + "/steps/" + (step + 1);
+        return "redirect:/pets/" + pet.getCode() + "/steps/" + (backToList ? "review" : String.valueOf(step + 1));
     }
 
-    /** The end: the same big "done" screen as after activating a tag. */
+    /** The end, after "Ser bra ut!" on the preview: the same big "done" screen as after activating a tag, with the photo if there is one. */
     @GetMapping("/pets/{code}/steps/done")
     public String done(@PathVariable String code, @AuthenticationPrincipal UserDetails principal, Model model) {
         Pet pet = petService.getEditable(code, currentUser.require(principal));
         String name = pet.getPetName() == null ? messages.get("editPet.yourPet") : pet.getPetName();
         model.addAttribute("pet", pet);
+        model.addAttribute("photoVersion",
+                petService.photoUploadedAt(pet).map(Instant::toEpochMilli).orElse(null));
         model.addAttribute("heading", messages.get("steps.doneHeading", name));
         model.addAttribute("text", messages.get("steps.doneText"));
         model.addAttribute("primaryLabel", messages.get("steps.seePage"));
@@ -130,12 +150,19 @@ public class PetStepsController {
 
     private String stepPage(Pet pet, int step, Model model) {
         model.addAttribute("pet", pet);
+        if (!model.containsAttribute("editList")) model.addAttribute("editList", false);
+        if (!model.containsAttribute("backToList")) model.addAttribute("backToList", false);
         model.addAttribute("step", step);
         model.addAttribute("lastStep", LAST_STEP);
         model.addAttribute("photoVersion",
                 petService.photoUploadedAt(pet).map(Instant::toEpochMilli).orElse(null));
         model.addAttribute("maxUploadMb", OwnerController.MAX_UPLOAD_MB);
         return "pet-steps";
+    }
+
+    /** A step opened from the list of details ("review"), which saving goes back to. Only the steps with a form. */
+    private static boolean isBackToList(String back, int step) {
+        return "review".equals(back) && step < LAST_STEP;
     }
 
     private static boolean isBlank(String s) {

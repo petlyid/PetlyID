@@ -175,20 +175,48 @@ class PetStepsTest {
     }
 
     @Test
-    void reviewListsTheContactDetailsWithoutShownOrHidden() throws Exception {
+    void lastStepPreviewsThePetPageWithAcceptAndChange() throws Exception {
         Pet bella = pets.findById("BELLA234").orElseThrow();
         bella.setContactPhone("070-123 45 67");
         bella.setContactAddress("Storgatan 1");
+        bella.setDescription("Snäll och lite blyg");
         pets.save(bella);
         mvc.perform(get("/pets/BELLA234/steps/5").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(content().string(allOf(
+                        containsString("Förhandsvisning"),
+                        containsString("Hej! Jag heter"),
                         containsString("070-123 45 67"),
                         containsString("Storgatan 1"),
-                        not(containsString(">Visas<")),
-                        not(containsString(">Dold<")),
-                        containsString("/pets/BELLA234/steps/done"))));
+                        containsString("Om mig"),
+                        containsString("Snäll och lite blyg"),
+                        not(containsString("href=\"tel:")), // the call buttons in the preview don't dial
+                        not(containsString("/pets/BELLA234/edit\"")), // no owner's pen in the preview
+                        containsString("href=\"/pets/BELLA234/steps/done\">Ser bra ut!</a>"),
+                        containsString("href=\"/pets/BELLA234/steps/review\">Ändra uppgifter</a>"))));
         mvc.perform(get("/pets/BELLA234/steps/done").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(content().string(containsString("Klart! Nu har Bella en egen sida")));
+    }
+
+    @Test
+    void changeOnThePreviewListsTheDetailsAndSavingComesBackToTheList() throws Exception {
+        Pet bella = pets.findById("BELLA234").orElseThrow();
+        bella.setContactPhone("070-123 45 67");
+        pets.save(bella);
+        mvc.perform(get("/pets/BELLA234/steps/review").with(user("anna@test.se").roles("OWNER")))
+                .andExpect(content().string(allOf(
+                        containsString("Vad vill du ändra?"),
+                        containsString("/pets/BELLA234/steps/3?back=review"),
+                        containsString("/pets/BELLA234/steps/4?back=review"),
+                        containsString("href=\"/pets/BELLA234/steps/5\">Klar</a>"))));
+        mvc.perform(get("/pets/BELLA234/steps/3?back=review").with(user("anna@test.se").roles("OWNER")))
+                .andExpect(content().string(allOf(
+                        containsString("name=\"back\" value=\"review\""),
+                        containsString(">Spara</button>"))));
+        mvc.perform(post("/pets/BELLA234/steps/3").with(csrf()).with(user("anna@test.se").roles("OWNER"))
+                        .param("version", String.valueOf(version())).param("back", "review")
+                        .param("description", "Snäll"))
+                .andExpect(redirectedUrl("/pets/BELLA234/steps/review"));
+        assertThat(pets.findById("BELLA234").orElseThrow().getDescription()).isEqualTo("Snäll");
     }
 
     @Test

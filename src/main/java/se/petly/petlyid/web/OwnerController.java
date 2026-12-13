@@ -278,10 +278,13 @@ public class OwnerController {
 
     /**
      * The page a photo form was on: the photo step (2) of the step-by-step form when {@code from} is
-     * "steps", otherwise the edit page. Only these two, so the parameter can't send anyone
+     * "steps" ("review" when that step was opened from the list of details), otherwise the edit page. Only these, so the parameter can't send anyone
      * elsewhere.
      */
     public static String photoPage(String code, String from) {
+        if ("review".equals(from)) {
+            return "/pets/" + code + "/steps/2?back=review"; // the photo step opened from the list of details
+        }
         return "steps".equals(from) ? "/pets/" + code + "/steps/2" : "/pets/" + code + "/edit";
     }
 }

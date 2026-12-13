@@ -130,14 +130,14 @@
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-person}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{steps.secondName}">Namn</span>
-                    <input th:field="*{secondContactName}" maxlength="40" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next" th:placeholder="#{steps.secondNamePlaceholder}">
+                    <input th:field="*{secondContactName}" maxlength="40" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next" th:placeholder="#{editPet.optional}">
                     <span class="field-error" th:if="${#fields.hasErrors('secondContactName')}" th:errors="*{secondContactName}"></span></label>
             </div>
             <div class="list-row">
                 <span class="row-icon"><svg th:replace="~{fragments :: icon-phone}"></svg></span>
                 <label class="row-main"><span class="row-label" th:text="#{steps.mobileNumber}">Telefonnummer</span>
                     <input th:field="*{secondContactPhone}" type="tel" inputmode="tel" maxlength="20" autocomplete="off" enterkeyhint="done"
-                           pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}" placeholder="070-555 12 34">
+                           pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}" th:placeholder="#{editPet.optional}">
                     <span class="field-error" th:if="${#fields.hasErrors('secondContactPhone')}" th:errors="*{secondContactPhone}"></span></label>
             </div>
         </div>

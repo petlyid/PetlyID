@@ -23,6 +23,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
     </a>
     </th:block>
+    <th:block th:insert="~{:: petPage(false)}"></th:block>
+</main>
+
+<!--/* The page itself, without the owner's pen: also shown as the preview on the last setup step
+     (pet-steps.html), with preview = true so the call buttons there don't dial. */-->
+<th:block th:remove="all">
+<th:block th:fragment="petPage(preview)">
     <!--/* Reported lost: first on the page, above the picture, so nobody who scans can miss it */-->
     <section class="lost-banner" th:if="${pet.lost}" role="alert">
         <h2><svg th:replace="~{fragments :: icon-alert}"></svg><span th:text="#{tag.lostTitle}">Anmäld försvunnen</span></h2>
@@ -52,10 +59,10 @@
                 <!--/* The owner's name goes on the call button; only without a phone shown is it up here */-->
                 <span th:text="${pet.contactName != null and pet.contactPhone == null} ? #{tag.contactOwnerNamed(${pet.contactName})} : #{tag.contactOwner}">Kontakta min ägare</span></h2>
             <!--/* Call buttons show just "Anna: 070-…" (or the number alone); screen readers hear "Ring Anna, 070-…" */-->
-            <a class="button block big" th:if="${pet.contactPhone}" th:href="'tel:' + ${pet.contactPhone}"
+            <a class="button block big" th:if="${pet.contactPhone}" th:href="${preview} ? null : 'tel:' + ${pet.contactPhone}"
                th:attr="aria-label=${pet.contactName != null} ? #{tag.callSecond(${pet.contactName}, ${pet.contactPhone})} : #{tag.call(${pet.contactPhone})}">
                 <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.contactName != null} ? #{tag.callLabel(${pet.contactName}, ${pet.contactPhone})} : ${pet.contactPhone}">Anna: 070-123 45 67</span></a>
-            <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="'tel:' + ${pet.secondContactPhone}"
+            <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="${preview} ? null : 'tel:' + ${pet.secondContactPhone}"
                th:attr="aria-label=${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">
                 <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.secondContactName != null} ? #{tag.callLabel(${pet.secondContactName}, ${pet.secondContactPhone})} : ${pet.secondContactPhone}">Erik: 070-765 43 21</span></a>
             <p class="contact-address" th:if="${pet.contactAddress}">
@@ -75,6 +82,7 @@
             </p>
         </section>
     </div>
-</main>
+</th:block>
+</th:block>
 </body>
 </html>

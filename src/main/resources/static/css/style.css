@@ -591,6 +591,23 @@ legend h2 { margin: 0; }
 .steps .photo-card .section { margin-bottom: 0; }
 .steps .form-actions { margin-top: 0; }
 
+/* Last step: the pet's page as a finder sees it, in a thin frame with a small label on the edge.
+   Always one column (the picture on top), like on a phone, whatever the screen width. */
+.page-preview { position: relative; margin: .75rem 0 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.page-preview-label {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%);
+  padding: .15rem .75rem; border-radius: 999px; white-space: nowrap;
+  background: var(--card); border: 1px solid var(--line);
+  font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}
+.page-preview .profile { display: block; max-width: none; padding: 1.75rem 1.25rem 1.25rem; }
+.page-preview .profile .pet-picture { margin-bottom: 1.5rem; }
+.page-preview .profile .lost-banner { margin-bottom: 1.5rem; }
+.page-preview .footnote p { margin-bottom: 0; }
+.page-preview .button { cursor: default; }
+.steps .notice.error { margin: 0 0 1.5rem; }
+.sticky-actions .button + .button { margin-top: .75rem; }
+
 .review-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
 .review-head h2 { margin: 0; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .review-head a { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; font-weight: 500; text-decoration: none; }
@@ -750,6 +767,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
 .link-row:hover { background: var(--card); color: var(--ink); }
 .link-row .row-edit { flex: none; width: 20px; height: 20px; color: #8e8e93; }
 .link-row:hover .row-edit { color: var(--ink); }
+.hero-row .row-edit { align-self: flex-start; } /* the pet box: the pen in the top right corner */
 /* The pet on Granska: a round picture in the pet's own colour, like the avatar in iOS Settings */
 .row-pic { flex: none; width: 88px; border-radius: 50%; }
 /* the pet row has nothing at the end: tapping anywhere on it opens step 1 */
