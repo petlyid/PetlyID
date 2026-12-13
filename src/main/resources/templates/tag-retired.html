@@ -6,6 +6,7 @@
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card simple">
+    <th:block th:unless="${archive}"><div th:replace="~{fragments :: backArrow(@{/})}"></div></th:block>
     <h1 th:text="#{tagRetired.heading}">Den här brickan används inte längre</h1>
     <p th:text="#{tagRetired.text}">Den här Petly ID-brickan har tagits ur bruk.</p>
 </main>

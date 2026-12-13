@@ -4,6 +4,7 @@
 <head th:replace="~{fragments :: head(#{print.title})}"></head>
 <body>
 <div class="no-print"><nav th:replace="~{fragments :: nav}"></nav></div>
+<div class="no-print card"><div th:replace="~{fragments :: backArrow(@{/admin})}"></div></div>
 
 <p class="no-print card" th:text="#{print.text(${#lists.size(pets)})}">
     10 brickor är inte aktiverade än. Tryck Cmd+P för att skriva ut.

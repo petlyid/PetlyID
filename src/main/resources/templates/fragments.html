@@ -21,6 +21,7 @@
           data-email=#{error.email.invalid},data-format=#{validation.format},data-too-short=#{validation.tooShort},
           data-too-long=#{validation.tooLong},data-range=#{validation.range}">
     <script defer th:src="@{/js/form-errors.js}"></script>
+    <script defer th:src="@{/js/back-arrow.js}"></script>
     </th:block>
 </head>
 
@@ -88,6 +89,14 @@
     </th:block>
 </footer>
 
+<!-- Back arrow at the top of a page (QA: every page that isn't a "home" page needs a way back).
+     It goes back to the page you came from (js/back-arrow.js); when there is none (the link was
+     opened directly, or JavaScript is off) it goes to ${fallback}. -->
+<div th:fragment="backArrow(fallback)" class="page-back">
+    <a class="back-arrow" th:href="${fallback}" data-back th:attr="aria-label=#{steps.back}" th:title="#{steps.back}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></a>
+</div>
+
 <!-- Pieces of the step-by-step pet form (claim.html, pet-steps.html) -->
 
 <!-- "Steg 2 av 5 – Foto" bar: back arrow (backHref or null), X to leave the flow, the bar. -->
@@ -124,7 +133,7 @@
         <div class="list-row">
             <span class="row-icon"><svg th:replace="~{fragments :: icon-pencil}"></svg></span>
             <label class="row-main"><span class="row-label" th:text="#{steps.speciesOther}">Vilket djur?</span>
-                <input th:field="*{speciesOther}" maxlength="28" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next"
+                <input th:field="*{speciesOther}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).SPECIES_OTHER}" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next"
                        th:placeholder="#{steps.speciesOtherPlaceholder}" placeholder="Till exempel marsvin"></label>
         </div>
     </div>

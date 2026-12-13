@@ -32,23 +32,29 @@ public final class InputLimits {
     public static final int CURRENT_PASSWORD_MAX = 100;
     private static final int BCRYPT_MAX_BYTES = 72;
 
-    /** Every text field on the pet takes at most 40 characters, except the description (Febo).
-     *  The columns are as wide or wider (pet_name, breed and contact_name are varchar(100),
-     *  species_other varchar(40)), which leaves room for values saved before. */
-    /** The pet's name and the owner's own name for the animal are shorter: at most 28 characters (Febo). */
-    public static final int PET_NAME = 28;
-    public static final int BREED = 40;
+    /** Most text fields on the pet are short (Febo, after QA): "the longest that still looks good".
+     *  Measured on phones, so each fits on one line where it is shown on the pet's page (the
+     *  call button on 375 px and wider, e.g. iPhones; on smaller phones it wraps neatly).
+     *  The columns are wider (pet_name, breed and contact_name are varchar(100), species_other
+     *  varchar(40)), which leaves room for longer values saved before. */
+    /** The pet's name: one line in the big heading. */
+    public static final int PET_NAME = 20;
+    /** The breed: one line after the animal ("Hund · Labrador"). */
+    public static final int BREED = 30;
     /** The owner's own name for the animal when they pick Annat ("Marsvin"). */
-    public static final int SPECIES_OTHER = 28;
-    public static final int CONTACT_NAME = 40;
-    /** pet.contact_phone is varchar(50), but a phone number is never longer than this (spaces included). */
-    public static final int PHONE = 20;
+    public static final int SPECIES_OTHER = 20;
+    /** The owner's and the extra contact's names: one line on the call button ("Anna: 070-123 45 67"). */
+    public static final int CONTACT_NAME = 15;
+    /** pet.contact_phone is varchar(50); 10 digits with spaces and dashes fit in this. */
+    public static final int PHONE = 16;
     /**
-     * A phone number: an optional + and 6 to 15 digits (the international maximum), with spaces,
-     * dashes or brackets between them, e.g. 070-123 45 67 or +46 70 123 45 67. Empty is allowed
-     * here; whether a number is required is checked separately.
+     * A phone number: 6 to 10 digits (Febo: at most 10, a Swedish mobile number), with spaces,
+     * dashes or brackets between them, e.g. 070-123 45 67 or 08-12 34 56. No +46 or foreign
+     * numbers. Empty is allowed here; whether a number is required is checked separately.
      */
-    public static final String PHONE_PATTERN = "^$|^\\+?(?:[ ()-]*[0-9]){6,15}[ ()-]*$";
+    public static final String PHONE_PATTERN = "^$|^(?:[ ()-]*[0-9]){6,10}[ ()-]*$";
+    /** The same rule for the pattern="..." attribute in the forms (see {@link #TEXT_HTML_PATTERN}). */
+    public static final String PHONE_HTML_PATTERN = "(?:[ \\(\\)\\-]*[0-9]){6,10}[ \\(\\)\\-]*";
     /** pet.contact_address is varchar(300), which leaves room for addresses saved before. */
     public static final int ADDRESS = 40;
     /**

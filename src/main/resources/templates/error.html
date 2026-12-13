@@ -4,6 +4,7 @@
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 <main class="card simple">
+    <div th:replace="~{fragments :: backArrow(@{/})}"></div>
     <h1 th:text="#{errorPage.title}">Något gick fel</h1>
     <p th:text="#{errorPage.text}">Gå tillbaka och försök igen.</p>
     <a class="button" th:href="@{/}" th:text="#{common.home}">Startsidan</a>

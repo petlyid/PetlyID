@@ -79,14 +79,14 @@ class SecurityHardeningTest {
         String page = mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(field(page, "petName")).contains("maxlength=\"28\"");
-        assertThat(field(page, "breed")).contains("maxlength=\"40\"");
+        assertThat(field(page, "petName")).contains("maxlength=\"20\"");
+        assertThat(field(page, "breed")).contains("maxlength=\"30\"");
         assertThat(field(page, "description")).contains("maxlength=\"200\"");
-        assertThat(field(page, "contactName")).contains("maxlength=\"40\"");
-        assertThat(field(page, "contactPhone")).contains("maxlength=\"20\"");
+        assertThat(field(page, "contactName")).contains("maxlength=\"15\"");
+        assertThat(field(page, "contactPhone")).contains("maxlength=\"16\"");
         assertThat(field(page, "contactAddress")).contains("maxlength=\"40\"");
-        assertThat(field(page, "secondContactName")).contains("maxlength=\"40\"");
-        assertThat(field(page, "secondContactPhone")).contains("maxlength=\"20\"");
+        assertThat(field(page, "secondContactName")).contains("maxlength=\"15\"");
+        assertThat(field(page, "secondContactPhone")).contains("maxlength=\"16\"");
     }
 
     /** The whole tag of the input or textarea with this id. */
@@ -103,15 +103,15 @@ class SecurityHardeningTest {
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void tooLongPetFieldsAreRefusedWithAMessage() throws Exception {
         mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("version", "0")
-                        .param("petName", "B".repeat(29))
-                        .param("breed", "x".repeat(41))
-                        .param("contactPhone", "1".repeat(21))
+                        .param("petName", "B".repeat(21))
+                        .param("breed", "x".repeat(31))
+                        .param("contactPhone", "1".repeat(17))
                         .param("description", "d".repeat(201)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("För långt, högst 28 tecken"),
-                        containsString("För långt, högst 40 tecken"),
                         containsString("För långt, högst 20 tecken"),
+                        containsString("För långt, högst 30 tecken"),
+                        containsString("För långt, högst 16 tecken"),
                         containsString("För långt, högst 200 tecken"))));
         em.flush();
         em.clear();

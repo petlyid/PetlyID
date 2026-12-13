@@ -6,6 +6,7 @@
 
 <!-- Keep the field names "username" and "password": Spring Security expects them. -->
 <form class="card simple centered" th:action="@{/login}" method="post">
+    <div th:replace="~{fragments :: backArrow(@{/})}"></div>
     <div class="page-head">
         <h1 th:text="#{login.title}">Logga in</h1>
         <p class="lead" th:text="#{login.lead}">Hantera dina djur och deras brickor.</p>

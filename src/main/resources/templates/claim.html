@@ -17,13 +17,15 @@
     <div th:replace="~{fragments :: progress(1, ${lastStep}, null)}"></div>
     <div class="page-head">
         <h1 th:text="#{claim.heading}">Vad heter ditt djur?</h1>
+        <!--/* QA: make it clear up front that the phone number (like the name and the animal) is required */-->
+        <p class="required-note" th:utext="#{claim.requiredNote}">Fält markerade med <span class="req">*</span> måste fyllas i.</p>
     </div>
 
     <div class="list-group">
         <div class="list-row">
             <span class="row-icon"><svg th:replace="~{fragments :: icon-tag}"></svg></span>
             <label class="row-main"><span class="row-label"><th:block th:text="#{steps.petName}">Djurets namn</th:block><span class="req" aria-hidden="true">*</span></span>
-                <input th:field="*{petName}" required th:data-required="#{error.petName.required}" maxlength="28" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" autofocus enterkeyhint="next"
+                <input th:field="*{petName}" required th:data-required="#{error.petName.required}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).PET_NAME}" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" autofocus enterkeyhint="next"
                        th:placeholder="#{steps.petNamePlaceholder}"
                        th:attr="aria-invalid=${#fields.hasErrors('petName')} ? 'true' : null">
                 <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span></label>
@@ -33,18 +35,19 @@
 
     <div th:replace="~{fragments :: speciesTiles}"></div>
 
-    <h2 class="list-title" th:text="#{steps.yourPhone}">Ditt telefonnummer</h2>
+    <h2 class="list-title"><th:block th:text="#{steps.yourPhone}">Ditt telefonnummer</th:block><span class="req" aria-hidden="true">*</span></h2>
+    <p class="list-header" id="phone-why" th:text="#{claim.phoneHint}">Behövs så att den som hittar ditt djur kan ringa dig.</p>
     <div class="list-group">
         <div class="list-row">
             <span class="row-icon"><svg th:replace="~{fragments :: icon-phone}"></svg></span>
             <label class="row-main"><span class="row-label"><th:block th:text="#{steps.mobileNumber}">Telefonnummer</th:block><span class="req" aria-hidden="true">*</span></span>
-                <input th:field="*{contactPhone}" type="tel" inputmode="tel" required th:data-required="#{steps.phoneRequired}" maxlength="20" autocomplete="tel" enterkeyhint="go"
-                       pattern="\+?[0-9 \(\)\-]{6,20}" th:title="#{error.phone.invalid}" placeholder="070-555 12 34"
+                <input th:field="*{contactPhone}" type="tel" inputmode="tel" required th:data-required="#{steps.phoneRequired}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).PHONE}" autocomplete="tel" enterkeyhint="go" aria-describedby="phone-why"
+                       th:pattern="${T(se.petly.petlyid.web.InputLimits).PHONE_HTML_PATTERN}" th:title="#{error.phone.invalid}" placeholder="070-555 12 34"
                        th:attr="aria-invalid=${#fields.hasErrors('contactPhone')} ? 'true' : null">
                 <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span></label>
         </div>
     </div>
-    <p class="list-footer" th:text="#{claim.phoneHint}">Så att den som hittar djuret kan kontakta dig</p>
+    <div class="list-gap"></div>
 
     <div class="form-actions sticky-actions">
         <button type="submit" class="block big" th:text="#{claim.confirm}">Aktivera brickan</button>

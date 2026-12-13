@@ -101,6 +101,24 @@
         if (field.validity.valid) clear(field);
         else errorFor(field, true).textContent = messageFor(field);
     }
+    // QA: letters-only fields said "no numbers" only after Nästa was pressed. Now a character the
+    // field doesn't take is pointed out at once, while typing. Only characters that can never be
+    // right are flagged here; a phone number that is still too short waits until the form is sent.
+    function wrongWhileTyping(field) {
+        if (!field.value || !field.pattern) return false;
+        if (field.type === 'tel') {
+            return /[^0-9 ()\-]/.test(field.value) || field.value.replace(/[^0-9]/g, '').length > 10;
+        }
+        return field.validity.patternMismatch; // names, breed, address: [...]* patterns
+    }
+
+    function checkWhileTyping(e) {
+        var field = e.target;
+        if (field.getAttribute('aria-invalid') === 'true' || !field.willValidate) return;
+        if (wrongWhileTyping(field)) show(field);
+    }
+
     document.addEventListener('input', recheck, true);
+    document.addEventListener('input', checkWhileTyping, true);
     document.addEventListener('change', recheck, true);
 })();
