@@ -3,6 +3,8 @@
 <!-- The step-by-step form for a pet's information (PetStepsController), one step per page.
      ${step}: 1 the pet (name, type, phone; for a new tag this step is claim.html),
      2 photo, 3 breed and description, 4 contact, 5 preview of the pet's page.
+     ${editList}: the list of details behind "Ändra uppgifter" on the preview (/steps/review).
+     ${backToList}: a step opened from that list; saving goes back to the list.
      Laid out like an iOS task: no bottom menu, back arrow and X at the top, grouped rows,
      Next fixed to the bottom of the screen.
      Each input's th:field must match a field in PetForm.java, and the controller's STEP_FIELDS
@@ -13,22 +15,29 @@
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card steps">
-    <div th:replace="~{fragments :: progress(${step}, ${lastStep}, ${step > 1} ? @{/pets/{c}/steps/{s}(c=${pet.code},s=${step - 1})} : null)}"></div>
+    <!-- Back arrow: from the list of details to the preview; from a step opened on that list back to
+         the list; otherwise the step before -->
+    <div th:replace="~{fragments :: progress(${step}, ${lastStep},
+            ${editList} ? @{/pets/{c}/steps/{s}(c=${pet.code},s=${lastStep})}
+            : (${backToList} ? @{/pets/{c}/steps/review(c=${pet.code})}
+            : (${step > 1} ? @{/pets/{c}/steps/{s}(c=${pet.code},s=${step - 1})} : null)))}"></div>
 
     <div class="page-head">
-        <h1 th:text="#{steps.heading__${step}__(${pet.petName} ?: #{editPet.yourPet})}">Berätta om Bella</h1>
-        <p class="lead small" th:if="${step == 2 or step == 5}" th:text="#{steps.lead__${step}__(${pet.petName} ?: #{editPet.yourPet})}">Det här visas för den som hittar djuret.</p>
+        <h1 th:text="${editList} ? #{steps.editListHeading} : #{steps.heading__${step}__(${pet.petName} ?: #{editPet.yourPet})}">Berätta om Bella</h1>
+        <p class="lead small" th:if="${editList}" th:text="#{steps.editListLead}">Tryck på det du vill ändra.</p>
+        <p class="lead small" th:if="${!editList and (step == 2 or step == 5)}" th:text="#{steps.lead__${step}__(${pet.petName} ?: #{editPet.yourPet})}">Det här visas för den som hittar djuret.</p>
     </div>
     <div th:replace="~{fragments :: messages}"></div>
 
     <!-- The photo, on step 2: one big picture to tap (its own forms: pet-photo.html) -->
     <div class="photo-card" id="photo" th:if="${step == 2}">
-        <th:block th:insert="~{pet-photo :: hero('steps')}"></th:block>
+        <th:block th:insert="~{pet-photo :: hero(${backToList} ? 'review' : 'steps')}"></th:block>
     </div>
 
     <form id="step-form" data-unsaved th:if="${step < lastStep}" th:action="@{/pets/{c}/steps/{s}(c=${pet.code},s=${step})}"
           th:object="${form}" method="post">
         <input type="hidden" th:field="*{version}">
+        <input type="hidden" name="back" value="review" th:if="${backToList}">
 
         <!-- ===== 1: the pet (name, type, phone: all three needed) ===== -->
         <th:block th:if="${step == 1}">
@@ -141,7 +150,7 @@
 
     <!-- ===== 5: preview: the pet's page exactly as a finder sees it (tag.html's petPage), in a
          frame. Below it: accept (to the done screen) or go back and change things (step 1). ===== -->
-    <th:block th:if="${step == lastStep}">
+    <th:block th:if="${step == lastStep and !editList}">
         <p class="notice error" th:unless="${pet.hasPublicContact()}" th:text="#{steps.noPublicContact}">
             Den som hittar djuret ser inget sätt att nå dig.</p>
         <div class="page-preview" th:attr="aria-label=#{steps.previewLabel}" role="group">
@@ -152,14 +161,55 @@
         </div>
     </th:block>
 
+    <!-- ===== "Ändra uppgifter" on the preview: one row per part, tap a row (the pen) to change it.
+         The step opened from here comes back here when saved (back=review). ===== -->
+    <th:block th:if="${editList}">
+        <div class="list-group">
+            <a class="list-row link-row hero-row" th:href="@{/pets/{c}/steps/1(c=${pet.code},back='review')}">
+                <span class="row-pic pet-picture" th:classappend="${pet.background.cssClass}">
+                    <img th:if="${photoVersion != null}" class="pet-photo" alt="" th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
+                    <img th:unless="${photoVersion != null}" class="character" alt="" th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+                </span>
+                <span class="row-main"><span class="row-value strong" th:text="${pet.petName}">Bella</span>
+                    <span class="row-label" th:if="${pet.species}"><th:block th:text="${pet.customSpecies} ?: #{${pet.species.messageKey}}">Hund</th:block><th:block th:if="${pet.breed}" th:text="' · ' + ${pet.breed}"> · Labrador</th:block></span></span>
+            </a>
+        </div>
+        <div class="list-group">
+            <a class="list-row link-row" th:href="@{/pets/{c}/steps/2(c=${pet.code},back='review')}">
+                <span class="row-icon"><svg th:replace="~{fragments :: icon-camera}"></svg></span>
+                <span class="row-main"><span class="row-label" th:text="#{steps.name2}">Foto</span>
+                    <span class="row-value" th:text="${photoVersion != null} ? #{steps.photoAdded} : #{steps.noPhotoYet}">Inget foto än</span></span>
+                <svg th:replace="~{fragments :: icon-row-edit}"></svg>
+            </a>
+            <a class="list-row link-row" th:href="@{/pets/{c}/steps/3(c=${pet.code},back='review')}">
+                <span class="row-icon"><svg th:replace="~{fragments :: icon-text}"></svg></span>
+                <span class="row-main"><span class="row-label" th:text="#{editPet.description}">Beskrivning</span>
+                    <span class="row-value clamp" th:text="${pet.description} ?: #{steps.empty}">Snäll, lite blyg.</span></span>
+                <svg th:replace="~{fragments :: icon-row-edit}"></svg>
+            </a>
+        </div>
+
+        <h2 class="list-title" th:text="#{steps.name4}">Kontakt</h2>
+        <div class="list-group">
+            <a th:replace="~{:: reviewRow(${'phone'}, #{steps.mobileNumber}, ${pet.contactPhone}, null)}"></a>
+            <a th:replace="~{:: reviewRow(${'person'}, #{steps.yourName}, ${pet.contactName}, null)}"></a>
+            <a th:replace="~{:: reviewRow(${'home'}, #{steps.homeAddress}, ${pet.contactAddress}, null)}"></a>
+            <th:block th:if="${pet.secondContactPhone != null}">
+                <a th:replace="~{:: reviewRow(${'person'}, #{steps.secondContact}, ${pet.secondContactName ?: pet.secondContactPhone}, ${pet.secondContactName != null ? pet.secondContactPhone : null})}"></a>
+            </th:block>
+        </div>
+    </th:block>
+
     <!-- One button, fixed to the bottom of the screen (two on the preview). Empty optional fields are fine, so no Skip. Back is the arrow at the top. -->
     <div class="form-actions sticky-actions">
         <button th:if="${step < lastStep}" type="submit" form="step-form" class="block big"
-                th:text="${step == lastStep - 1} ? #{steps.toReview} : #{steps.next}">Nästa</button>
-        <th:block th:if="${step == lastStep}">
+                th:text="${backToList} ? #{steps.save} : (${step == lastStep - 1} ? #{steps.toReview} : #{steps.next})">Nästa</button>
+        <a th:if="${editList}" class="button block big" th:href="@{/pets/{c}/steps/{s}(c=${pet.code},s=${lastStep})}"
+           th:text="#{steps.finish}">Klar</a>
+        <th:block th:if="${step == lastStep and !editList}">
             <a class="button block big" th:href="@{/pets/{c}/steps/done(c=${pet.code})}"
                th:text="#{steps.accept}">Ser bra ut!</a>
-            <a class="button secondary block" th:href="@{/pets/{c}/steps/1(c=${pet.code})}"
+            <a class="button secondary block" th:href="@{/pets/{c}/steps/review(c=${pet.code})}"
                th:text="#{steps.change}">Ändra uppgifter</a>
         </th:block>
     </div>
@@ -167,6 +217,17 @@
 <th:block th:if="${step == 2}"><script th:replace="~{pet-photo :: script}"></script></th:block>
 <script th:replace="~{fragments :: enterNext}"></script>
 
+<th:block th:remove="all">
+<!--/* One contact detail on the review step: icon, label, value, and a pen that leads to step 4 and back here */-->
+<a class="list-row link-row" th:fragment="reviewRow(icon, label, value, value2)" th:if="${value != null}"
+   th:href="@{/pets/{c}/steps/4(c=${pet.code},back='review')}">
+    <span class="row-icon"><svg th:replace="~{fragments :: icon-__${icon}__}"></svg></span>
+    <span class="row-main"><span class="row-label" th:text="${label}">Telefon</span>
+        <span class="row-value" th:text="${value}">070-123 45 67</span>
+        <span class="row-value" th:if="${value2 != null}" th:text="${value2}">070-765 43 21</span></span>
+    <svg th:replace="~{fragments :: icon-row-edit}"></svg>
+</a>
+</th:block>
 <th:block th:replace="~{fragments :: leaveSheet}"></th:block>
 </body>
 </html>
