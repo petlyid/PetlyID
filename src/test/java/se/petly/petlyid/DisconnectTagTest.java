@@ -174,7 +174,7 @@ class DisconnectTagTest {
     void withMoreTagsLeftItGoesBackToMyPets() throws Exception {
         mvc.perform(post("/pets/REXX2345/disconnect").with(csrf()).param("password", PASSWORD))
                 .andExpect(redirectedUrl("/my/pets"))
-                .andExpect(flash().attribute("message", "Brickan är bortkopplad och allt om Rex är raderat."));
+                .andExpect(flash().attribute("message", "Brickan är bortkopplad och uppgifterna om Rex är raderade."));
         commit();
         assertThat(pets.findById("REXX2345").orElseThrow().getOwner()).isNull();
         assertThat(pets.findById("MAJA2345").orElseThrow().getPetName()).isEqualTo("Maja");
