@@ -9,7 +9,7 @@
 
 <main class="intro success-screen">
     <h1 th:text="#{disconnected.heading}">Brickan är bortkopplad</h1>
-    <p class="lead" th:text="${name} ? #{disconnected.erased(${name})} : #{disconnected.erasedNoName}">Uppgifterna om Bella är raderade.</p>
+    <p class="lead" th:text="${name} ? #{disconnected.erased(${name})} : #{disconnected.erasedNoName}">Bella är raderad.</p>
     <p th:text="#{disconnected.noMoreTags}">Du har inga fler brickor kopplade till ditt konto. Vill du radera kontot också?</p>
     <a class="button danger block big" th:href="@{/my/delete}" th:text="#{disconnected.deleteAccount}">Radera kontot</a>
     <a class="button secondary block" th:href="@{/my/pets}" th:text="#{disconnected.keep}">Nej, behåll kontot</a>
