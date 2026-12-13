@@ -35,6 +35,8 @@
   --green-soft: #e3f3e8;   /* "done" notices (saved, activated); pink notices are info */
   --green-ink: #1e6b3c;    /* text on --green-soft */
   --teal: #118f5a;         /* switches that are on (chosen by Febo) */
+  --link: #3157b0;         /* text links such as "Visa mer": a calm blue that sits with the pinks (Febo) */
+  --link-hover: #223f85;
 
   --danger: #b42318;
   --danger-soft: #fdecea;
@@ -181,6 +183,8 @@ p { margin: 0 0 1rem; }
 /* "Om mig" is cut after four lines until "Visa mer" is pressed */
 .about-text.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
 .show-more { display: inline-flex; align-items: center; gap: .3rem; margin-top: .5rem; }
+button.link.show-more { color: var(--link); }
+button.link.show-more:hover { color: var(--link-hover); }
 .show-more-text { text-decoration: underline; text-underline-offset: 3px; }
 .show-more svg { width: 18px; height: 18px; transition: transform .2s; }
 .show-more[aria-expanded="true"] svg { transform: rotate(180deg); }
