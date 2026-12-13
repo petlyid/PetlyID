@@ -144,6 +144,13 @@
         <p class="list-footer" th:text="#{steps.secondContactHint}">Om du vill lägga till en ytterligare kontaktperson för djuret.</p>
     </form>
 
+    <!-- ===== Give the tag away: only for the tag's own owner. Opens a confirm page. ===== -->
+    <section class="disconnect-tag" th:if="${canDisconnect}">
+        <h2 class="list-title" th:text="#{disconnect.editTitle}">Ge bort brickan</h2>
+        <p class="list-footer" th:text="#{disconnect.editText(${pet.petName} ?: #{editPet.yourPet})}">Om du vill ge bort brickan kan du koppla bort den från ditt konto. Allt om Bella raderas då.</p>
+        <a class="button danger" th:href="@{/pets/{c}/disconnect(c=${pet.code})}" th:text="#{disconnect.submit}">Koppla bort brickan</a>
+    </section>
+
     <!-- Save, fixed to the bottom of the screen. Back is the arrow at the top. -->
     <div class="form-actions sticky-actions">
         <button type="submit" form="edit-form" class="block big" th:text="#{common.save}">Spara</button>

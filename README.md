@@ -105,6 +105,7 @@ that insert data. Change layout, text, classes and CSS freely. Keep:
 | Profile, delete account | `profile.html`, `delete-account.html` | owner, admin |
 | My pets | `my-pets.html` | owner, admin |
 | Edit pet | `edit-pet.html` | owner (own pets), admin |
+| Disconnect a tag (give it away) | `disconnect-tag.html`, `disconnected.html` | owner (own pets) |
 | Admin | `admin.html`, `print.html` | admin |
 | Menu, `<head>` | `fragments.html` | all pages |
 

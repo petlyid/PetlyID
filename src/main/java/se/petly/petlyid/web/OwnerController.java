@@ -158,14 +158,17 @@ public class OwnerController {
     @GetMapping("/pets/{code}/edit")
     public String editForm(@PathVariable String code,
                            @AuthenticationPrincipal UserDetails principal, Model model) {
-        Pet pet = petService.getEditable(code, currentUser.require(principal));
+        AppUser me = currentUser.require(principal);
+        Pet pet = petService.getEditable(code, me);
         model.addAttribute("form", PetForm.from(pet));
-        return editPage(pet, model);
+        return editPage(pet, me, model);
     }
 
     /** The edit page, with the pet and its current photo (if any). */
-    private String editPage(Pet pet, Model model) {
+    private String editPage(Pet pet, AppUser me, Model model) {
         model.addAttribute("pet", pet);
+        // "Koppla bort brickan" is only for the tag's own owner (admins use the admin page)
+        model.addAttribute("canDisconnect", petService.isOwner(pet, me));
         model.addAttribute("photoVersion",
                 petService.photoUploadedAt(pet).map(Instant::toEpochMilli).orElse(null));
         model.addAttribute("maxUploadMb", MAX_UPLOAD_MB);
@@ -180,14 +183,14 @@ public class OwnerController {
         AppUser me = currentUser.require(principal);
         Pet pet = petService.getEditable(code, me); // checks permission before anything else
         if (result.hasErrors()) {
-            return editPage(pet, model);
+            return editPage(pet, me, model);
         }
         try {
             petService.update(code, me, form);
         } catch (OptimisticLockingFailureException e) {
             // Keep what they typed on screen so they can copy it before reloading
             model.addAttribute("error", messages.get(STALE_MESSAGE));
-            return editPage(pet, model);
+            return editPage(pet, me, model);
         }
         redirect.addFlashAttribute("message", messages.get("flash.saved"));
         return "redirect:/pets/" + pet.getCode() + "/edit";

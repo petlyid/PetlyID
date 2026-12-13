@@ -26,7 +26,8 @@ import se.petly.petlyid.language.LanguageLoginHandler;
  *   Visitor (not logged in): home page, scanned tag pages, login, register, privacy, contact form
  *   Owner:  + "My pets", activating tags, editing their own pets and photos (checked in PetService),
  *           changing their own password (/my/password), deleting their own account (/my/delete,
- *           owners only, checked in AccountController)
+ *           owners only, checked in AccountController), disconnecting their own tag
+ *           (/pets/CODE/disconnect, only the tag's own owner, checked in DisconnectTagController)
  *   Admin:  + everything under /admin (including the feedback inbox), and editing every pet
  */
 @Configuration
@@ -45,7 +46,7 @@ public class SecurityConfig {
                                  "/css/**", "/images/**", "/js/**", "/robots.txt", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/my/**", "/pets/*/edit", "/pets/*/steps/*", "/pets/*/photo", "/pets/*/photo/remove",
-                                 "/pets/*/lost", "/pets/*/found").hasAnyRole("OWNER", "ADMIN")
+                                 "/pets/*/lost", "/pets/*/found", "/pets/*/disconnect").hasAnyRole("OWNER", "ADMIN")
                 // Anything not listed above is blocked, so a new URL is closed until it gets a rule
                 .anyRequest().denyAll())
             .formLogin(form -> form
