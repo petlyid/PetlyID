@@ -12,6 +12,7 @@
 </main>
 
 <main class="intro welcome-screen" th:unless="${archive}">
+    <div th:replace="~{fragments :: backArrow(@{/})}"></div>
     <!--/* Whoever scans a new tag is almost always its new owner: greet them and get them started.
          Finders are helped by the small note at the bottom. */-->
     <div class="welcome-picture" aria-hidden="true">

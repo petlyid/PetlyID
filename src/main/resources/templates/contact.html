@@ -7,6 +7,7 @@
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card simple centered">
+    <div th:replace="~{fragments :: backArrow(@{/})}"></div>
     <div class="page-head">
         <h1 th:text="#{contact.title}">Kontakta oss</h1>
         <p class="lead" th:text="#{contact.lead}">Har du frågor, idéer eller har något krånglat? Skriv till oss.</p>

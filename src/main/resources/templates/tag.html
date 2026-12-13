@@ -56,24 +56,48 @@
 
         <section class="contact">
             <h2 class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>
-                <!--/* The owner's name goes on the call button; only without a phone shown is it up here */-->
-                <span th:text="${pet.contactName != null and pet.contactPhone == null} ? #{tag.contactOwnerNamed(${pet.contactName})} : #{tag.contactOwner}">Kontakta min ägare</span></h2>
-            <!--/* Call buttons show just "Anna: 070-…" (or the number alone); screen readers hear "Ring Anna, 070-…" */-->
+                <!--/* The names are above the buttons (Febo): "Kontakta min ägare Anna", the button with the
+                     number, then "eller Erik" and Erik's button. Screen readers hear "Ring Anna, 070-…". */-->
+                <span th:text="${pet.contactName != null} ? #{tag.contactOwnerNamed(${pet.contactName})} : #{tag.contactOwner}">Kontakta min ägare Anna</span></h2>
             <a class="button block big" th:if="${pet.contactPhone}" th:href="${preview} ? null : 'tel:' + ${pet.contactPhone}"
                th:attr="aria-label=${pet.contactName != null} ? #{tag.callSecond(${pet.contactName}, ${pet.contactPhone})} : #{tag.call(${pet.contactPhone})}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.contactName != null} ? #{tag.callLabel(${pet.contactName}, ${pet.contactPhone})} : ${pet.contactPhone}">Anna: 070-123 45 67</span></a>
-            <a class="button secondary block" th:if="${pet.secondContactPhone}" th:href="${preview} ? null : 'tel:' + ${pet.secondContactPhone}"
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span class="tel" th:text="${pet.contactPhone}">070-123 45 67</span></a>
+            <th:block th:if="${pet.secondContactPhone}">
+            <p class="contact-or" th:if="${pet.secondContactName != null or pet.contactPhone != null}"
+               th:text="${pet.contactPhone == null} ? ${pet.secondContactName} : (${pet.secondContactName != null} ? #{tag.orName(${pet.secondContactName})} : #{tag.or})">eller Erik</p>
+            <a class="button secondary block" th:href="${preview} ? null : 'tel:' + ${pet.secondContactPhone}"
                th:attr="aria-label=${pet.secondContactName != null} ? #{tag.callSecond(${pet.secondContactName}, ${pet.secondContactPhone})} : #{tag.call(${pet.secondContactPhone})}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="${pet.secondContactName != null} ? #{tag.callLabel(${pet.secondContactName}, ${pet.secondContactPhone})} : ${pet.secondContactPhone}">Erik: 070-765 43 21</span></a>
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span class="tel" th:text="${pet.secondContactPhone}">070-765 43 21</span></a>
+            </th:block>
             <p class="contact-address" th:if="${pet.contactAddress}">
-                <span class="hint" th:text="#{tag.address}">Adress</span><br>
-                <span th:text="${pet.contactAddress}">Storgatan 1, 123 45 Staden</span></p>
+                <span class="hint" th:text="#{tag.address}">Adress</span><span th:text="${pet.contactAddress}">Storgatan 1, 123 45 Staden</span></p>
             <p class="muted" th:unless="${pet.hasPublicContact()}" th:text="#{tag.noContact}">Min ägare har inte delat något telefonnummer eller någon e-post här.</p>
         </section>
 
-        <section class="section" th:if="${pet.description}">
+        <section class="section about" th:if="${pet.description}">
             <h2 th:text="#{tag.about}">Om mig</h2>
-            <p th:text="${pet.description}">Friendly, a bit shy.</p>
+            <p class="about-text" th:text="${pet.description}">Friendly, a bit shy.</p>
+            <!--/* QA: a long text is cut after four lines, with "Visa mer" to open the rest. Without
+                 JavaScript (and in the static archive) the whole text is shown. */-->
+            <th:block th:unless="${archive}">
+            <button type="button" class="link show-more" hidden aria-expanded="false"
+                    th:data-more="#{tag.showMore}" th:data-less="#{tag.showLess}" th:text="#{tag.showMore}">Visa mer</button>
+            <script>
+                (function () {
+                    var box = document.currentScript.closest('.about');
+                    var text = box.querySelector('.about-text');
+                    var button = box.querySelector('.show-more');
+                    text.classList.add('clamped');
+                    if (text.scrollHeight <= text.clientHeight + 1) { text.classList.remove('clamped'); return; }
+                    button.hidden = false;
+                    button.addEventListener('click', function () {
+                        var open = text.classList.toggle('clamped') === false;
+                        button.setAttribute('aria-expanded', open);
+                        button.textContent = open ? button.dataset.less : button.dataset.more;
+                    });
+                })();
+            </script>
+            </th:block>
         </section>
 
         <section class="footnote">

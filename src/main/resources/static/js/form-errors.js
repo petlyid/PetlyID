@@ -101,6 +101,43 @@
         if (field.validity.valid) clear(field);
         else errorFor(field, true).textContent = messageFor(field);
     }
+    // QA: letters-only fields said "no numbers" only after Nästa was pressed. Now a character the
+    // field doesn't take is pointed out at once, while typing. Only characters that can never be
+    // right are flagged here; a phone number that is still too short waits until the form is sent.
+    function wrongWhileTyping(field) {
+        if (!field.value || !field.pattern) return false;
+        if (field.type === 'tel') {
+            return /[^0-9 ()\-]/.test(field.value);
+        }
+        return field.validity.patternMismatch; // names, breed, address: [...]* patterns
+    }
+
+    function checkWhileTyping(e) {
+        var field = e.target;
+        if (field.getAttribute('aria-invalid') === 'true' || !field.willValidate) return;
+        if (wrongWhileTyping(field)) show(field);
+    }
+
+    // Phone numbers take at most 10 digits (Febo): an 11th digit is not typed at all, the same way
+    // maxlength stops other fields. Spaces and dashes don't count.
+    function stopAtTenDigits(e) {
+        var field = e.target;
+        if (field.type !== 'tel') return;
+        var digits = 0, kept = '';
+        for (var i = 0; i < field.value.length; i++) {
+            var c = field.value.charAt(i);
+            if (c >= '0' && c <= '9') { if (digits === 10) continue; digits++; }
+            kept += c;
+        }
+        if (kept !== field.value) {
+            var at = field.selectionStart - (field.value.length - kept.length);
+            field.value = kept;
+            try { field.setSelectionRange(at, at); } catch (err) { /* not every input allows it */ }
+        }
+    }
+
+    document.addEventListener('input', stopAtTenDigits, true);
     document.addEventListener('input', recheck, true);
+    document.addEventListener('input', checkWhileTyping, true);
     document.addEventListener('change', recheck, true);
 })();

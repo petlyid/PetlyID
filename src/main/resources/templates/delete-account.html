@@ -7,6 +7,7 @@
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card">
+    <div th:replace="~{fragments :: backArrow(@{/my/profile})}"></div>
     <div class="page-head">
         <h1 th:text="#{deleteAccount.heading}">Radera ditt konto?</h1>
         <p class="lead" th:text="${me.email}">anna@example.se</p>

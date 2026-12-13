@@ -157,10 +157,10 @@ class PetStepsTest {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(allOf(
                         containsString("tel:070-765 43 21"),
-                        containsString("Erik: 070-765 43 21"),
+                        containsString("eller Erik</p>"),
                         containsString("aria-label=\"Ring Erik, 070-765 43 21\""),
                         not(containsString("anna@example.se")),
-                        containsString("Anna: 070-123 45 67"),
+                        containsString("Kontakta min ägare Anna</span>"),
                         containsString("Storgatan 1"))));
     }
 
@@ -254,11 +254,17 @@ class PetStepsTest {
     void phoneNumbersMustLookLikePhoneNumbers() throws Exception {
         mvc.perform(step(1).param("petName", "Bella").param("species", "DOG").param("contactPhone", "ring mig"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Skriv ett giltigt telefonnummer")));
+                .andExpect(content().string(containsString("Skriv ett telefonnummer med 10 siffror")));
         mvc.perform(step(4).param("secondContactPhone", "12"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Skriv ett giltigt telefonnummer")));
-        mvc.perform(step(1).param("petName", "Bella").param("species", "DOG").param("contactPhone", "+46 (0)70-123 45 67"))
+                .andExpect(content().string(containsString("Skriv ett telefonnummer med 10 siffror")));
+        // Exactly 10 digits (Febo, after QA): no +46, no 11-digit or landline numbers
+        for (String wrong : new String[]{"+46 70 123 45 67", "070-123 45 678", "08-12 34 56"}) {
+            mvc.perform(step(1).param("petName", "Bella").param("species", "DOG").param("contactPhone", wrong))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Skriv ett telefonnummer med 10 siffror")));
+        }
+        mvc.perform(step(1).param("petName", "Bella").param("species", "DOG").param("contactPhone", "(070)-123 45 67"))
                 .andExpect(redirectedUrl("/pets/BELLA234/steps/2"));
     }
 }

@@ -5,6 +5,7 @@
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <form class="card simple" data-unsaved th:action="@{/register}" th:object="${form}" method="post">
+    <div th:replace="~{fragments :: backArrow(@{/})}"></div>
     <div class="page-head">
         <h1 th:text="#{register.title}">Skapa konto</h1>
         <p class="lead" th:text="*{tag} ? #{register.leadTag} : #{register.lead}">Du behöver ett konto för att aktivera en bricka.</p>

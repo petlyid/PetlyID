@@ -106,12 +106,18 @@ class TextOnlyFieldsTest {
     }
 
     @Test
-    void everyTextFieldOnTheEditPageTakes40AndChecksTheLetters() throws Exception {
+    void everyTextFieldOnTheEditPageHasItsLimitAndChecksTheLetters() throws Exception {
         String page = mvc.perform(get("/pets/BELLA234/edit").with(user("anna@test.se").roles("OWNER")))
                 .andReturn().getResponse().getContentAsString();
         for (String id : new String[]{"petName", "breed", "speciesOther", "contactName", "secondContactName", "contactAddress"}) {
             String tag = field(page, id);
-            assertThat(maxlength(tag)).as(id).isEqualTo(id.equals("petName") || id.equals("speciesOther") ? 28 : 40);
+            int expected = switch (id) {
+                case "petName", "speciesOther" -> 20;
+                case "breed" -> 30;
+                case "contactName", "secondContactName" -> 15;
+                default -> 40; // the address
+            };
+            assertThat(maxlength(tag)).as(id).isEqualTo(expected);
             assertThat(tag).as(id).contains("pattern=\"[\\p{L}");
         }
         assertThat(field(page, "description")).doesNotContain("pattern=");

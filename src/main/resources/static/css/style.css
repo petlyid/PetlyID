@@ -132,6 +132,9 @@ p { margin: 0 0 1rem; }
 /* Tag page: the call and email buttons sit right on the page, no card around them */
 .contact { margin: 0 0 1.75rem; }
 .contact .button.block:last-child { margin-bottom: 0; }
+/* "eller Erik" between the two call buttons, in the same style as "Kontakta min ägare Anna" */
+.contact-or { margin: 1rem 0 .5rem; text-align: center; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere; }
+.contact > .panel-title { overflow-wrap: anywhere; }
 .form-actions { margin-top: 1.75rem; }
 .footnote { padding: 0; }
 .section > :last-child, .panel > :last-child { margin-bottom: 0; }
@@ -169,6 +172,15 @@ p { margin: 0 0 1rem; }
 @media (min-width: 820px) { .edit-pen { top: 3rem; right: 1.5rem; } }
 .profile .pet-picture { margin-bottom: 1.75rem; }
 .profile .page-head { margin-bottom: 1.5rem; }
+/* QA: long words (a name, an address without spaces) wrap inside their box instead of
+   running off the screen */
+.profile > div { min-width: 0; }
+.profile h1, .profile .lead, .contact .button, .contact-address, .about-text { overflow-wrap: anywhere; }
+.contact .button { text-align: center; }
+.contact .tel { white-space: nowrap; }
+/* "Om mig" is cut after four lines until "Visa mer" is pressed */
+.about-text.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.show-more { margin-top: .5rem; text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 640px) {
   .profile { padding: 3rem 1.5rem; }
 }
@@ -634,6 +646,9 @@ legend h2 { margin: 0; }
 }
 .back-arrow:hover { background: var(--pink-soft); color: var(--pink-ink); }
 .back-arrow svg { width: 22px; height: 22px; }
+/* The same arrow alone at the top of an ordinary page (fragments :: backArrow) */
+.page-back { display: flex; margin: -.75rem 0 .75rem; }
+.no-print .page-back { margin: 0 0 .5rem; }
 
 /* A small outline "i" icon (like the other icons) that opens a short explanation (a <details>, so no JavaScript needed) */
 /* The "i" sits at the right end of the heading; the text opens below the heading */
@@ -658,6 +673,9 @@ legend h2 { margin: 0; }
 .list-title { margin: 0 0 .5rem .25rem; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .list-group { margin: 0 0 .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .list-footer { margin: 0 .25rem 2rem; font-size: .8rem; color: var(--muted); }
+/* Text above a group (claim: why the phone number is needed) */
+.list-header { margin: -.25rem .25rem .6rem; font-size: .875rem; color: var(--ink); }
+.required-note { margin: .5rem 0 0; font-size: .875rem; color: var(--muted); }
 .list-row { --row-h: 68px; display: flex; align-items: center; gap: .85rem; min-height: var(--row-h); padding: .75rem 1rem; }
 .list-row.hero-row { min-height: 84px; gap: 1rem; } /* the pet row on Granska: a little taller than a normal row */
 .list-row + .list-row { border-top: 1px solid var(--line); }
@@ -812,7 +830,7 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
   .card.steps, .card.simple.steps { padding-left: 16px; padding-right: 16px; }
   .card.steps .page-head { padding: 0 4px; }
   .card.steps .progress { margin-left: 4px; margin-right: 4px; }
-  .card.steps .list-title, .card.steps .list-footer { margin-left: 16px; margin-right: 16px; }
+  .card.steps .list-title, .card.steps .list-footer, .card.steps .list-header { margin-left: 16px; margin-right: 16px; }
 }
 .row-main .row-label { margin-bottom: 2px; }
 

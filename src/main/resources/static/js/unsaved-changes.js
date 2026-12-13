@@ -118,7 +118,9 @@
         if (href.charAt(0) === '#' || /^(mailto|tel):/i.test(href)) return;
         if (!hasChanges()) return;
         e.preventDefault();
-        confirmLeave(function () { location.href = link.href; });
+        confirmLeave(function () { // the back arrow goes back (js/back-arrow.js), other links to their href
+            if (link.hasAttribute('data-back') && window.petlyGoBack) window.petlyGoBack(link); else location.href = link.href;
+        });
     });
 
     // Forms: sending the guarded form is fine. The page's other forms come back to this page,
