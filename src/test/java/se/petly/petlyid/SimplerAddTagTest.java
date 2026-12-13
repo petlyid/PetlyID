@@ -142,7 +142,7 @@ class SimplerAddTagTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("tag-setup"))
                 .andExpect(content().string(allOf(
-                        containsString("<a class=\"button block big\" href=\"/register?tag=FREE2345\">Skapa ett konto</a>"),
+                        containsString("<a class=\"button block big\" href=\"/register?tag=FREE2345\">Skapa konto</a>"),
                         containsString("<a class=\"button secondary block\" href=\"/my/claim/FREE2345\">Logga in</a>"))))
                 .andReturn().getResponse().getContentAsString();
         assertThat(page.indexOf("href=\"/register?tag=FREE2345\"")).isLessThan(page.indexOf("href=\"/my/claim/FREE2345\""));

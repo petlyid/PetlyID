@@ -1,17 +1,23 @@
 <!DOCTYPE html>
 <html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<!-- "Activate the tag" on a scanned new tag, for visitors: an account is needed first.
+<!-- "Activate your pet tag" on a scanned new tag, for visitors: an account is needed first.
      Both buttons lead on to naming the pet and activating this tag. -->
 <head th:replace="~{fragments :: head(#{tagSetup.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card simple">
-    <div class="page-head">
-        <h1 th:text="#{tagSetup.heading}">Aktivera brickan</h1>
-        <p class="lead" th:text="#{tagSetup.lead}">För att koppla brickan behöver du ett konto. Har du inget än tar det bara en minut att skapa ett.</p>
+    <!--/* Picture, text and "Create account" sit together just above the middle of the screen;
+         "Already have an account? Log in" sits at the bottom */-->
+    <div class="setup-top">
+        <img class="setup-picture" th:src="@{/images/pets/welcome-friends.svg}" alt="">
+        <div class="page-head">
+            <h1 th:text="#{tagSetup.heading}">Skapa ett konto</h1>
+            <p class="lead" th:text="#{tagSetup.lead}">För att aktivera din djurbricka behöver du skapa ett konto. När du är inloggad kan du lägga till ditt djur och dina kontaktuppgifter.</p>
+        </div>
+        <a class="button block big" th:href="@{/register(tag=${tag})}" th:text="#{tagSetup.create}">Skapa konto</a>
     </div>
-    <a class="button block big" th:href="@{/register(tag=${tag})}" th:text="#{tagSetup.create}">Skapa ett konto</a>
+    <p class="have-account" th:text="#{tagSetup.haveAccount}">Har du redan ett konto?</p>
     <a class="button secondary block" th:href="@{/my/claim/{c}(c=${tag})}" th:text="#{tagSetup.login}">Logga in</a>
 </main>
 </body>

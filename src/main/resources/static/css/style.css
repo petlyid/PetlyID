@@ -897,3 +897,25 @@ body:has(main.steps, form.steps) { padding-bottom: 0; }
   @keyframes sheet-up { from { transform: translateY(100%); } }
 }
 @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
+
+/* ---------- "first you need an account" for a new tag (tag-setup.html) ---------- */
+/* A happy cat, dog and horse above the heading. The card's top padding is smaller here,
+   so the picture takes that space and the buttons stay where they were. */
+/* Fills the screen below the top bar (58px). "Har du redan ett konto? Logga in" sits at the
+   bottom, where a thumb reaches it. Picture, text and "Skapa konto" are centred in the space
+   above; on taller screens the top padding moves them down to just above the screen's middle. */
+.card.simple:has(.setup-top) {
+  min-height: calc(100vh - 58px); min-height: calc(100svh - 58px);
+  display: flex; flex-direction: column;
+  padding-top: 1.5rem; padding-bottom: 2rem;
+}
+.setup-top { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 1rem; }
+@media (min-height: 740px) { .setup-top { padding-top: 3vh; padding-top: 3svh; } }
+.card.simple .setup-top .page-head { margin-bottom: 2.25rem; }
+.setup-picture { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 1.75rem; }
+/* Small phones (iPhone SE): a smaller picture so "Logga in" still fits without scrolling */
+@media (max-height: 739px) { .setup-picture { max-width: 200px; margin-bottom: 1rem; } }
+/* "Already have an account?" between the two buttons */
+.have-account { margin: 1.75rem 0 0; text-align: center; color: var(--muted); }
+.card.simple .have-account + .button.block { margin-top: .5rem; }
+.card.simple .setup-top h1 { text-align: center; }
