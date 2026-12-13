@@ -133,7 +133,7 @@ p { margin: 0 0 1rem; }
 .contact { margin: 0 0 1.75rem; }
 .contact .button.block:last-child { margin-bottom: 0; }
 /* "eller Erik" between the two call buttons, in the same style as "Kontakta min ägare Anna" */
-.contact-or { margin: 1rem 0 .5rem; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere; }
+.contact-or { margin: 1rem 0 .5rem; text-align: center; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere; }
 .contact > .panel-title { overflow-wrap: anywhere; }
 .form-actions { margin-top: 1.75rem; }
 .footnote { padding: 0; }
