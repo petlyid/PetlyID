@@ -132,8 +132,8 @@
     <div class="list-group species-other">
         <div class="list-row">
             <span class="row-icon"><svg th:replace="~{fragments :: icon-pencil}"></svg></span>
-            <label class="row-main"><span class="row-label" th:text="#{steps.speciesOther}">Vilket djur?</span>
-                <input th:field="*{speciesOther}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).SPECIES_OTHER}" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next"
+            <label class="row-main"><span class="row-label" th:text="#{steps.speciesOther}">Vilken typ av djur?</span>
+                <input th:field="*{speciesOther}" maxlength="28" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="off" enterkeyhint="next"
                        th:placeholder="#{steps.speciesOtherPlaceholder}" placeholder="Till exempel marsvin"></label>
         </div>
     </div>
