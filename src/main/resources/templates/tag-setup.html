@@ -10,7 +10,10 @@
     <!--/* Picture, text and "Create account" sit together just above the middle of the screen;
          "Already have an account? Log in" sits at the bottom */-->
     <div class="setup-top">
-        <img class="setup-picture" th:src="@{/images/pets/welcome-friends.svg}" alt="">
+        <!--/* The same round picture as on the tag page before ("Aktivera din nya bricka") */-->
+        <div class="welcome-picture" aria-hidden="true">
+            <img th:src="@{/images/pets/dog.svg}" alt="">
+        </div>
         <div class="page-head">
             <h1 th:text="#{tagSetup.heading}">Skapa ett konto</h1>
             <p class="lead" th:text="#{tagSetup.lead}">För att aktivera din djurbricka behöver du skapa ett konto. När du är inloggad kan du lägga till ditt djur och dina kontaktuppgifter.</p>

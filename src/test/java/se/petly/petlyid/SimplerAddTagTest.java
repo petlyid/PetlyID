@@ -243,7 +243,7 @@ class SimplerAddTagTest {
                 .andExpect(view().name("success"))
                 .andExpect(content().string(allOf(
                         containsString("Hurra, Bella är tillagd!"),
-                        containsString("href=\"/pets/FREE2345/steps/2\">Lägg till uppgifter</a>"),
+                        containsString("href=\"/pets/FREE2345/steps/2\">Lägg till fler uppgifter</a>"),
                         containsString("href=\"/my/pets\">Till startsidan</a>"))));
     }
 
