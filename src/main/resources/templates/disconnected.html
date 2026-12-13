@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<!-- Shown when an owner has disconnected their last tag (DisconnectTagController): asks whether
+     they want to delete their account too. "Radera konto" opens the normal Delete account page,
+     which asks for the password again. -->
+<head th:replace="~{fragments :: head(#{disconnected.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="intro success-screen">
+    <h1 th:text="#{disconnected.heading}">Brickan är bortkopplad</h1>
+    <p class="lead" th:text="${name} ? #{disconnected.erased(${name})} : #{disconnected.erasedNoName}">Allt om Bella är raderat.</p>
+    <p th:text="#{disconnected.noMoreTags}">Du har inga fler brickor kopplade till ditt konto. Vill du radera kontot också?</p>
+    <a class="button danger block big" th:href="@{/my/delete}" th:text="#{disconnected.deleteAccount}">Radera kontot</a>
+    <a class="button secondary block" th:href="@{/my/pets}" th:text="#{disconnected.keep}">Nej, behåll kontot</a>
+</main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<!-- Shown before an owner disconnects their own tag (DisconnectTagController), e.g. to give it
+     away. Says plainly that everything about the pet is deleted and not kept, and asks for the
+     password, like Delete account. A pet marked as lost can't be disconnected: then the page only
+     explains that Lost must be turned off first. -->
+<head th:replace="~{fragments :: head(#{disconnect.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="card">
+    <div th:replace="~{fragments :: backArrow(@{/pets/{c}/edit(c=${pet.code})})}"></div>
+
+    <!-- ===== Lost: can't disconnect yet ===== -->
+    <th:block th:if="${pet.lost}">
+        <div class="page-head">
+            <h1 th:text="#{disconnect.lostHeading}">Slå av Försvunnen först</h1>
+        </div>
+        <section class="section">
+            <p th:text="#{disconnect.lostText(${name})}">Bella är anmäld som försvunnen, så brickan kan inte kopplas bort just nu.</p>
+            <p th:text="#{disconnect.lostHow}">Slå av Försvunnen överst på sidan där du ändrar uppgifterna. Sedan kan du koppla bort brickan.</p>
+            <a class="button block" th:href="@{/pets/{c}/edit(c=${pet.code})} + '#lost'" th:text="#{disconnect.toLost}">Gå till Försvunnen</a>
+        </section>
+    </th:block>
+
+    <!-- ===== Confirm ===== -->
+    <th:block th:unless="${pet.lost}">
+        <div class="page-head">
+            <h1 th:text="#{disconnect.heading}">Koppla bort brickan?</h1>
+            <p class="lead" th:text="${name}">Bella</p>
+        </div>
+
+        <form class="section" th:action="@{/pets/{c}/disconnect(c=${pet.code})}" method="post">
+            <h2 th:text="#{disconnect.what}">Det här händer</h2>
+            <p th:text="#{disconnect.unlinked}">Brickan kopplas bort från ditt konto.</p>
+            <p><strong th:text="#{disconnect.erased(${name})}">Allt om Bella raderas och sparas inte.</strong>
+                <th:block th:text="#{disconnect.erasedWhat}">Det gäller namn, beskrivning, foto och kontaktuppgifter.</th:block></p>
+            <p th:text="#{disconnect.nextOwner}">Den som får brickan kan aktivera den och fylla i sina egna uppgifter.</p>
+
+            <p><strong th:text="#{deleteAccount.cannotUndo}">Det går inte att ångra.</strong></p>
+
+            <!-- Hidden email field so password managers know which account this is. -->
+            <input type="text" name="username" th:value="${me.email}" autocomplete="username" hidden>
+            <div class="field">
+                <label for="password" th:text="#{deleteAccount.password}">Ditt lösenord</label>
+                <div class="password-field">
+                    <input id="password" name="password" type="password" required maxlength="100" autocomplete="current-password">
+                    <button th:replace="~{fragments :: passwordToggle('password')}"></button>
+                </div>
+                <span class="field-error" th:if="${passwordError}" th:text="${passwordError}"></span>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="danger" th:text="#{disconnect.confirm}">Koppla bort</button>
+                <a class="button secondary" th:href="@{/pets/{c}/edit(c=${pet.code})}" th:text="#{common.cancel}">Avbryt</a>
+            </div>
+        </form>
+    </th:block>
+</main>
+<script th:replace="~{fragments :: passwordToggleScript}"></script>
+</body>
+</html>

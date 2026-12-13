@@ -212,6 +212,29 @@ public class PetService {
     }
 
     /**
+     * The owner disconnects their own tag, e.g. to give it away: the same erase as the admin's
+     * "Koppla bort" (photo deleted, every pet and contact field cleared), so the next owner can
+     * activate it and nothing of the old owner is kept. Only the tag's own owner may do this
+     * (admins have their own button on the admin page). A pet marked as lost can't be
+     * disconnected: the owner must turn Lost off first (PetLostException).
+     */
+    public void disconnectOwn(String code, AppUser user) {
+        Pet pet = getEditable(code, user);
+        if (!isOwner(pet, user)) {
+            throw new AccessDeniedException("Only the owner can disconnect a tag");
+        }
+        if (pet.isLost()) {
+            throw new PetLostException();
+        }
+        eraseOwnerData(pet);
+    }
+
+    /** True if this user is the tag's own owner (not just an admin who may edit it). */
+    public boolean isOwner(Pet pet, AppUser user) {
+        return user != null && pet.getOwner() != null && pet.getOwner().getId().equals(user.getId());
+    }
+
+    /**
      * Unlinks every tag of this owner and clears their pet and contact details and photos
      * (see eraseOwnerData). Used when an admin removes a user, when an owner deletes their
      * account, and by RetentionJobs. Flushed at once, so no tag points at the user any more
