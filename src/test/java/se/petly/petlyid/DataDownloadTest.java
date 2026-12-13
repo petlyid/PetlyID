@@ -85,7 +85,9 @@ class DataDownloadTest {
         bella.setBackground(PictureBackground.PLUM);
         bella.setContactName("Anna Andersson");
         bella.setContactPhone("070-123 45 67");
-        bella.setContactAddress("Storgatan 1, Lund");
+        bella.setContactAddress("Storgatan 1");
+        bella.setContactPostcode("123 45");
+        bella.setContactCity("Lund");
         bella.setSecondContactName("Kalle Karlsson");
         bella.setSecondContactPhone("070-222 33 44");
         pets.save(bella);
@@ -138,7 +140,9 @@ class DataDownloadTest {
         assertThat(bella.get("background").asText()).isEqualTo("PLUM");
         assertThat(bella.get("contactName").asText()).isEqualTo("Anna Andersson");
         assertThat(bella.get("contactPhone").asText()).isEqualTo("070-123 45 67");
-        assertThat(bella.get("contactAddress").asText()).isEqualTo("Storgatan 1, Lund");
+        assertThat(bella.get("contactAddress").asText()).isEqualTo("Storgatan 1");
+        assertThat(bella.get("contactPostcode").asText()).isEqualTo("123 45");
+        assertThat(bella.get("contactCity").asText()).isEqualTo("Lund");
         assertThat(bella.get("secondContactName").asText()).isEqualTo("Kalle Karlsson");
         assertThat(bella.get("secondContactPhone").asText()).isEqualTo("070-222 33 44");
         assertThat(bella.get("status").asText()).isEqualTo("ACTIVE");

@@ -49,7 +49,7 @@ public class PetStepsController {
             Set.of("version", "petName", "species", "speciesOther", "contactPhone"),
             Set.of("version", "background"),
             Set.of("version", "breed", "description"),
-            Set.of("version", "contactName", "contactAddress", "secondContactName", "secondContactPhone"));
+            Set.of("version", "contactName", "contactAddress", "contactPostcode", "contactCity", "secondContactName", "secondContactPhone"));
 
     private final PetService petService;
     private final CurrentUser currentUser;

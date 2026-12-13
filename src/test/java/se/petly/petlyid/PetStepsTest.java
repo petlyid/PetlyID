@@ -145,7 +145,7 @@ class PetStepsTest {
                         containsString("secondContactPhone"),
                         not(containsString("contactEmail")))));
         mvc.perform(step(4).param("contactName", "Anna")
-                        .param("contactAddress", "Storgatan 1")
+                        .param("contactAddress", "Storgatan 1").param("contactPostcode", "123 45").param("contactCity", "Lund")
                         .param("contactEmail", "anna@example.se") // pets have no email any more: ignored
                         .param("secondContactName", "Erik").param("secondContactPhone", "070-765 43 21"))
                 .andExpect(redirectedUrl("/pets/BELLA234/steps/5"));
@@ -266,5 +266,21 @@ class PetStepsTest {
         }
         mvc.perform(step(1).param("petName", "Bella").param("species", "DOG").param("contactPhone", "(070)-123 45 67"))
                 .andExpect(redirectedUrl("/pets/BELLA234/steps/2"));
+    }
+    @Test
+    void contactStepNeedsPostcodeAndTownWithTheStreet() throws Exception {
+        mvc.perform(step(4).param("contactAddress", "Storgatan 1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(containsString("Fyll i postnummer"), containsString("Fyll i ort"))));
+        assertThat(pets.findById("BELLA234").orElseThrow().getContactAddress()).isNull();
+    }
+
+    @Test
+    void anOldOneLineAddressDoesNotStopTheOtherSteps() throws Exception {
+        Pet pet = pets.findById("BELLA234").orElseThrow();
+        pet.setContactAddress("Storgatan 1");
+        pets.saveAndFlush(pet);
+        mvc.perform(step(3).param("breed", "Labrador"))
+                .andExpect(redirectedUrl("/pets/BELLA234/steps/4"));
     }
 }

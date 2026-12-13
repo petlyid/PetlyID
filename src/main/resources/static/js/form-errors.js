@@ -136,6 +136,36 @@
         }
     }
 
+    // Febo: fields with the same data-together="..." (the home address: street, postcode, town)
+    // are optional, but all or none. As soon as one is filled in the others become required,
+    // and when the owner leaves the group with one still empty, it turns red at once.
+    function together(field) {
+        var name = field.dataset && field.dataset.together;
+        if (!name || !field.form) return [];
+        return Array.prototype.slice.call(field.form.querySelectorAll('[data-together="' + name + '"]'));
+    }
+
+    function updateTogether(e) {
+        var group = together(e.target);
+        if (!group.length) return;
+        var any = group.some(function (f) { return f.value.trim() !== ''; });
+        group.forEach(function (f) {
+            f.required = any;
+            if (!any && f.validity.valid) clear(f);
+        });
+    }
+
+    function leaveTogether(e) {
+        var group = together(e.target);
+        if (!group.length || group.indexOf(e.relatedTarget) !== -1) return; // still in the group
+        if (!group.some(function (f) { return f.value.trim() !== ''; })) return;
+        group.forEach(function (f) { if (!f.validity.valid) show(f); });
+    }
+
+    document.querySelectorAll('[data-together]').forEach(function (f) { updateTogether({target: f}); });
+    document.addEventListener('input', updateTogether, true);
+    document.addEventListener('focusout', leaveTogether, true);
+
     document.addEventListener('input', stopAtTenDigits, true);
     document.addEventListener('input', recheck, true);
     document.addEventListener('input', checkWhileTyping, true);
