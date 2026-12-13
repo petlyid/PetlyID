@@ -172,6 +172,7 @@
                 </span>
                 <span class="row-main"><span class="row-value strong" th:text="${pet.petName}">Bella</span>
                     <span class="row-label" th:if="${pet.species}"><th:block th:text="${pet.customSpecies} ?: #{${pet.species.messageKey}}">Hund</th:block><th:block th:if="${pet.breed}" th:text="' · ' + ${pet.breed}"> · Labrador</th:block></span></span>
+                <svg th:replace="~{fragments :: icon-row-edit}"></svg>
             </a>
         </div>
         <div class="list-group">
