@@ -48,13 +48,12 @@ public final class InputLimits {
     /** pet.contact_phone is varchar(50); 10 digits with spaces and dashes fit in this. */
     public static final int PHONE = 16;
     /**
-     * A phone number: 6 to 10 digits (Febo: at most 10, a Swedish mobile number), with spaces,
-     * dashes or brackets between them, e.g. 070-123 45 67 or 08-12 34 56. No +46 or foreign
-     * numbers. Empty is allowed here; whether a number is required is checked separately.
+     * A phone number: exactly 10 digits (Febo: a Swedish mobile number), with spaces, dashes or
+     * brackets between them, e.g. 070-123 45 67. No +46, landline or foreign numbers. Empty is allowed here; whether a number is required is checked separately.
      */
-    public static final String PHONE_PATTERN = "^$|^(?:[ ()-]*[0-9]){6,10}[ ()-]*$";
+    public static final String PHONE_PATTERN = "^$|^(?:[ ()-]*[0-9]){10}[ ()-]*$";
     /** The same rule for the pattern="..." attribute in the forms (see {@link #TEXT_HTML_PATTERN}). */
-    public static final String PHONE_HTML_PATTERN = "(?:[ \\(\\)\\-]*[0-9]){6,10}[ \\(\\)\\-]*";
+    public static final String PHONE_HTML_PATTERN = "(?:[ \\(\\)\\-]*[0-9]){10}[ \\(\\)\\-]*";
     /** pet.contact_address is varchar(300), which leaves room for addresses saved before. */
     public static final int ADDRESS = 40;
     /**

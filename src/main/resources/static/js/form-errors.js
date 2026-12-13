@@ -107,7 +107,7 @@
     function wrongWhileTyping(field) {
         if (!field.value || !field.pattern) return false;
         if (field.type === 'tel') {
-            return /[^0-9 ()\-]/.test(field.value) || field.value.replace(/[^0-9]/g, '').length > 10;
+            return /[^0-9 ()\-]/.test(field.value);
         }
         return field.validity.patternMismatch; // names, breed, address: [...]* patterns
     }
@@ -118,6 +118,25 @@
         if (wrongWhileTyping(field)) show(field);
     }
 
+    // Phone numbers take at most 10 digits (Febo): an 11th digit is not typed at all, the same way
+    // maxlength stops other fields. Spaces and dashes don't count.
+    function stopAtTenDigits(e) {
+        var field = e.target;
+        if (field.type !== 'tel') return;
+        var digits = 0, kept = '';
+        for (var i = 0; i < field.value.length; i++) {
+            var c = field.value.charAt(i);
+            if (c >= '0' && c <= '9') { if (digits === 10) continue; digits++; }
+            kept += c;
+        }
+        if (kept !== field.value) {
+            var at = field.selectionStart - (field.value.length - kept.length);
+            field.value = kept;
+            try { field.setSelectionRange(at, at); } catch (err) { /* not every input allows it */ }
+        }
+    }
+
+    document.addEventListener('input', stopAtTenDigits, true);
     document.addEventListener('input', recheck, true);
     document.addEventListener('input', checkWhileTyping, true);
     document.addEventListener('change', recheck, true);
