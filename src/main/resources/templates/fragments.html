@@ -174,7 +174,7 @@
             <div class="list-row address-row">
                 <span class="row-icon" aria-hidden="true"></span>
                 <label class="row-main"><span class="row-label" th:text="#{steps.city}">Ort</span>
-                    <input th:field="*{contactCity}" data-together="address" th:data-required="#{error.address.cityRequired}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).CITY}" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="address-level2" enterkeyhint="next" th:placeholder="#{editPet.optional}"
+                    <input th:field="*{contactCity}" data-together="address" th:data-required="#{error.address.cityRequired}" th:maxlength="${T(se.petly.petlyid.web.InputLimits).CITY}" th:pattern="${T(se.petly.petlyid.web.InputLimits).TEXT_HTML_PATTERN}" th:title="#{error.lettersOnly}" autocomplete="address-level2" enterkeyhint="next" placeholder="Umeå"
                            th:attr="aria-invalid=${#fields.hasErrors('contactCity')} ? 'true' : null">
                     <span class="field-error" th:if="${#fields.hasErrors('contactCity')}" th:errors="*{contactCity}"></span></label>
             </div>
