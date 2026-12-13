@@ -80,8 +80,10 @@
             <!--/* QA: a long text is cut after four lines, with "Visa mer" to open the rest. Without
                  JavaScript (and in the static archive) the whole text is shown. */-->
             <th:block th:unless="${archive}">
+            <!--/* The arrow points down while closed and up once open (Febo) */-->
             <button type="button" class="link show-more" hidden aria-expanded="false"
-                    th:data-more="#{tag.showMore}" th:data-less="#{tag.showLess}" th:text="#{tag.showMore}">Visa mer</button>
+                    th:data-more="#{tag.showMore}" th:data-less="#{tag.showLess}"><span class="show-more-text" th:text="#{tag.showMore}">Visa mer</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
             <script>
                 (function () {
                     var box = document.currentScript.closest('.about');
@@ -93,7 +95,7 @@
                     button.addEventListener('click', function () {
                         var open = text.classList.toggle('clamped') === false;
                         button.setAttribute('aria-expanded', open);
-                        button.textContent = open ? button.dataset.less : button.dataset.more;
+                        button.querySelector('.show-more-text').textContent = open ? button.dataset.less : button.dataset.more;
                     });
                 })();
             </script>

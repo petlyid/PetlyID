@@ -180,7 +180,10 @@ p { margin: 0 0 1rem; }
 .contact .tel { white-space: nowrap; }
 /* "Om mig" is cut after four lines until "Visa mer" is pressed */
 .about-text.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
-.show-more { margin-top: .5rem; text-decoration: underline; text-underline-offset: 3px; }
+.show-more { display: inline-flex; align-items: center; gap: .3rem; margin-top: .5rem; }
+.show-more-text { text-decoration: underline; text-underline-offset: 3px; }
+.show-more svg { width: 18px; height: 18px; transition: transform .2s; }
+.show-more[aria-expanded="true"] svg { transform: rotate(180deg); }
 @media (min-width: 640px) {
   .profile { padding: 3rem 1.5rem; }
 }
